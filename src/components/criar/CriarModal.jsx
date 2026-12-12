@@ -118,7 +118,9 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
       subclassId: sub?.id || null,
       subclassName: sub?.name || (h.sub || null),
       iconName: 'CheckCircle2',
-      target: Math.max(1, Number(h.meta) || 1),
+      target: h.tipo === 'value'
+        ? Math.max(0.1, Number(String(h.meta).replace(',', '.')) || 1)
+        : Math.max(1, Number(h.meta) || 1),
       current: 0,
       unit: String(h.unidade || '').trim() || (h.tipo === 'counter' ? 'vezes' : h.tipo === 'value' ? 'min' : 'vez'),
       effort: h.esforco,
@@ -243,7 +245,22 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
               <div>
                 <p className="cr-l">Meta <small>o que conta como feito</small></p>
                 <div className="cr-row">
-                  {passo(h.meta, () => setHab({ meta: Math.max(1, h.meta - 1) }), () => setHab({ meta: h.meta + 1 }), 'a meta', 'var(--rx-m-agenda)')}
+                  {h.tipo === 'value' ? (
+                    <input
+                      className="cr-in cr-num"
+                      type="number"
+                      inputMode="decimal"
+                      step="any"
+                      min="0.1"
+                      aria-label="Valor da meta"
+                      placeholder="Ex.: 20"
+                      value={h.meta}
+                      onChange={(e) => setHab({ meta: e.target.value })}
+                      style={{ width: '96px' }}
+                    />
+                  ) : (
+                    passo(h.meta, () => setHab({ meta: Math.max(1, Number(h.meta) - 1 || 1) }), () => setHab({ meta: (Number(h.meta) || 0) + 1 }), 'a meta', 'var(--rx-m-agenda)')
+                  )}
                   <div className="cr-chips">
                     {UNIDADES.map((u) => <button key={u} type="button" className="rx-chip" aria-pressed={h.unidade === u} onClick={() => setHab({ unidade: u })}>{u}</button>)}
                   </div>
