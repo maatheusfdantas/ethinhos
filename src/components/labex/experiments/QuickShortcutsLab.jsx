@@ -206,7 +206,15 @@ export function QuickShortcutsLab({ themeMode = 'light', viewportMode = 'desktop
                   >
                     {item.badge}
                   </span>
-                  <Icon size={viewportMode === 'mobile' ? 28 : 34} strokeWidth={1.9} />
+                  <Icon
+                    strokeWidth={1.85}
+                    style={{
+                      width: '38%',
+                      height: '38%',
+                      minWidth: '30px',
+                      maxWidth: '54px'
+                    }}
+                  />
                   <span style={{ fontSize: '12px', fontWeight: 700, textAlign: 'center', lineHeight: 1.15 }}>
                     {item.label}
                   </span>

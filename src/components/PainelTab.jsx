@@ -353,11 +353,11 @@ export function PainelTab({
     beberAgua();
   }, [aguaRequest]); // eslint-disable-line react-hooks/exhaustive-deps -- atende cada pedido uma vez
   const acoes = [
-    { id: 'agua', label: 'Beber água', sub: `${waterGlasses} de ${waterTarget} copos`, Icon: Droplets, cor: 'var(--rx-m-agua)', go: beberAgua },
-    focoDisponivel && { id: 'foco', label: 'Começar foco', sub: focoMin ? `${focoMin} min hoje` : 'Sessão de 25 min', Icon: Timer, cor: 'var(--rx-m-foco)', go: () => onSwitchTab?.('focus') },
-    { id: 'habito', label: 'Novo hábito', sub: 'Leva poucos segundos', Icon: CheckCircle2, cor: 'var(--rx-m-habitos)', go: () => onOpenAdd?.('habit') },
-    { id: 'evento', label: 'Novo evento', sub: 'Na sua agenda', Icon: CalendarPlus, cor: 'var(--rx-m-agenda)', go: () => onOpenAdd?.('event') },
-    { id: 'sono', label: 'Registrar sono', sub: sleepLogged ? `${String(hours).replace('.', ',')} h registradas` : 'Ainda não registrado', Icon: Moon, cor: 'var(--rx-m-sono)', go: abrirSono }
+    { id: 'agua', label: 'Beber água', sub: `${waterGlasses} de ${waterTarget} copos`, badge: `${waterGlasses}/${waterTarget}`, Icon: Droplets, cor: 'var(--rx-m-agua)', go: beberAgua },
+    focoDisponivel && { id: 'foco', label: 'Começar foco', sub: focoMin ? `${focoMin} min hoje` : 'Sessão de 25 min', badge: focoMin ? `${focoMin}m` : '25m', Icon: Timer, cor: 'var(--rx-m-foco)', go: () => onSwitchTab?.('focus') },
+    { id: 'habito', label: 'Novo hábito', sub: 'Leva poucos segundos', badge: '+', Icon: CheckCircle2, cor: 'var(--rx-m-habitos)', go: () => onOpenAdd?.('habit') },
+    { id: 'evento', label: 'Novo evento', sub: 'Na sua agenda', badge: '+', Icon: CalendarPlus, cor: 'var(--rx-m-agenda)', go: () => onOpenAdd?.('event') },
+    { id: 'sono', label: 'Registrar sono', sub: sleepLogged ? `${String(hours).replace('.', ',')} h registradas` : 'Ainda não registrado', badge: sleepLogged ? `${String(hours).replace('.', ',')}h` : '—', Icon: Moon, cor: 'var(--rx-m-sono)', go: abrirSono }
   ].filter(Boolean);
   const abaHoje = aba || (habits.length === 0 && todayEvents.length > 0 ? 'agenda' : 'habitos');
 
@@ -396,9 +396,19 @@ export function PainelTab({
 
         <section className="pn-quick" aria-label="Ações rápidas">
           {acoes.map((a) => (
-            <button key={a.id} type="button" className="pn-qa rx-glass-card" style={{ '--c': a.cor }} onClick={a.go} data-testid={`pn-acao-${a.id}`}>
-              <span className="rx-tile solid lg"><a.Icon size={24} strokeWidth={1.9} /></span>
-              <span><b>{a.label}</b><small>{a.sub}</small></span>
+            <button
+              key={a.id}
+              type="button"
+              className="pn-qa"
+              style={{ '--c': a.cor }}
+              onClick={a.go}
+              title={`${a.label} — ${a.sub}`}
+              aria-label={`${a.label} (${a.sub})`}
+              data-testid={`pn-acao-${a.id}`}
+            >
+              <span className="pn-qa-badge" aria-hidden="true">{a.badge}</span>
+              <a.Icon className="pn-qa-icon" strokeWidth={1.85} aria-hidden="true" />
+              <b>{a.label}</b>
             </button>
           ))}
         </section>
