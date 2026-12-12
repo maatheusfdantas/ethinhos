@@ -688,6 +688,19 @@ body.rx-body {
 .rx-top .rx-icon-btn { width: 36px; height: 36px; }
 .rx-top .rx-btn.new { width: 36px; height: 36px; padding: 0; border-radius: 50%; }
 .rx-main { padding: 16px 20px 56px; max-width: 1340px; }
+@media (min-width: 901px) {
+  .rx-main :is(.es-head, .an-head, .cm-head, .rf-head, .nt-head, .tr-head) {
+    padding-right: 156px;
+    min-height: 46px;
+    align-items: center;
+  }
+  .rx-main :is(.es-head, .an-head, .cm-head, .rf-head, .nt-head, .tr-head) h1 {
+    display: none;
+  }
+  .rx-main :is(.es-head, .an-head, .cm-head, .rf-head, .nt-head, .tr-head) p {
+    margin-top: 0;
+  }
+}
 
 /* Telas antigas com cores fixas escuras: folha escura nos dois temas, até serem convertidas */
 .rx-sheet-dark { background: rgba(33, 29, 59, .86); }
