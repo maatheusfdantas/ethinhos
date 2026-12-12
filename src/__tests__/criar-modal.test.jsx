@@ -41,8 +41,8 @@ describe('Criar hábito', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
     fireEvent.click(screen.getByRole('button', { name: 'Dias da semana' }));
     fireEvent.click(screen.getByRole('button', { name: 'Sex' }));
-    // Passo 3: Detalhes (opcional)
-    fireEvent.click(screen.getByRole('button', { name: /Detalhes/ }));
+    // Passo 3: Opcional
+    fireEvent.click(screen.getByRole('button', { name: 'Opcional' }));
     fireEvent.click(screen.getByRole('button', { name: /Faculdade/ }));
     fireEvent.click(screen.getByRole('button', { name: 'TCC' }));
     fireEvent.click(screen.getByRole('button', { name: /Alta/ }));
@@ -68,7 +68,7 @@ describe('Criar hábito', () => {
   it('sem categorias: aviso e atalho para criar', () => {
     const onCreateCategory = vi.fn();
     abrir({ initialMode: 'habit', tags: [], onCreateCategory });
-    fireEvent.click(screen.getByRole('tab', { name: /3\. Detalhes/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /3\. Opcional/ }));
     expect(screen.getByRole('note').textContent).toMatch(/sem categoria/);
     fireEvent.click(screen.getByRole('button', { name: 'Criar categoria' }));
     expect(onCreateCategory).toHaveBeenCalled();

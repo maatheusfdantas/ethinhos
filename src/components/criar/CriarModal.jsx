@@ -268,7 +268,7 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
                 {[
                   { id: 1, label: '1. Hábito' },
                   { id: 2, label: '2. Quando' },
-                  { id: 3, label: '3. Detalhes (opcional)' }
+                  { id: 3, label: '3. Opcional' }
                 ].map((st) => (
                   <button
                     key={st.id}
@@ -481,7 +481,7 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
           )}
           {ehHabito && passoHabito < 3 && (
             <button type="button" className="rx-btn ghost tiny" onClick={() => setPassoHabito((s) => Math.min(3, s + 1))}>
-              {passoHabito === 2 ? 'Detalhes (opcional)' : 'Continuar'}
+              {passoHabito === 2 ? 'Opcional' : 'Continuar'}
             </button>
           )}
           <button type="submit" className="rx-btn tiny" disabled={!pode}><Check size={16} />{ehHabito ? 'Criar hábito' : 'Criar evento'}</button>
