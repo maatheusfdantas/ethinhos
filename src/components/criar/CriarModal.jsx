@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Check, CheckCircle2, Gauge, Calendar as CalendarIcon, Minus, Plus, ChevronDown, Info } from 'lucide-react';
+import { X, Check, CheckCircle2, Gauge, Calendar as CalendarIcon, Minus, Plus, ChevronDown, Info, Pencil } from 'lucide-react';
 import { HABIT_ICON_OPTIONS, getHabitIcon } from '../../utils/habitIcons';
 import '../../styles/criar.css';
 
@@ -244,6 +244,9 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
               title="Clique para trocar ícone e cor"
             >
               <SelectedHabitIcon size={19} />
+              <span className="cr-head-icon-edit" aria-hidden="true">
+                <Pencil size={9} strokeWidth={2.4} />
+              </span>
             </button>
           ) : (
             <span className="rx-tile solid" style={{ '--c': 'var(--rx-m-agenda)' }}><CalendarIcon size={19} /></span>

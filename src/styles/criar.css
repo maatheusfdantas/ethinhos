@@ -19,6 +19,24 @@
 .cr-title::placeholder { color: var(--rx-ink-3); font-weight: 600; }
 .cr-head-icon-btn { border: 0; cursor: pointer; position: relative; transition: transform .16s ease, box-shadow .16s ease; }
 .cr-head-icon-btn:hover { transform: scale(1.07); }
+.cr-head-icon-edit {
+  position: absolute; top: -4px; right: -4px;
+  width: 16px; height: 16px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, .48);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, .62);
+  color: rgba(27, 24, 54, .72);
+  opacity: .78;
+  transition: opacity .16s ease, transform .16s ease;
+  pointer-events: none;
+}
+:root[data-theme="dark"] .cr-head-icon-edit {
+  background: rgba(21, 19, 43, .52);
+  border-color: rgba(255, 255, 255, .28);
+  color: rgba(241, 240, 250, .82);
+}
+.cr-head-icon-btn:hover .cr-head-icon-edit { opacity: 1; transform: scale(1.08); }
 .cr-icon-panel { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 16px; background: var(--rx-input); border: 1px solid var(--rx-line-2); }
 .cr-icon-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .cr-colors { display: flex; flex-wrap: wrap; gap: 8px; }
