@@ -359,17 +359,94 @@ export function PainelTab({
     { id: 'evento', label: 'Novo evento', sub: 'Na sua agenda', badge: '+', Icon: CalendarPlus, cor: 'var(--rx-m-agenda)', go: () => onOpenAdd?.('event') },
     { id: 'sono', label: 'Registrar sono', sub: sleepLogged ? `${String(hours).replace('.', ',')} h registradas` : 'Ainda não registrado', badge: sleepLogged ? `${String(hours).replace('.', ',')}h` : '—', Icon: Moon, cor: 'var(--rx-m-sono)', go: abrirSono }
   ].filter(Boolean);
+  const [widgetIdx, setWidgetIdx] = useState(0);
+  const [widgetPaused, setWidgetPaused] = useState(false);
+
+  const widgetSlides = [
+    {
+      id: 'resumo',
+      tag: 'Resumo do dia',
+      title: total ? `${doneCount} de ${total} hábitos concluídos (${taskPct}%)` : 'Nenhum hábito previsto ainda',
+      detail: destaque ? `${live ? 'Agora' : `Próximo às ${next.startTime}`}: ${destaque.title}` : 'Seu dia está livre — aproveite para criar uma rotina.',
+      cor: 'var(--rx-m-habitos)',
+      Icon: CheckCircle2
+    },
+    {
+      id: 'agua',
+      tag: 'Hidratação',
+      title: `${waterGlasses} de ${waterTarget} copos (${waterPct}%)`,
+      detail: waterGlasses >= waterTarget ? 'Meta diária de água atingida!' : `Faltam ${waterTarget - waterGlasses} copos para bater sua meta.`,
+      cor: 'var(--rx-m-agua)',
+      Icon: Droplets
+    },
+    focoDisponivel && {
+      id: 'foco',
+      tag: 'Foco profundo',
+      title: focoMin ? `${focoMin} min focados hoje` : 'Nenhuma sessão de foco hoje',
+      detail: focoMin ? 'Ótimo ritmo — continue protegendo seus blocos de foco.' : 'Inicie uma sessão de 25 min para ativar seu foco.',
+      cor: 'var(--rx-m-foco)',
+      Icon: Timer
+    },
+    {
+      id: 'sono',
+      tag: 'Sono & recuperação',
+      title: sleepLogged ? `${String(hours).replace('.', ',')} h de sono registradas` : 'Sono ainda não registrado',
+      detail: sleepLogged ? 'Descanso contabilizado na sua vitalidade diária.' : 'Registre seu horário de sono para acompanhar sua energia.',
+      cor: 'var(--rx-m-sono)',
+      Icon: Moon
+    }
+  ].filter(Boolean);
+
+  useEffect(() => {
+    if (widgetPaused || widgetSlides.length <= 1) return undefined;
+    const id = window.setInterval(() => {
+      setWidgetIdx((prev) => (prev + 1) % widgetSlides.length);
+    }, 5000);
+    return () => window.clearInterval(id);
+  }, [widgetPaused, widgetSlides.length]);
+
+  const activeWidget = widgetSlides[widgetIdx % widgetSlides.length] || widgetSlides[0];
+  const WidgetIcon = activeWidget.Icon;
+
   const abaHoje = aba || (habits.length === 0 && todayEvents.length > 0 ? 'agenda' : 'habitos');
 
   return (
     <div className="pn">
       <div className="pn-col">
-        <section className="pn-hero rx-glass-card">
+        <section
+          className="pn-hero rx-glass-card"
+          onMouseEnter={() => setWidgetPaused(true)}
+          onMouseLeave={() => setWidgetPaused(false)}
+        >
           <DustCanvas variant="head" count={26} />
           <div className="pn-hero-main">
             <h1 className="pn-date">{dateLong}</h1>
             <p className="pn-hi">{greet}{firstName ? `, ${firstName}` : ''}</p>
             <p className="pn-lead">{resumo}</p>
+
+            {/* Widget rotativo em loop a cada 5 segundos */}
+            <div className="pn-widget" key={activeWidget.id} data-testid="pn-hero-widget" style={{ '--c': activeWidget.cor }}>
+              <span className="rx-tile solid sm"><WidgetIcon size={16} /></span>
+              <div className="pn-widget-tx">
+                <span className="pn-widget-tag">{activeWidget.tag}</span>
+                <b>{activeWidget.title}</b>
+                <small>{activeWidget.detail}</small>
+              </div>
+              <div className="pn-widget-dots" role="tablist" aria-label="Informações do widget">
+                {widgetSlides.map((sl, idx) => (
+                  <button
+                    key={sl.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={idx === widgetIdx % widgetSlides.length}
+                    aria-label={sl.tag}
+                    className={`pn-widget-dot${idx === widgetIdx % widgetSlides.length ? ' active' : ''}`}
+                    onClick={() => setWidgetIdx(idx)}
+                  />
+                ))}
+              </div>
+            </div>
+
             {destaque && (
               <div className={`pn-now${live ? ' live' : ''}`}>
                 <span className="rx-tile solid" style={{ '--c': destaque.readOnly ? 'var(--rx-m-espacos)' : 'var(--rx-m-agenda)' }}><CalendarClock size={20} /></span>

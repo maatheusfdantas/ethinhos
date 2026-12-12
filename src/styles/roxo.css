@@ -682,12 +682,12 @@ body.rx-body {
 .rx-side.mini .rx-collapse svg { transform: rotate(180deg); }
 .rx-side.mini .rx-nav-group { align-items: center; }
 
-/* Topo compacto no canto direito (desktop) */
-.rx-top { width: fit-content; margin: 14px 20px 0 auto; padding: 6px 8px; gap: 8px; border-radius: 999px; border: 1px solid var(--rx-stroke); box-shadow: var(--rx-shadow); top: 14px; }
+/* Topo compacto flutuante no canto direito (desktop) */
+.rx-top { position: fixed; top: 14px; right: 20px; z-index: 30; width: fit-content; margin: 0; padding: 6px 8px; gap: 8px; border-radius: 999px; border: 1px solid var(--rx-stroke); box-shadow: var(--rx-shadow); }
 .rx-top .rx-spacer { display: none; }
 .rx-top .rx-icon-btn { width: 36px; height: 36px; }
 .rx-top .rx-btn.new { width: 36px; height: 36px; padding: 0; border-radius: 50%; }
-.rx-main { padding: 18px 20px 56px; max-width: 1340px; }
+.rx-main { padding: 16px 20px 56px; max-width: 1340px; }
 
 /* Telas antigas com cores fixas escuras: folha escura nos dois temas, até serem convertidas */
 .rx-sheet-dark { background: rgba(33, 29, 59, .86); }
@@ -725,8 +725,17 @@ body.rx-body {
 /* =============================== Painel =============================== */
 .pn { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 18px; align-items: start; }
 .pn-col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-.pn-side { position: sticky; top: 104px; }
-.pn-hero { position: relative; isolation: isolate; overflow: hidden; padding: 26px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: center; }
+.pn-side { position: sticky; top: 72px; margin-top: 56px; }
+.pn-hero { position: relative; isolation: isolate; overflow: hidden; padding: 28px 28px 24px; min-height: 196px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: center; }
+.pn-widget { margin-top: 16px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--rx-input); border: 1px solid var(--rx-stroke); box-shadow: 0 6px 18px color-mix(in srgb, var(--c, var(--rx-violet)) 10%, transparent); animation: pnWidgetIn 320ms cubic-bezier(.16, 1, .3, 1); }
+.pn-widget-tx { flex: 1; min-width: 0; }
+.pn-widget-tag { display: block; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--c, var(--rx-violet)); }
+.pn-widget b { display: block; font-size: 14.5px; font-weight: 740; color: var(--rx-ink); margin-top: 1px; }
+.pn-widget small { display: block; font-size: 12.5px; color: var(--rx-ink-3); margin-top: 1px; }
+.pn-widget-dots { display: flex; align-items: center; gap: 5px; flex: none; }
+.pn-widget-dot { width: 7px; height: 7px; border-radius: 999px; border: 0; padding: 0; background: var(--rx-line-2); cursor: pointer; transition: width 220ms ease, background-color 220ms ease; }
+.pn-widget-dot.active { width: 20px; background: var(--c, var(--rx-violet)); }
+@keyframes pnWidgetIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 .pn-hero::after { content: ''; position: absolute; z-index: -1; width: 360px; height: 360px; right: -100px; top: -160px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--rx-violet) 30%, transparent), transparent 66%); pointer-events: none; }
 .pn-hero-main { min-width: 0; }
 .pn-date { margin: 0; font-size: 14px; font-weight: 560; color: var(--rx-ink-3); letter-spacing: 0; }
@@ -813,8 +822,9 @@ body.rx-body {
 /* ============================ Celular ============================ */
 @media (max-width: 900px) {
   .rx-app, .rx-app:has(.rx-side.mini) { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
-  .rx-top { width: auto; margin: 10px 12px 0; padding: 8px 10px 8px 14px; top: 10px; border-radius: 18px; }
+  .rx-top { position: sticky; top: 10px; right: auto; width: auto; margin: 10px 12px 0; padding: 8px 10px 8px 14px; border-radius: 18px; }
   .rx-top .rx-spacer { display: block; }
+  .pn-side { margin-top: 0; }
   .rx-main { padding: 16px 16px 36px; }
   .pn-hero { padding: 20px; grid-template-columns: minmax(0, 1fr); }
   .pn-ring.big { display: none; }
