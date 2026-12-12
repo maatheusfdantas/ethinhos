@@ -303,10 +303,10 @@
 .mh-orb.big { width: 260px; height: 260px; font-size: 20px; }
 
 /* Agenda: mês em blocos e próximos em cartões (proposta 11, aprovada em 22/11/2026). Só tokens --rx-*. */
-.ag-month { gap: 8px; border: 0; border-radius: 0; overflow: visible; }
+.ag-month { gap: 10px; border: 0; border-radius: 0; overflow: visible; }
 .ag-month + .ag-sel { margin-top: 20px; }
-.ag-month .wd { background: none; border: 0; padding: 0 6px 2px; font-size: 13px; font-weight: 600; color: var(--rx-ink-2); }
-.ag-day, .ag-day:nth-child(7n + 1) { min-height: 98px; padding: 9px 9px 8px; border: 1px solid var(--rx-line); border-radius: 14px; background: var(--rx-wash); gap: 5px; transition: border-color .15s, background .15s; }
+.ag-month .wd { background: none; border: 0; padding: 0 4px 4px; text-align: center; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--rx-ink-3); }
+.ag-day, .ag-day:nth-child(7n + 1) { aspect-ratio: 4 / 3; min-height: 112px; padding: 11px 12px 10px; border: 1px solid var(--rx-line); border-radius: 16px; background: var(--rx-wash); gap: 5px; transition: border-color .15s, background .15s; }
 .ag-day:hover { border-color: var(--rx-line-2); background: var(--rx-card-2); }
 .ag-day .n { width: auto; height: auto; display: block; border-radius: 0; font-size: 15px; font-weight: 650; }
 .ag-day.out { background: transparent; border-style: dashed; }
@@ -338,7 +338,7 @@
 @media (max-width: 760px) {
   .ag-month { gap: 4px; }
   .ag-month .wd { text-align: center; padding: 0 0 2px; font-size: 12px; }
-  .ag-day, .ag-day:nth-child(7n + 1) { min-height: 52px; padding: 6px 2px; border-radius: 10px; align-items: center; }
+  .ag-day, .ag-day:nth-child(7n + 1) { aspect-ratio: 1 / 1; min-height: 48px; padding: 6px 2px; border-radius: 10px; align-items: center; }
   .ag-day .n { font-size: 14px; }
   .ag-day .ag-tick { display: none; }
   .ag-day .ag-dots.rest { display: none; }
