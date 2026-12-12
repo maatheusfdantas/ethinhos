@@ -311,23 +311,19 @@
 .ag-day .n { width: auto; height: auto; display: block; border-radius: 0; font-size: 15px; font-weight: 650; }
 .ag-day.out { background: transparent; border-style: dashed; }
 .ag-day.out .n { opacity: .5; }
-.ag-day.today { background: var(--rx-grad); border-color: transparent; color: var(--rx-on-accent); }
-.ag-day.today .n { background: none; color: inherit; }
+.ag-day.today { background: var(--rx-wash); border: 2px solid var(--rx-violet); color: var(--rx-ink); }
+.ag-day.today .n { background: none; color: var(--rx-violet); font-weight: 800; }
 .ag-day[aria-pressed="true"] { border-color: var(--rx-lavender); box-shadow: inset 0 0 0 1px var(--rx-lavender); }
-.ag-day.today[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--rx-lavender); }
+.ag-day.today[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--rx-violet-wash); }
 .ag-tick { display: block; min-width: 0; padding: 1px 0 1px 7px; border-left: 2px solid var(--c, var(--rx-violet)); font-size: 12.5px; line-height: 1.25; color: var(--rx-ink); }
 .ag-tick b { display: block; font-weight: 580; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ag-tick small { display: block; font-size: 11.5px; color: var(--rx-ink-3); font-variant-numeric: tabular-nums; }
 .ag-tick.done b { text-decoration: line-through; color: var(--rx-ink-3); }
 .ag-tick.ro { border-left-style: dashed; }
-.ag-day.today .ag-tick, .ag-day.today .ag-tick small { color: var(--rx-on-accent); border-left-color: currentColor; }
 .ag-day .ag-dots { display: flex; margin-top: auto; gap: 4px; }
 .ag-day .ag-dots.all { display: none; }
-.ag-day.today .ag-tick.done b { color: var(--rx-on-accent); opacity: .7; }
 .ag-day .ag-dots i { width: 8px; height: 8px; }
 .ag-day .ag-dots em { font-style: normal; font-size: 11.5px; color: var(--rx-ink-3); line-height: 8px; }
-.ag-day.today .ag-dots i { box-shadow: 0 0 0 1.5px var(--rx-on-accent); }
-.ag-day.today .ag-dots em { color: var(--rx-on-accent); }
 .ag-cards { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
 .ag-card { padding: 12px 14px; border-radius: 14px; background: var(--rx-wash); border: 1px solid var(--rx-line); }
 .ag-card.ro { background: transparent; border-style: dashed; }
