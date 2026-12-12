@@ -203,7 +203,7 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
 
         <div className="cr-body">
           {ehHabito ? (<>
-            <input ref={tituloRef} className="cr-title" aria-label="Nome do hábito" placeholder="O que você quer fazer? Ex.: Ler 20 páginas" maxLength={120} value={h.titulo} onChange={(e) => setHab({ titulo: e.target.value })} />
+            <input ref={tituloRef} className="cr-title" aria-label="Nome do hábito" placeholder="Ler 20 páginas" maxLength={120} value={h.titulo} onChange={(e) => setHab({ titulo: e.target.value })} />
 
             <div>
               <p className="cr-l">Como você vai marcar</p>
