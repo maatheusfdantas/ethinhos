@@ -48,6 +48,16 @@ export const LABEX_STATUSES = {
  */
 export const LABEX_EXPERIMENTS = [
   {
+    id: 'biblioteca-animacoes-200',
+    requestLabel: 'Biblioteca de animações',
+    title: 'Biblioteca de Motion — 216 Animações Interativas',
+    category: 'componentes',
+    summary:
+      '216 animações reais em 8 categorias: elementos, textos, transições, loaders, ícones animados, botões, fundos/luzes e gamificação.',
+    swatches: ['#8B5CF6', '#4F8BFF', '#10B981', '#F59E0B', '#EC4899'],
+    createdAt: '2026-12-12'
+  },
+  {
     id: 'criar-habito-10-formas',
     requestLabel: 'Abertura de Novo Hábito',
     title: '10 Formas de Abrir "Novo Hábito" (Sem Pop-up Central)',
