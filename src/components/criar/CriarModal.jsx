@@ -1,7 +1,29 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Check, CheckCircle2, Hash, Gauge, Calendar as CalendarIcon, Minus, Plus, ChevronDown, Info } from 'lucide-react';
+import { X, Check, CheckCircle2, Gauge, Calendar as CalendarIcon, Minus, Plus, ChevronDown, Info } from 'lucide-react';
 import '../../styles/criar.css';
+
+function PlusMinusIcon({ size = 20, strokeWidth = 2, ...props }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="M7 4v6" />
+      <path d="M4 7h6" />
+      <path d="M17 5L7 19" />
+      <path d="M14 17h6" />
+    </svg>
+  );
+}
 
 /**
  * Criar hábito ou evento (proposta 13, aprovada em 22/11/2026). Substitui o AddModal na tela;
@@ -15,7 +37,7 @@ const CORES_PADRAO = ['#7C6FEF', '#00C2D1', '#F24E6C', '#2CC295', '#F4C430', '#9
 const DIAS = [[1, 'Seg'], [2, 'Ter'], [3, 'Qua'], [4, 'Qui'], [5, 'Sex'], [6, 'Sáb'], [0, 'Dom']];
 const TIPOS = [
   { id: 'done', titulo: 'Marcar como feito', desc: 'Um toque e pronto', Icon: CheckCircle2, cor: 'var(--rx-m-habitos)' },
-  { id: 'counter', titulo: 'Contador', desc: 'Somar +1 até a meta', Icon: Hash, cor: 'var(--rx-m-agenda)' },
+  { id: 'counter', titulo: 'Contador', desc: 'Somar +1 até a meta', Icon: PlusMinusIcon, cor: 'var(--rx-m-agenda)' },
   { id: 'value', titulo: 'Valor', desc: 'Minutos, páginas, km…', Icon: Gauge, cor: 'var(--rx-m-foco)' }
 ];
 const QUANDO = [['daily', 'Todo dia'], ['weekdays', 'Dias da semana'], ['times_per_week', 'Vezes por semana'], ['month_days', 'Dias do mês'], ['times_per_month', 'Vezes por mês'], ['custom', 'Intervalo']];
