@@ -35,10 +35,7 @@ export function periodoTexto(habit) {
 }
 
 export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onOpenAddHabit, onLogSubclassEffort, showToast }) {
-  const [q, setQ] = useState('');
   const [cat, setCat] = useState('all');
-  const [tipo, setTipo] = useState('all');
-  const [periodo, setPeriodo] = useState('all');
   const [status, setStatus] = useState('all');
   const [verFeitos, setVerFeitos] = useState(true);
   const [valor, setValor] = useState(null);
@@ -113,11 +110,7 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
   const feitos = habits.filter((h) => h.completed).length;
   const pct = total ? Math.round((feitos / total) * 100) : 0;
   const filtrados = habits.filter((h) => {
-    const s = q.trim().toLowerCase();
-    if (s && !`${h.title || ''} ${h.category || ''} ${h.subclassName || ''}`.toLowerCase().includes(s)) return false;
     if (cat !== 'all' && h.category !== cat) return false;
-    if (tipo !== 'all' && trackOf(h) !== tipo) return false;
-    if (periodo !== 'all' && (h.periodType || 'day') !== periodo) return false;
     if (status === 'pending' && h.completed) return false;
     if (status === 'completed' && !h.completed) return false;
     return true;
@@ -125,7 +118,7 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
   const pendentes = filtrados.filter((h) => !h.completed);
   const concluidos = filtrados.filter((h) => h.completed);
   const categorias = [...new Set(habits.map((h) => h.category).filter(Boolean))];
-  const temFiltro = q || cat !== 'all' || tipo !== 'all' || periodo !== 'all' || status !== 'all';
+  const temFiltro = cat !== 'all' || status !== 'all';
 
   const linha = (h) => {
     const t = trackOf(h);
@@ -169,18 +162,9 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
       <div className="es-grid">
         <article className="es-card">
           <div className="tl-tools">
-            <input className="es-input" type="search" placeholder="Buscar por nome, categoria ou subcategoria" aria-label="Buscar hábito" value={q} onChange={(e) => setQ(e.target.value)} />
             <div className="tl-seg" role="group" aria-label="Situação">
               {[['all', 'Todos'], ['pending', 'Pendentes'], ['completed', 'Feitos']].map(([k, l]) => <button key={k} type="button" aria-pressed={status === k} onClick={() => setStatus(k)}>{l}</button>)}
             </div>
-          </div>
-          <div className="tl-tools">
-            <select className="es-input" aria-label="Tipo de marcação" value={tipo} onChange={(e) => setTipo(e.target.value)}>
-              <option value="all">Todos os tipos</option><option value="done">Marcar</option><option value="counter">Contar</option><option value="value">Valor</option>
-            </select>
-            <select className="es-input" aria-label="Período" value={periodo} onChange={(e) => setPeriodo(e.target.value)}>
-              <option value="all">Todos os períodos</option><option value="day">Diários</option><option value="week">Semanais</option><option value="month">Mensais</option><option value="custom">Personalizados</option>
-            </select>
           </div>
           {categorias.length > 0 && (
             <div className="es-chips" role="group" aria-label="Categoria" style={{ marginBottom: 8 }}>
@@ -195,7 +179,7 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
           {total === 0 ? (
             <div className="es-empty"><h3>Nenhum hábito ainda</h3><p>Crie o primeiro: dá para marcar, contar ou registrar um valor.</p><button type="button" className="rx-btn" onClick={onOpenAddHabit}><Plus size={16} />Criar hábito</button></div>
           ) : filtrados.length === 0 ? (
-            <div className="es-empty"><p>Nada com esses filtros.</p>{temFiltro && <button type="button" className="rx-btn ghost tiny" onClick={() => { setQ(''); setCat('all'); setTipo('all'); setPeriodo('all'); setStatus('all'); }}>Limpar filtros</button>}</div>
+            <div className="es-empty"><p>Nada com esses filtros.</p>{temFiltro && <button type="button" className="rx-btn ghost tiny" onClick={() => { setCat('all'); setStatus('all'); }}>Limpar filtros</button>}</div>
           ) : (
             <>
               {pendentes.map(linha)}

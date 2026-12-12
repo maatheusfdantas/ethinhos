@@ -61,9 +61,12 @@ describe('Hábitos (tela nova)', () => {
     expect(s.get().map((h) => h.id).sort()).toEqual(['h1', 'h2', 'h3']);
 
     rerender(<HabitosTab habits={base} setHabits={s.set} user={{ id: 'u1' }} />);
+    expect(screen.queryByLabelText('Buscar hábito')).toBeNull();
+    expect(screen.queryByLabelText('Tipo de marcação')).toBeNull();
+    expect(screen.queryByLabelText('Período')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Pendentes' }));
     expect(screen.getAllByTestId('habito')).toHaveLength(2);
-    fireEvent.change(screen.getByLabelText('Buscar hábito'), { target: { value: 'água' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Saúde' }));
     expect(screen.getAllByTestId('habito')).toHaveLength(1);
   });
 });
