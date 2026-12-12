@@ -193,12 +193,35 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
 
   return (
     <div className="es ag">
-      <div className="es-head">
-        <div><h1>Agenda</h1><p>{pendentesHoje.length ? `Hoje: ${pendentesHoje.length} ${pendentesHoje.length === 1 ? 'compromisso pendente' : 'compromissos pendentes'}${pendentesHoje[0].allDay ? '' : `, o próximo às ${pendentesHoje[0].startTime}`}.` : 'Nada pendente hoje.'}</p></div>
-        <div className="acts"><button type="button" className="rx-btn" onClick={() => novo()}><Plus size={16} />Novo evento</button></div>
-      </div>
-      <div className="es-grid">
-        <article className="es-card">
+      <div className="ag-stack">
+        <aside className="rx-rail ag-top-summary">
+          <section className="summary">
+            <h2>Próximos eventos</h2>
+            {proximos.length === 0 ? <p className="rx-sub">Nenhum compromisso marcado.</p> : (
+              <div className="ag-cards">{proximos.map((ev) => {
+                const dd = new Date(`${ev.date}T12:00:00`);
+                return (
+                  <div key={ev.id} className={`ag-card ${ev.readOnly ? 'ro' : ''}`} style={{ '--c': cor(ev) }} data-testid="ag-proximo">
+                    <div className="d">{ev.date === hoje ? 'Hoje' : `${DIA_SEM[dd.getDay()]}, ${dd.getDate()} de ${MES[dd.getMonth()]}`}</div>
+                    <div className="t">{ev.title}</div>
+                    <div className="m"><i aria-hidden="true" />{hora(ev)}<span aria-hidden="true">·</span>{ev.readOnly ? ev.spaceName : ev.category || 'Sem categoria'}{ev.location ? `, ${ev.location}` : ''}</div>
+                  </div>
+                );
+              })}</div>
+            )}
+          </section>
+          <section>
+            <h2>Categorias</h2>
+            {categorias.length === 0 ? <p className="rx-sub">Sem categorias. Crie uma em “Nova categoria” no menu.</p>
+              : <div className="es-chips" style={{ marginTop: 10 }}>{categorias.map((c) => <span key={c.name} className="es-chip" style={{ cursor: 'default' }}><span className="rx-dot" style={{ '--rx-dot': c.color }} aria-hidden="true" />{c.name}</span>)}</div>}
+          </section>
+          <section>
+            <h2>Eventos de espaços</h2>
+            <p className="rx-sub">Aparecem com contorno e o nome do espaço. Só o profissional pode mudar.</p>
+          </section>
+        </aside>
+
+        <article className="es-card ag-full-card">
           <div className="ag-bar">
             <div className="ag-nav">
               <button type="button" className="ag-ico" aria-label="Anterior" onClick={() => navegar(-1)}><ChevronLeft size={18} /></button>
@@ -206,8 +229,11 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
               <button type="button" className="ag-ico" aria-label="Próximo" onClick={() => navegar(1)}><ChevronRight size={18} /></button>
               <h2>{titulo}</h2>
             </div>
-            <div className="tl-seg" role="group" aria-label="Visualização">
-              {[['day', 'Dia'], ['week', 'Semana'], ['month', 'Mês']].map(([k, l]) => <button key={k} type="button" aria-pressed={view === k} onClick={() => setView(k)}>{l}</button>)}
+            <div className="ag-bar-right">
+              <div className="tl-seg" role="group" aria-label="Visualização">
+                {[['day', 'Dia'], ['week', 'Semana'], ['month', 'Mês']].map(([k, l]) => <button key={k} type="button" aria-pressed={view === k} onClick={() => setView(k)}>{l}</button>)}
+              </div>
+              <button type="button" className="rx-btn tiny" onClick={() => novo()}><Plus size={15} />Novo evento</button>
             </div>
           </div>
 
@@ -249,33 +275,6 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
 
           {view === 'day' && linhas(isoDia(cursor))}
         </article>
-
-        <aside className="rx-rail">
-          <section className="summary">
-            <h2>Próximos eventos</h2>
-            {proximos.length === 0 ? <p className="rx-sub">Nenhum compromisso marcado.</p> : (
-              <div className="ag-cards">{proximos.map((ev) => {
-                const dd = new Date(`${ev.date}T12:00:00`);
-                return (
-                  <div key={ev.id} className={`ag-card ${ev.readOnly ? 'ro' : ''}`} style={{ '--c': cor(ev) }} data-testid="ag-proximo">
-                    <div className="d">{ev.date === hoje ? 'Hoje' : `${DIA_SEM[dd.getDay()]}, ${dd.getDate()} de ${MES[dd.getMonth()]}`}</div>
-                    <div className="t">{ev.title}</div>
-                    <div className="m"><i aria-hidden="true" />{hora(ev)}<span aria-hidden="true">·</span>{ev.readOnly ? ev.spaceName : ev.category || 'Sem categoria'}{ev.location ? `, ${ev.location}` : ''}</div>
-                  </div>
-                );
-              })}</div>
-            )}
-          </section>
-          <section>
-            <h2>Categorias</h2>
-            {categorias.length === 0 ? <p className="rx-sub">Sem categorias. Crie uma em “Nova categoria” no menu.</p>
-              : <div className="es-chips" style={{ marginTop: 10 }}>{categorias.map((c) => <span key={c.name} className="es-chip" style={{ cursor: 'default' }}><span className="rx-dot" style={{ '--rx-dot': c.color }} aria-hidden="true" />{c.name}</span>)}</div>}
-          </section>
-          <section>
-            <h2>Eventos de espaços</h2>
-            <p className="rx-sub">Aparecem com contorno e o nome do espaço. Só o profissional pode mudar.</p>
-          </section>
-        </aside>
       </div>
 
       {form && (
