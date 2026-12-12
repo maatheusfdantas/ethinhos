@@ -53,6 +53,7 @@ const newWorkout = () => ({ id: `wo_${Date.now()}`, name: '', subtitle: 'Foco em
 export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showToast, user }) {
   const [view, setView] = useState('home');
   const [draft, setDraft] = useState(null);
+  const [expandedExId, setExpandedExId] = useState(null);
   const [confirm, setConfirm] = useState(null);
   const [libGroup, setLibGroup] = useState('all');
   const [libQuery, setLibQuery] = useState('');
@@ -237,7 +238,9 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
   }, [history.sessions, own, dow]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const openEditor = (w) => {
-    setDraft(JSON.parse(JSON.stringify(w || newWorkout())));
+    const next = JSON.parse(JSON.stringify(w || newWorkout()));
+    setDraft(next);
+    setExpandedExId(next.exercises?.[0]?.id || null);
     go('editor');
   };
   const saveDraft = (andThen) => {
@@ -345,8 +348,40 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
             {(draft.exercises || []).map((e, i) => {
               const res = resolvedDraftExs[i];
               const muscNames = (res?.primary || []).map((k) => MUSCLES[k]).filter(Boolean);
+              const isExpanded = expandedExId === e.id || ((draft.exercises || []).length === 1 && expandedExId === null);
+              if (!isExpanded) {
+                return (
+                  <div className="tr-edit-ex-wrap tr-edit-ex-collapsed" key={e.id}>
+                    <button
+                      type="button"
+                      className="tr-edit-ex-summary"
+                      onClick={() => setExpandedExId(e.id)}
+                      aria-expanded="false"
+                    >
+                      <div className="tr-edit-ex-summary-main">
+                        <b>{e.name?.trim() || `Exercício ${i + 1}`}</b>
+                        <span className="tr-sub" style={{ margin: 0 }}>
+                          {e.sets} × {e.reps}
+                          {e.showWeight !== false && Number(e.weightKg) > 0 ? ` · ${fmtKg(e.weightKg)} kg` : ''}
+                          {Number(e.restSec) > 0 ? ` · ${e.restSec}s` : ''}
+                          {muscNames.length ? ` · ${muscNames.join(', ')}` : (e.muscle ? ` · ${e.muscle}` : '')}
+                        </span>
+                      </div>
+                      <span className="rx-pill">Editar</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="tr-x"
+                      aria-label={`Tirar ${e.name || 'exercício'}`}
+                      onClick={() => setDraft((d) => ({ ...d, exercises: d.exercises.filter((_, k) => k !== i) }))}
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                );
+              }
               return (
-                <div className="tr-edit-ex-wrap" key={e.id}>
+                <div className="tr-edit-ex-wrap tr-edit-ex-active" key={e.id}>
                   <div className="tr-edit-ex">
                     <label>Exercício<input className="tr-input" value={e.name} onChange={(ev) => setEx(i, { name: ev.target.value })} /></label>
                     <label>Séries<input className="tr-input" inputMode="numeric" value={e.sets} onChange={(ev) => setEx(i, { sets: ev.target.value })} /></label>
@@ -392,7 +427,17 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
             })}
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
               <button type="button" className="rx-btn ghost tiny" onClick={() => setLibModalOpen(true)}><BookOpen size={15} />Adicionar da biblioteca</button>
-              <button type="button" className="rx-btn ghost tiny" onClick={() => setDraft((d) => ({ ...d, exercises: [...(d.exercises || []), blankExercise()] }))}><Plus size={15} />Exercício personalizado</button>
+              <button
+                type="button"
+                className="rx-btn ghost tiny"
+                onClick={() => {
+                  const nextEx = blankExercise();
+                  setDraft((d) => ({ ...d, exercises: [...(d.exercises || []), nextEx] }));
+                  setExpandedExId(nextEx.id);
+                }}
+              >
+                <Plus size={15} />Exercício personalizado
+              </button>
             </div>
           </article>
           <aside className="tr-stack">
@@ -429,26 +474,30 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
             counts={draftCounts}
             escopo="pessoa"
             toast={toast}
-            onAdd={(x) => setDraft((d) => ({
-              ...d,
-              exercises: [
-                ...(d.exercises || []),
-                {
-                  id: `ex_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-                  libraryId: x.id,
-                  name: x.name,
-                  primary: x.primary || [],
-                  secondary: x.secondary || [],
-                  muscle: x.primary?.[0] ? MUSCLES[x.primary[0]] : '',
-                  sets: 3,
-                  reps: x.metric === 'tempo' ? 30 : 10,
-                  weightKg: 0,
-                  restSec: 60,
-                  showWeight: x.metric !== 'tempo',
-                  showRestTimer: true
-                }
-              ]
-            }))}
+            onAdd={(x) => {
+              const newId = `ex_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+              setDraft((d) => ({
+                ...d,
+                exercises: [
+                  ...(d.exercises || []),
+                  {
+                    id: newId,
+                    libraryId: x.id,
+                    name: x.name,
+                    primary: x.primary || [],
+                    secondary: x.secondary || [],
+                    muscle: x.primary?.[0] ? MUSCLES[x.primary[0]] : '',
+                    sets: 3,
+                    reps: x.metric === 'tempo' ? 30 : 10,
+                    weightKg: 0,
+                    restSec: 60,
+                    showWeight: x.metric !== 'tempo',
+                    showRestTimer: true
+                  }
+                ]
+              }));
+              setExpandedExId(newId);
+            }}
             onRemoveLast={(libId) => setDraft((d) => {
               const idx = (d.exercises || []).map((e) => e.libraryId).lastIndexOf(libId);
               return idx >= 0 ? { ...d, exercises: d.exercises.filter((_, k) => k !== idx) } : d;

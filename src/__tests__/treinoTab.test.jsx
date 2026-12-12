@@ -66,7 +66,8 @@ describe('Treino redesenhado', () => {
     fireEvent.click(screen.getByRole('button', { name: /Verde Foco/i }));
     fireEvent.click(screen.getByRole('button', { name: /Exercício personalizado/i }));
     const inputs = screen.getAllByLabelText('Exercício');
-    fireEvent.change(inputs[1], { target: { value: 'Prancha' } });
+    expect(inputs).toHaveLength(1);
+    fireEvent.change(inputs[0], { target: { value: 'Prancha' } });
     fireEvent.click(screen.getByRole('button', { name: /Salvar ficha/i }));
     const w = saved()[0];
     expect(w.scheduledDays).toEqual([1, 3, 5]);

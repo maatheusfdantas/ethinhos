@@ -52,6 +52,12 @@
 .tr-head-actions-only { align-items: center; margin-top: 0; }
 .tr-edit-muscle-multi { flex-direction: column; align-items: flex-start !important; gap: 8px; }
 .tr-chip-sm { height: 30px; padding: 0 10px; font-size: 12.5px; }
+.tr-edit-ex-collapsed { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--rx-line); background: var(--rx-wash); margin-bottom: 8px; transition: border-color .16s ease, background-color .16s ease; }
+.tr-edit-ex-collapsed:hover { border-color: var(--rx-lavender); background: var(--rx-input); }
+.tr-edit-ex-summary { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: none; border: 0; padding: 0; text-align: left; font: inherit; color: var(--rx-ink); cursor: pointer; }
+.tr-edit-ex-summary-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.tr-edit-ex-summary-main b { font-size: 14.5px; font-weight: 680; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tr-edit-ex-active { padding: 12px; border-radius: 16px; border: 1.5px solid var(--rx-violet); background: var(--rx-input); margin-bottom: 10px; }
 @media (max-width: 900px) {
   .tr-empty-full, .tr-head-actions-only { margin-top: 0; }
 }
