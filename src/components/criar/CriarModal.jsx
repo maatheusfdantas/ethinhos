@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Check, CheckCircle2, Gauge, Calendar as CalendarIcon, Minus, Plus, ChevronDown, Info } from 'lucide-react';
+import { HABIT_ICON_OPTIONS, getHabitIcon } from '../../utils/habitIcons';
 import '../../styles/criar.css';
 
 function PlusMinusIcon({ size = 20, strokeWidth = 2, ...props }) {
@@ -51,7 +52,7 @@ const alternar = (lista, v) => (lista.includes(v) ? (lista.length > 1 ? lista.fi
 
 function estadoHabito(tags) {
   return {
-    titulo: '', tipo: 'done', meta: 1, unidade: 'vez', periodo: 'day', quando: 'daily', dias: [1, 2, 3, 4, 5], vezesSemana: 3,
+    titulo: '', icone: 'CheckCircle2', tipo: 'done', meta: 1, unidade: 'vez', periodo: 'day', quando: 'daily', dias: [1, 2, 3, 4, 5], vezesSemana: 3,
     diasMes: [1, 10, 20], vezesMes: 10, intervalo: 'every_x_days', aCada: 2, categoria: tags[0]?.name || 'Geral', sub: '',
     esforco: 'Médio', prioridade: 'Média'
   };
@@ -118,7 +119,7 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
       category: h.categoria,
       subclassId: sub?.id || null,
       subclassName: sub?.name || (h.sub || null),
-      iconName: 'CheckCircle2',
+      iconName: h.icone || 'CheckCircle2',
       target: h.tipo === 'value'
         ? Math.max(0.1, Number(String(h.meta).replace(',', '.')) || 1)
         : Math.max(1, Number(h.meta) || 1),
@@ -213,11 +214,13 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
   };
   const pode = (ehHabito ? h.titulo : ev.titulo).trim().length > 0;
 
+  const SelectedHabitIcon = getHabitIcon(h.icone);
+
   return createPortal(
     <div className="cr-bg" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose?.(); }}>
       <form className="cr" role="dialog" aria-modal="true" aria-labelledby="crTitulo" onSubmit={ehHabito ? criarHabito : criarEvento}>
         <div className="cr-head">
-          <span className="rx-tile solid" style={{ '--c': ehHabito ? 'var(--rx-m-habitos)' : 'var(--rx-m-agenda)' }}>{ehHabito ? <CheckCircle2 size={19} /> : <CalendarIcon size={19} />}</span>
+          <span className="rx-tile solid" style={{ '--c': ehHabito ? 'var(--rx-m-habitos)' : 'var(--rx-m-agenda)' }}>{ehHabito ? <SelectedHabitIcon size={19} /> : <CalendarIcon size={19} />}</span>
           <h2 id="crTitulo">{ehHabito ? 'Novo hábito' : 'Novo evento'}</h2>
           <div className="cr-seg" role="group" aria-label="O que criar">
             <button type="button" aria-pressed={ehHabito} onClick={() => { setModo('habit'); setPassoHabito(1); }}>Hábito</button>
@@ -254,6 +257,25 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
 
             {passoHabito === 1 && (<>
               <input ref={tituloRef} className="cr-title" aria-label="Nome do hábito" placeholder="Ler 20 páginas" maxLength={120} value={h.titulo} onChange={(e) => setHab({ titulo: e.target.value })} />
+
+              <div>
+                <p className="cr-l">Ícone do hábito</p>
+                <div className="cr-icons" role="group" aria-label="Ícone do hábito">
+                  {HABIT_ICON_OPTIONS.map(({ name, label, Icon }) => (
+                    <button
+                      key={name}
+                      type="button"
+                      className="cr-icon-opt"
+                      aria-label={`Ícone ${label}`}
+                      aria-pressed={h.icone === name}
+                      title={label}
+                      onClick={() => setHab({ icone: name })}
+                    >
+                      <Icon size={17} strokeWidth={1.9} />
+                    </button>
+                  ))}
+                </div>
+              </div>
 
               <div>
                 <p className="cr-l">Como você vai marcar</p>

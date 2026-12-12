@@ -14,6 +14,10 @@
 .cr-title { width: 100%; box-sizing: border-box; border: 0; outline: none; background: transparent; font: 750 20px var(--rx-font); color: var(--rx-ink); letter-spacing: -.02em; padding: 4px 0 8px; border-bottom: 2px solid var(--rx-line-2); }
 .cr-title:focus { border-color: var(--rx-violet); }
 .cr-title::placeholder { color: var(--rx-ink-3); font-weight: 600; }
+.cr-icons { display: flex; flex-wrap: wrap; gap: 6px; }
+.cr-icon-opt { width: 34px; height: 34px; border-radius: 10px; border: 1.5px solid var(--rx-line); background: var(--rx-input); color: var(--rx-ink-2); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all .15s ease; }
+.cr-icon-opt:hover { border-color: var(--rx-violet); color: var(--rx-ink); transform: translateY(-1px); }
+.cr-icon-opt[aria-pressed="true"] { border-color: var(--rx-violet); background: var(--rx-grad); color: #fff; box-shadow: 0 4px 12px color-mix(in srgb, var(--rx-violet) 38%, transparent); }
 .cr-l { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--rx-ink-2); display: flex; align-items: baseline; gap: 8px; }
 .cr-l small, .cr-field small { font-weight: 500; color: var(--rx-ink-3); }
 .cr-sub { font-size: 13px; color: var(--rx-ink-3); }
