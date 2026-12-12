@@ -581,21 +581,21 @@ body.rx-body {
 /* Sino: contador forte */
 .rx-top .es-bell .dot { top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 6px; background: linear-gradient(135deg, #F43F5E, #EC4899); color: #fff; font-size: 12px; border: 2px solid var(--rx-bg); box-shadow: 0 4px 12px rgba(244, 63, 94, .45); }
 
-/* Barra lateral flutuante, recolhível — estilo recorte curvo roxo + azul com indicador deslizante */
-.rx-app { grid-template-columns: 280px minmax(0, 1fr); }
-.rx-app:has(.rx-side.mini) { grid-template-columns: 98px minmax(0, 1fr); }
+/* Barra lateral fixa de ponta a ponta (retangular) — estilo recorte curvo roxo + azul com indicador deslizante */
+.rx-app { grid-template-columns: 268px minmax(0, 1fr); }
+.rx-app:has(.rx-side.mini) { grid-template-columns: 84px minmax(0, 1fr); }
 .rx-side {
-  position: sticky; top: 16px; margin: 16px 0 16px 16px; height: calc(100vh - 32px);
-  border-radius: 30px; border: 1px solid rgba(196, 181, 253, .28); border-right: 0;
-  box-shadow: 0 20px 48px rgba(18, 12, 54, .28), inset 0 1px 0 rgba(255, 255, 255, .32);
-  padding: 18px 0 28px 12px; gap: 16px;
+  position: sticky; top: 0; margin: 0; height: 100vh;
+  border-radius: 0; border: 0;
+  box-shadow: 6px 0 28px rgba(18, 12, 54, .18);
+  padding: 20px 0 32px 12px; gap: 16px;
   background: linear-gradient(180deg, #7C5CFF 0%, #5642CC 26%, #2E2178 62%, #140E33 100%);
   color: rgba(255, 255, 255, .92);
   overflow-y: auto; overflow-x: hidden; scrollbar-width: thin;
 }
 :root[data-theme="dark"] .rx-side {
   background: linear-gradient(180deg, #6D4DF2 0%, #4532A8 26%, #211759 62%, #0D0922 100%);
-  border-color: rgba(196, 181, 253, .22); border-right: 0;
+  border: 0;
 }
 .rx-side > *:not(.rx-active-slider) { position: relative; z-index: 2; }
 .rx-active-slider {
@@ -656,7 +656,7 @@ body.rx-body {
 .rx-side-head .rx-collapse .rx-tile { width: 28px; height: 28px; background: transparent; border: 0; box-shadow: none; }
 .rx-side.mini .rx-side-head { flex-direction: column; padding-right: 0; }
 .rx-collapse .rx-tile svg { transition: transform .25s; }
-.rx-side.mini { padding: 16px 8px 28px; align-items: center; border-radius: 999px; border-right: 1px solid rgba(196, 181, 253, .28); }
+.rx-side.mini { padding: 20px 8px 32px; align-items: center; border-radius: 0; border: 0; }
 .rx-side.mini .rx-active-slider {
   left: 50%; right: auto; width: 48px; margin-left: -24px;
   border-radius: 999px;
