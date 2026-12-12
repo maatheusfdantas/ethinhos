@@ -589,11 +589,12 @@ body.rx-body {
 .rx-nav { gap: 14px; }
 .rx-nav-btn { padding: 6px 8px; border-radius: 14px; gap: 12px; font-weight: 560; font-size: 14.5px; min-height: 46px; }
 .rx-nav-btn:not([style]) { --c: var(--rx-m-perfil); }
-.rx-nav-btn .rx-tile { width: 32px; height: 32px; border-radius: 10px; }
+.rx-nav-btn .rx-tile { width: 34px; height: 34px; border-radius: 11px; color: #fff; border: 1px solid rgba(255, 255, 255, .26); background: linear-gradient(145deg, color-mix(in srgb, var(--c, var(--rx-m-perfil)) 76%, #fff), var(--c, var(--rx-m-perfil))); box-shadow: 0 4px 12px color-mix(in srgb, var(--c, var(--rx-m-perfil)) 32%, transparent), inset 0 1px 0 rgba(255, 255, 255, .42); transition: transform .18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow .18s ease; }
 .rx-nav-btn:hover { background: var(--rx-input); }
+.rx-nav-btn:hover .rx-tile { transform: scale(1.06); box-shadow: 0 7px 16px color-mix(in srgb, var(--c, var(--rx-m-perfil)) 44%, transparent), inset 0 1px 0 rgba(255, 255, 255, .5); }
 .rx-nav-btn[aria-current="page"] { background: var(--rx-glass-strong); box-shadow: var(--rx-shadow); font-weight: 680; }
 .rx-nav-btn[aria-current="page"]::before { display: none; }
-.rx-nav-btn[aria-current="page"] .rx-tile { color: #fff; background: linear-gradient(140deg, color-mix(in srgb, var(--c) 72%, #fff), var(--c)); box-shadow: 0 5px 14px color-mix(in srgb, var(--c) 40%, transparent); }
+.rx-nav-btn[aria-current="page"] .rx-tile { color: #fff; background: linear-gradient(145deg, color-mix(in srgb, var(--c, var(--rx-violet)) 72%, #fff), var(--c, var(--rx-violet))); box-shadow: 0 0 0 2px color-mix(in srgb, var(--c, var(--rx-violet)) 32%, transparent), 0 8px 18px color-mix(in srgb, var(--c, var(--rx-violet)) 46%, transparent), inset 0 1px 0 rgba(255, 255, 255, .52); }
 .rx-nav-btn[aria-current="page"] svg { color: inherit; }
 .rx-side-foot { border-top: 1px solid var(--rx-line); }
 .rx-me { background: var(--rx-input); border-color: var(--rx-stroke); }
@@ -604,6 +605,7 @@ body.rx-body {
 .rx-side.mini { padding-left: 10px; padding-right: 10px; align-items: center; }
 .rx-side.mini .rx-brand span, .rx-side.mini .lbl, .rx-side.mini .rx-nav-group > p, .rx-side.mini .rx-cats, .rx-side.mini .rx-ctx, .rx-side.mini .rx-ctx-note, .rx-side.mini .rx-me > span:not(.rx-avatar) { display: none; }
 .rx-side.mini .rx-nav-btn { justify-content: center; width: 52px; padding: 7px; }
+.rx-side.mini .rx-nav-btn .rx-tile { width: 38px; height: 38px; border-radius: 13px; }
 .rx-side.mini .rx-side-head .rx-collapse { width: 52px; }
 .rx-side.mini .rx-brand { padding: 0; justify-content: center; }
 .rx-side.mini .rx-me { width: 52px; justify-content: center; padding: 8px 0; }
