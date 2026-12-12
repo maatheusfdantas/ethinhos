@@ -23,8 +23,10 @@ import { CursorEffectsLab } from './experiments/CursorEffectsLab';
 import { IconsLab } from './experiments/IconsLab';
 import { TypographyLab } from './experiments/TypographyLab';
 import { QuickShortcutsLab } from './experiments/QuickShortcutsLab';
+import { SidebarCurvedLab } from './experiments/SidebarCurvedLab';
 
 const EXPERIMENT_RENDERERS = {
+  'barra-lateral-curva': SidebarCurvedLab,
   'atalhos-icone-completo': QuickShortcutsLab,
   'paleta-sistema': PaletteLab,
   'cursor-interacoes': CursorEffectsLab,

@@ -48,6 +48,16 @@ export const LABEX_STATUSES = {
  */
 export const LABEX_EXPERIMENTS = [
   {
+    id: 'barra-lateral-curva',
+    requestLabel: 'Barra lateral solicitada',
+    title: 'Barra Lateral com Recorte Curvo (Roxo + Azul)',
+    category: 'componentes',
+    summary:
+      'Protótipo da barra recolhida em pílula e expandida com recorte curvo fundido ao conteúdo, na tonalidade roxo + azul do Ethos.',
+    swatches: ['#7C5CFF', '#4F8BFF', '#2E2178', '#F7F5FE'],
+    createdAt: '2026-12-12'
+  },
+  {
     id: 'atalhos-icone-completo',
     requestLabel: 'Atalhos rápidos solicitados',
     title: 'Cards de Ação Rápida como Ícone Completo',
