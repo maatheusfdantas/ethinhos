@@ -24,8 +24,10 @@ import { IconsLab } from './experiments/IconsLab';
 import { TypographyLab } from './experiments/TypographyLab';
 import { QuickShortcutsLab } from './experiments/QuickShortcutsLab';
 import { SidebarCurvedLab } from './experiments/SidebarCurvedLab';
+import { CreateHabitFlowsLab } from './experiments/CreateHabitFlowsLab';
 
 const EXPERIMENT_RENDERERS = {
+  'criar-habito-10-formas': CreateHabitFlowsLab,
   'barra-lateral-curva': SidebarCurvedLab,
   'atalhos-icone-completo': QuickShortcutsLab,
   'paleta-sistema': PaletteLab,

@@ -48,6 +48,16 @@ export const LABEX_STATUSES = {
  */
 export const LABEX_EXPERIMENTS = [
   {
+    id: 'criar-habito-10-formas',
+    requestLabel: 'Abertura de Novo Hábito',
+    title: '10 Formas de Abrir "Novo Hábito" (Sem Pop-up Central)',
+    category: 'componentes',
+    summary:
+      'Teste 10 padrões interativos (gaveta lateral, bottom sheet, inline, split view, command bar, cortina, wizard, popover, mini compositor e subpágina).',
+    swatches: ['#16A34A', '#7C5CFF', '#4F8BFF', '#F7F5FE'],
+    createdAt: '2026-12-12'
+  },
+  {
     id: 'barra-lateral-curva',
     requestLabel: 'Barra lateral solicitada',
     title: 'Barra Lateral com Recorte Curvo (Roxo + Azul)',

@@ -40,6 +40,7 @@ describe('Portal do Administrador — Aba Labex', () => {
     fireEvent.click(labexBtn);
 
     expect(screen.getByText(/Laboratório de Experimentos UX\/UI/i)).toBeInTheDocument();
+    expect(screen.getByText('Abertura de Novo Hábito')).toBeInTheDocument();
     expect(screen.getByText('Barra lateral solicitada')).toBeInTheDocument();
     expect(screen.getByText('Atalhos rápidos solicitados')).toBeInTheDocument();
     expect(screen.getByText('Palheta solicitada')).toBeInTheDocument();
@@ -65,14 +66,14 @@ describe('Portal do Administrador — Aba Labex', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Labex/i }));
 
-    // Abre o primeiro experimento (Barra lateral curva)
+    // Abre o primeiro experimento (10 formas de abrir Novo Hábito)
     const openButtons = screen.getAllByRole('button', { name: /Abrir no laboratório/i });
     fireEvent.click(openButtons[0]);
 
     const frame = screen.getByTestId('labex-viewport-frame');
     expect(frame).toHaveAttribute('data-theme-preview', 'light');
     expect(frame).toHaveAttribute('data-viewport', 'desktop');
-    expect(screen.getByTestId('labex-sidebar-curved-stage')).toBeInTheDocument();
+    expect(screen.getByTestId('labex-create-flows-stage')).toBeInTheDocument();
 
     // Alterna para Escuro e Mobile
     fireEvent.click(screen.getByRole('button', { name: 'Escuro' }));
@@ -86,8 +87,8 @@ describe('Portal do Administrador — Aba Labex', () => {
     fireEvent.change(noteArea, { target: { value: 'Aprovado para o Painel principal' } });
 
     const stored = JSON.parse(window.localStorage.getItem(LABEX_STORAGE_KEY) || '{}');
-    expect(stored['barra-lateral-curva']?.status).toBe('aprovado');
-    expect(stored['barra-lateral-curva']?.note).toBe('Aprovado para o Painel principal');
+    expect(stored['criar-habito-10-formas']?.status).toBe('aprovado');
+    expect(stored['criar-habito-10-formas']?.note).toBe('Aprovado para o Painel principal');
 
     // Volta para a grade e verifica se a anotação aparece no card
     fireEvent.click(screen.getByRole('button', { name: /Voltar aos experimentos/i }));
