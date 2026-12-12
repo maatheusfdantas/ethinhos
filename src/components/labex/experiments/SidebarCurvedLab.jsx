@@ -8,9 +8,9 @@ import {
   StickyNote,
   TrendingUp,
   ChevronLeft,
-  ChevronRight,
-  Sparkles
+  ChevronRight
 } from 'lucide-react';
+import { BrandMark } from '../../Nav';
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Painel', Icon: LayoutGrid, color: '#7C5CFF' },
@@ -140,7 +140,7 @@ export function SidebarCurvedLab({ themeMode = 'light', viewportMode = 'desktop'
             zIndex: 1
           }}
         >
-          {interactiveToggle ? <ChevronRight size={18} /> : <Sparkles size={18} />}
+          {interactiveToggle ? <ChevronRight size={18} /> : <BrandMark size={26} />}
         </button>
 
         {/* Itens circulares */}
@@ -233,7 +233,7 @@ export function SidebarCurvedLab({ themeMode = 'light', viewportMode = 'desktop'
           style={{
             position: 'relative',
             zIndex: 2,
-            padding: '14px 0 18px 14px',
+            padding: '14px 0 34px 14px',
             display: 'flex',
             flexDirection: 'column',
             gap: '8px'
@@ -264,7 +264,7 @@ export function SidebarCurvedLab({ themeMode = 'light', viewportMode = 'desktop'
                   boxShadow: '0 6px 14px rgba(15, 8, 48, 0.24)'
                 }}
               >
-                <Sparkles size={16} />
+                <BrandMark size={24} />
               </span>
               <span style={{ fontSize: '15px', fontWeight: 800, color: '#FFFFFF', letterSpacing: '-0.02em' }}>
                 ethos
@@ -293,75 +293,97 @@ export function SidebarCurvedLab({ themeMode = 'light', viewportMode = 'desktop'
             </button>
           </div>
 
-          {/* Lista de abas com recorte curvo na ativa */}
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.Icon;
-            const isActive = item.id === activeId;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setActiveId(item.id)}
-                aria-current={isActive ? 'page' : undefined}
-                style={{
-                  position: 'relative',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '10px',
-                  padding: '10px 14px',
-                  marginRight: isActive ? '0px' : '14px',
-                  borderRadius: isActive ? '999px 0 0 999px' : '999px',
-                  border: 'none',
-                  backgroundColor: isActive ? sheetBg : 'rgba(255, 255, 255, 0.11)',
-                  color: isActive ? sheetInk : 'rgba(255, 255, 255, 0.92)',
-                  fontSize: '13px',
-                  fontWeight: isActive ? 750 : 560,
-                  cursor: 'pointer',
-                  textAlign: 'left',
-                  transition: 'background-color 0.2s ease, margin-right 0.2s ease'
-                }}
-              >
-                {isActive && <CurvedNotch position="top" sheetBg={sheetBg} />}
-                {isActive && <CurvedNotch position="bottom" sheetBg={sheetBg} />}
-                <span
+          {/* Lista de abas com indicador deslizante vertical */}
+          <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <span
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                right: 0,
+                height: '46px',
+                borderRadius: '999px 0 0 999px',
+                backgroundColor: sheetBg,
+                transform: `translateY(${NAV_ITEMS.findIndex((i) => i.id === activeId) * 54}px)`,
+                transition: 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)',
+                pointerEvents: 'none',
+                zIndex: 0
+              }}
+            >
+              <CurvedNotch position="top" sheetBg={sheetBg} />
+              <CurvedNotch position="bottom" sheetBg={sheetBg} />
+            </span>
+
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.Icon;
+              const isActive = item.id === activeId;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveId(item.id)}
+                  aria-current={isActive ? 'page' : undefined}
                   style={{
-                    width: '26px',
-                    height: '26px',
-                    borderRadius: '8px',
-                    display: 'inline-flex',
+                    position: 'relative',
+                    zIndex: 1,
+                    height: '46px',
+                    display: 'flex',
                     alignItems: 'center',
-                    justifyContent: 'center',
-                    backgroundColor:
-                      iconStyle === 'module-color'
-                        ? isActive
-                          ? `${item.color}20`
-                          : 'rgba(255,255,255,0.16)'
-                        : 'transparent',
-                    color:
-                      iconStyle === 'module-color'
-                        ? isActive
-                          ? item.color
-                          : '#FFFFFF'
-                        : isActive
-                          ? sheetInk
-                          : '#FFFFFF'
+                    gap: '10px',
+                    padding: '0 14px',
+                    marginRight: isActive ? '0px' : '14px',
+                    borderRadius: '999px',
+                    border: 'none',
+                    backgroundColor: isActive ? 'transparent' : 'rgba(255, 255, 255, 0.11)',
+                    color: isActive ? sheetInk : 'rgba(255, 255, 255, 0.92)',
+                    fontSize: '13px',
+                    fontWeight: isActive ? 750 : 560,
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                    transition: 'color 180ms ease, background-color 180ms ease'
                   }}
                 >
-                  <Icon size={17} strokeWidth={2} />
-                </span>
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
+                  <span
+                    style={{
+                      width: '26px',
+                      height: '26px',
+                      borderRadius: '8px',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      backgroundColor:
+                        iconStyle === 'module-color'
+                          ? isActive
+                            ? `${item.color}20`
+                            : 'rgba(255,255,255,0.16)'
+                          : 'transparent',
+                      color:
+                        iconStyle === 'module-color'
+                          ? isActive
+                            ? item.color
+                            : '#FFFFFF'
+                          : isActive
+                            ? sheetInk
+                            : '#FFFFFF'
+                    }}
+                  >
+                    <Icon size={17} strokeWidth={2} />
+                  </span>
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Folha de conteúdo fundida com a aba ativa */}
         <div
           style={{
             backgroundColor: sheetBg,
-            margin: '10px 10px 10px 0',
-            borderRadius: '22px',
-            padding: '20px',
+            margin: '0',
+            borderRadius: '0 28px 28px 0',
+            padding: '22px',
             color: sheetInk,
             display: 'flex',
             flexDirection: 'column',

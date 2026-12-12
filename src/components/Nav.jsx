@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { lerMenuRecolhido, salvarMenuRecolhido } from './rx/tema';
 import { corModulo } from './rx/modulos';
 import '../styles/espacos.css';
@@ -114,6 +114,24 @@ export function DesktopSidebar({
   const modules = inSpace ? proModules(pro) : buildModules(user, userPermissions, { hasMealPlan });
   const [mini, setMini] = useState(lerMenuRecolhido);
   const alternarMini = () => { const v = !mini; setMini(v); salvarMenuRecolhido(v); };
+  const sideRef = useRef(null);
+  const [slider, setSlider] = useState({ top: 0, height: 46, ready: false });
+
+  useLayoutEffect(() => {
+    const sideEl = sideRef.current;
+    if (!sideEl) return;
+    const activeBtn = sideEl.querySelector('.rx-nav-btn[aria-current="page"]');
+    if (!activeBtn) {
+      setSlider((prev) => (prev.ready ? { ...prev, ready: false } : prev));
+      return;
+    }
+    const sideRect = sideEl.getBoundingClientRect();
+    const btnRect = activeBtn.getBoundingClientRect();
+    const top = Math.round(btnRect.top - sideRect.top + sideEl.scrollTop);
+    const height = Math.round(btnRect.height || activeBtn.offsetHeight || 46);
+    setSlider({ top, height, ready: true });
+  }, [activeTab, mini, inSpace, modules.length, isAdmin]);
+
   const groups = [];
   modules.forEach((m) => {
     const last = groups[groups.length - 1];
@@ -122,10 +140,19 @@ export function DesktopSidebar({
   });
 
   return (
-    <aside className={`rx-side${mini ? ' mini' : ''}`} aria-label="Navegação principal">
+    <aside ref={sideRef} className={`rx-side${mini ? ' mini' : ''}`} aria-label="Navegação principal">
+      <span
+        className="rx-active-slider"
+        aria-hidden="true"
+        style={{
+          transform: `translateY(${slider.top}px)`,
+          height: `${slider.height}px`,
+          opacity: slider.ready ? 1 : 0
+        }}
+      />
       <div className="rx-side-head">
         <button type="button" className="rx-brand" onClick={() => setActiveTab('dashboard')} aria-label="Ethos, ir para o painel">
-          <BrandMark size={32} />
+          <span className="rx-brand-badge"><BrandMark size={26} /></span>
           <span>ethos</span>
         </button>
         <button type="button" className="rx-nav-btn rx-collapse" onClick={alternarMini} aria-pressed={mini} aria-label={mini ? 'Expandir menu' : 'Recolher menu'} title={mini ? 'Expandir menu' : 'Recolher menu'} data-testid="menu-recolher">
