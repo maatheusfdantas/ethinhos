@@ -640,7 +640,7 @@ export function App() {
         />
 
         <div className="rx-col">
-          <header className="rx-top">
+          <header className={`rx-top${activeTab === 'dashboard' ? '' : ' rx-top-hide-desk'}`}>
             <button type="button" className="rx-mbrand" onClick={() => setActiveTab('dashboard')} aria-label="Ethos, ir para o painel">
               <BrandMark size={26} id="rxBrandTop" />
               <span>ethos</span>

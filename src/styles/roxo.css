@@ -689,9 +689,8 @@ body.rx-body {
 .rx-top .rx-btn.new { width: 36px; height: 36px; padding: 0; border-radius: 50%; }
 .rx-main { padding: 16px 20px 56px; max-width: 1340px; }
 @media (min-width: 901px) {
+  .rx-top-hide-desk { display: none; }
   .rx-main :is(.es-head, .an-head, .cm-head, .rf-head, .nt-head, .tr-head) {
-    padding-right: 156px;
-    min-height: 46px;
     align-items: center;
   }
   .rx-main :is(.es-head, .an-head, .cm-head, .rf-head, .nt-head, .tr-head) h1 {
