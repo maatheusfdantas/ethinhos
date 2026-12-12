@@ -37,7 +37,7 @@ function buildModules(user, userPermissions = {}, extra = {}) {
     { id: 'focus', label: 'Foco', icon: Timer, group: 'Corpo e mente', enabled: can('focus') },
     { id: 'bad_habits', label: 'Maus hábitos', icon: ShieldOff, group: 'Corpo e mente', enabled: can('bad_habits') },
     { id: 'notes', label: 'Notas', icon: StickyNote, group: 'Corpo e mente', enabled: can('notes') },
-    { id: 'telemetry', label: 'Análise de progresso', icon: TrendingUp, group: 'Entender', enabled: can('telemetry') },
+    { id: 'telemetry', label: 'Progresso', icon: TrendingUp, group: 'Entender', enabled: can('telemetry') },
     { id: 'social', label: 'Comunidade', icon: Users, group: 'Pessoas', enabled: can('social') },
     { id: 'espacos', label: 'Espaços', icon: Building2, group: 'Pessoas', enabled: can('espacos') },
     { id: 'profile', label: 'Perfil', icon: User, group: 'Pessoas', enabled: true }
@@ -145,7 +145,7 @@ export function DesktopSidebar({
         className="rx-active-slider"
         aria-hidden="true"
         style={{
-          transform: `translateY(${slider.top}px)`,
+          top: `${slider.top}px`,
           height: `${slider.height}px`,
           opacity: slider.ready ? 1 : 0
         }}
