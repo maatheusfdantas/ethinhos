@@ -412,9 +412,8 @@ body.rx-body {
   .rx-app *, .rx-app *::before, .rx-app *::after, .rx-login *, .rx-login *::before, .rx-login *::after { animation: none !important; transition: none !important; }
 }
 
-/* Título da tela no topo (no celular a marca ocupa o lugar) */
-.rx-top-title { margin: 0; font-size: 17px; font-weight: 620; letter-spacing: -.01em; color: var(--rx-ink-2); font-family: var(--rx-font); }
-@media (max-width: 900px) { .rx-top-title { display: none; } }
+/* Título da tela no topo removido para evitar redundância com o menu lateral */
+.rx-top-title { display: none; }
 
 /* ---------- Fase 1: cadastro com @, requisitos de senha, avisos ---------- */
 .rx-at { display: flex; align-items: center; border: 1px solid var(--rx-line-2); border-radius: 13px; background: var(--rx-input); }
