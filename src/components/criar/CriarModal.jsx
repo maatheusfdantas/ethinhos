@@ -67,6 +67,7 @@ function estadoEvento(tags) {
 
 export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [], onCreateCategory, initialMode = 'event' }) {
   const [modo, setModo] = useState(initialMode || 'event');
+  const [passoHabito, setPassoHabito] = useState(1);
   const [h, setH] = useState(() => estadoHabito(tags));
   const [ev, setEv] = useState(() => estadoEvento(tags));
   const tituloRef = useRef(null);
@@ -75,7 +76,7 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
   const [aberto, setAberto] = useState(false);
   if (isOpen !== aberto) {
     setAberto(isOpen);
-    if (isOpen) { setModo(initialMode || 'event'); setH(estadoHabito(tags)); setEv(estadoEvento(tags)); }
+    if (isOpen) { setModo(initialMode || 'event'); setPassoHabito(1); setH(estadoHabito(tags)); setEv(estadoEvento(tags)); }
   }
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -219,7 +220,7 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
           <span className="rx-tile solid" style={{ '--c': ehHabito ? 'var(--rx-m-habitos)' : 'var(--rx-m-agenda)' }}>{ehHabito ? <CheckCircle2 size={19} /> : <CalendarIcon size={19} />}</span>
           <h2 id="crTitulo">{ehHabito ? 'Novo hábito' : 'Novo evento'}</h2>
           <div className="cr-seg" role="group" aria-label="O que criar">
-            <button type="button" aria-pressed={ehHabito} onClick={() => setModo('habit')}>Hábito</button>
+            <button type="button" aria-pressed={ehHabito} onClick={() => { setModo('habit'); setPassoHabito(1); }}>Hábito</button>
             <button type="button" aria-pressed={!ehHabito} onClick={() => setModo('event')}>Evento</button>
           </div>
           <button type="button" className="rx-icon-btn" onClick={onClose} aria-label="Fechar"><X size={18} /></button>
@@ -227,82 +228,112 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
 
         <div className="cr-body">
           {ehHabito ? (<>
-            <input ref={tituloRef} className="cr-title" aria-label="Nome do hábito" placeholder="Ler 20 páginas" maxLength={120} value={h.titulo} onChange={(e) => setHab({ titulo: e.target.value })} />
-
-            <div>
-              <p className="cr-l">Como você vai marcar</p>
-              <div className="cr-cards">
-                {TIPOS.map((t) => (
-                  <button key={t.id} type="button" className="cr-card" style={{ '--c': t.cor }} aria-pressed={h.tipo === t.id} onClick={() => escolherTipo(t.id)}>
-                    <span className="rx-tile solid"><t.Icon size={19} /></span>
-                    <span><b>{t.titulo}</b><small>{t.desc}</small></span>
+            <div className="cr-wiz" aria-label="Etapas do hábito">
+              <div className="cr-wiz-steps" role="tablist">
+                {[
+                  { id: 1, label: '1. Hábito' },
+                  { id: 2, label: '2. Quando' },
+                  { id: 3, label: '3. Detalhes' }
+                ].map((st) => (
+                  <button
+                    key={st.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={passoHabito === st.id}
+                    className={`cr-wiz-step${passoHabito === st.id ? ' active' : ''}${passoHabito > st.id ? ' done' : ''}`}
+                    onClick={() => setPassoHabito(st.id)}
+                  >
+                    {st.label}
                   </button>
                 ))}
               </div>
+              <div className="cr-wiz-bar" aria-hidden="true">
+                <i style={{ width: `${(passoHabito / 3) * 100}%` }} />
+              </div>
             </div>
 
-            {h.tipo !== 'done' && (
+            {passoHabito === 1 && (<>
+              <input ref={tituloRef} className="cr-title" aria-label="Nome do hábito" placeholder="Ler 20 páginas" maxLength={120} value={h.titulo} onChange={(e) => setHab({ titulo: e.target.value })} />
+
               <div>
-                <p className="cr-l">Meta <small>o que conta como feito</small></p>
-                <div className="cr-row">
-                  {h.tipo === 'value' ? (
-                    <input
-                      className="cr-in cr-num"
-                      type="number"
-                      inputMode="decimal"
-                      step="any"
-                      min="0.1"
-                      aria-label="Valor da meta"
-                      placeholder="Ex.: 20"
-                      value={h.meta}
-                      onChange={(e) => setHab({ meta: e.target.value })}
-                      style={{ width: '96px' }}
-                    />
-                  ) : (
-                    passo(h.meta, () => setHab({ meta: Math.max(1, Number(h.meta) - 1 || 1) }), () => setHab({ meta: (Number(h.meta) || 0) + 1 }), 'a meta', 'var(--rx-m-agenda)')
-                  )}
-                  <div className="cr-chips">
-                    {UNIDADES.map((u) => <button key={u} type="button" className="rx-chip" aria-pressed={h.unidade === u} onClick={() => setHab({ unidade: u })}>{u}</button>)}
-                  </div>
-                  <input className="cr-in cr-unit" aria-label="Outra unidade" placeholder="outra" maxLength={20} value={UNIDADES.includes(h.unidade) ? '' : h.unidade} onChange={(e) => setHab({ unidade: e.target.value })} />
+                <p className="cr-l">Como você vai marcar</p>
+                <div className="cr-cards">
+                  {TIPOS.map((t) => (
+                    <button key={t.id} type="button" className="cr-card" style={{ '--c': t.cor }} aria-pressed={h.tipo === t.id} onClick={() => escolherTipo(t.id)}>
+                      <span className="rx-tile solid"><t.Icon size={18} /></span>
+                      <span><b>{t.titulo}</b><small>{t.desc}</small></span>
+                    </button>
+                  ))}
                 </div>
+              </div>
+
+              {h.tipo !== 'done' && (
+                <div>
+                  <p className="cr-l">Meta <small>o que conta como feito</small></p>
+                  <div className="cr-row">
+                    {h.tipo === 'value' ? (
+                      <input
+                        className="cr-in cr-num"
+                        type="number"
+                        inputMode="decimal"
+                        step="any"
+                        min="0.1"
+                        aria-label="Valor da meta"
+                        placeholder="Ex.: 20"
+                        value={h.meta}
+                        onChange={(e) => setHab({ meta: e.target.value })}
+                        style={{ width: '96px' }}
+                      />
+                    ) : (
+                      passo(h.meta, () => setHab({ meta: Math.max(1, Number(h.meta) - 1 || 1) }), () => setHab({ meta: (Number(h.meta) || 0) + 1 }), 'a meta', 'var(--rx-m-agenda)')
+                    )}
+                    <div className="cr-chips">
+                      {UNIDADES.map((u) => <button key={u} type="button" className="rx-chip" aria-pressed={h.unidade === u} onClick={() => setHab({ unidade: u })}>{u}</button>)}
+                    </div>
+                    <input className="cr-in cr-unit" aria-label="Outra unidade" placeholder="outra" maxLength={20} value={UNIDADES.includes(h.unidade) ? '' : h.unidade} onChange={(e) => setHab({ unidade: e.target.value })} />
+                  </div>
+                </div>
+              )}
+            </>)}
+
+            {passoHabito === 2 && (
+              <div>
+                <p className="cr-l">Quando</p>
+                <div className="cr-chips">{QUANDO.map(([k, l]) => <button key={k} type="button" className="rx-chip" aria-pressed={h.quando === k} onClick={() => escolherQuando(k)}>{l}</button>)}</div>
+                {h.quando === 'weekdays' && <div className="cr-chips mt">{DIAS.map(([d, l]) => <button key={d} type="button" className="rx-chip cr-day" aria-pressed={h.dias.includes(d)} onClick={() => setHab({ dias: alternar(h.dias, d) })}>{l}</button>)}</div>}
+                {h.quando === 'times_per_week' && <div className="cr-row mt">{passo(`${h.vezesSemana}x`, () => setHab({ vezesSemana: Math.max(1, h.vezesSemana - 1) }), () => setHab({ vezesSemana: Math.min(7, h.vezesSemana + 1) }), 'vezes por semana', 'var(--rx-m-habitos)')}<span className="cr-sub">por semana, em qualquer dia</span></div>}
+                {h.quando === 'month_days' && <div className="cr-chips mt">{Array.from({ length: 31 }, (_, i) => i + 1).map((d) => <button key={d} type="button" className="rx-chip cr-day" aria-pressed={h.diasMes.includes(d)} onClick={() => setHab({ diasMes: alternar(h.diasMes, d).sort((a, b) => a - b) })}>{d}</button>)}</div>}
+                {h.quando === 'times_per_month' && <div className="cr-row mt">{passo(`${h.vezesMes}x`, () => setHab({ vezesMes: Math.max(1, h.vezesMes - 1) }), () => setHab({ vezesMes: Math.min(31, h.vezesMes + 1) }), 'vezes por mês', 'var(--rx-m-habitos)')}<span className="cr-sub">por mês</span></div>}
+                {h.quando === 'custom' && (<>
+                  <div className="cr-chips mt">{[['every_x_days', 'A cada X dias'], ['even_days', 'Dias pares'], ['odd_days', 'Dias ímpares']].map(([k, l]) => <button key={k} type="button" className="rx-chip" aria-pressed={h.intervalo === k} onClick={() => setHab({ intervalo: k })}>{l}</button>)}</div>
+                  {h.intervalo === 'every_x_days' && <div className="cr-row mt"><span className="cr-sub">A cada</span><input className="cr-in cr-num" type="number" min="2" max="60" aria-label="Intervalo em dias" value={h.aCada} onChange={(e) => setHab({ aCada: Math.max(2, Number(e.target.value) || 2) })} /><span className="cr-sub">dias</span></div>}
+                </>)}
               </div>
             )}
 
-            <div>
-              <p className="cr-l">Quando</p>
-              <div className="cr-chips">{QUANDO.map(([k, l]) => <button key={k} type="button" className="rx-chip" aria-pressed={h.quando === k} onClick={() => escolherQuando(k)}>{l}</button>)}</div>
-              {h.quando === 'weekdays' && <div className="cr-chips mt">{DIAS.map(([d, l]) => <button key={d} type="button" className="rx-chip cr-day" aria-pressed={h.dias.includes(d)} onClick={() => setHab({ dias: alternar(h.dias, d) })}>{l}</button>)}</div>}
-              {h.quando === 'times_per_week' && <div className="cr-row mt">{passo(`${h.vezesSemana}x`, () => setHab({ vezesSemana: Math.max(1, h.vezesSemana - 1) }), () => setHab({ vezesSemana: Math.min(7, h.vezesSemana + 1) }), 'vezes por semana', 'var(--rx-m-habitos)')}<span className="cr-sub">por semana, em qualquer dia</span></div>}
-              {h.quando === 'month_days' && <div className="cr-chips mt">{Array.from({ length: 31 }, (_, i) => i + 1).map((d) => <button key={d} type="button" className="rx-chip cr-day" aria-pressed={h.diasMes.includes(d)} onClick={() => setHab({ diasMes: alternar(h.diasMes, d).sort((a, b) => a - b) })}>{d}</button>)}</div>}
-              {h.quando === 'times_per_month' && <div className="cr-row mt">{passo(`${h.vezesMes}x`, () => setHab({ vezesMes: Math.max(1, h.vezesMes - 1) }), () => setHab({ vezesMes: Math.min(31, h.vezesMes + 1) }), 'vezes por mês', 'var(--rx-m-habitos)')}<span className="cr-sub">por mês</span></div>}
-              {h.quando === 'custom' && (<>
-                <div className="cr-chips mt">{[['every_x_days', 'A cada X dias'], ['even_days', 'Dias pares'], ['odd_days', 'Dias ímpares']].map(([k, l]) => <button key={k} type="button" className="rx-chip" aria-pressed={h.intervalo === k} onClick={() => setHab({ intervalo: k })}>{l}</button>)}</div>
-                {h.intervalo === 'every_x_days' && <div className="cr-row mt"><span className="cr-sub">A cada</span><input className="cr-in cr-num" type="number" min="2" max="60" aria-label="Intervalo em dias" value={h.aCada} onChange={(e) => setHab({ aCada: Math.max(2, Number(e.target.value) || 2) })} /><span className="cr-sub">dias</span></div>}
-              </>)}
-            </div>
+            {passoHabito === 3 && (<>
+              <div>
+                <p className="cr-l">Categoria</p>
+                {chipsCategoria(h.categoria, (n) => setHab({ categoria: n, sub: '' }))}
+                {temSub && cats.length > 0 && (
+                  <div className="cr-chips mt">
+                    <button type="button" className="rx-chip" aria-pressed={!h.sub} onClick={() => setHab({ sub: '' })}>Geral</button>
+                    {catAtual.subclasses.map((s) => <button key={s.id || s.name} type="button" className="rx-chip" aria-pressed={h.sub === s.name} onClick={() => setHab({ sub: s.name })}>{s.name}</button>)}
+                  </div>
+                )}
+              </div>
 
-            <div>
-              <p className="cr-l">Categoria</p>
-              {chipsCategoria(h.categoria, (n) => setHab({ categoria: n, sub: '' }))}
-              {temSub && cats.length > 0 && (
-                <div className="cr-chips mt">
-                  <button type="button" className="rx-chip" aria-pressed={!h.sub} onClick={() => setHab({ sub: '' })}>Geral</button>
-                  {catAtual.subclasses.map((s) => <button key={s.id || s.name} type="button" className="rx-chip" aria-pressed={h.sub === s.name} onClick={() => setHab({ sub: s.name })}>{s.name}</button>)}
+              <div className="cr-grid2">
+                <div>
+                  <p className="cr-l">Prioridade</p>
+                  <div className="cr-chips">{PRIORIDADES.map(([p, c]) => <button key={p} type="button" className="rx-chip" style={{ '--c': c }} aria-pressed={h.prioridade === p} onClick={() => setHab({ prioridade: p })}><span className="cr-dot" />{p}</button>)}</div>
                 </div>
-              )}
-            </div>
-
-            <div className="cr-grid2">
-              <div>
-                <p className="cr-l">Prioridade</p>
-                <div className="cr-chips">{PRIORIDADES.map(([p, c]) => <button key={p} type="button" className="rx-chip" style={{ '--c': c }} aria-pressed={h.prioridade === p} onClick={() => setHab({ prioridade: p })}><span className="cr-dot" />{p}</button>)}</div>
+                <div>
+                  <p className="cr-l">Esforço</p>
+                  <div className="cr-seg" role="group" aria-label="Esforço">{['Baixo', 'Médio', 'Alto'].map((x) => <button key={x} type="button" aria-pressed={h.esforco === x} onClick={() => setHab({ esforco: x })}>{x}</button>)}</div>
+                </div>
               </div>
-              <div>
-                <p className="cr-l">Esforço</p>
-                <div className="cr-seg" role="group" aria-label="Esforço">{['Baixo', 'Médio', 'Alto'].map((x) => <button key={x} type="button" aria-pressed={h.esforco === x} onClick={() => setHab({ esforco: x })}>{x}</button>)}</div>
-              </div>
-            </div>
+            </>)}
           </>) : (<>
             <input ref={tituloRef} className="cr-title" aria-label="Nome do evento" placeholder="Nome do compromisso. Ex.: Prova de Redes" maxLength={120} value={ev.titulo} onChange={(e) => setEvt({ titulo: e.target.value })} />
 
@@ -358,8 +389,15 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
             <b>{(ehHabito ? h.titulo : ev.titulo).trim() || (ehHabito ? 'Novo hábito' : 'Novo evento')}</b>
             {ehHabito ? resumoHabito() : `${ev.diaTodo ? 'Dia inteiro' : `${ev.inicio} às ${ev.termino}`} · ${ev.repetir === 'Nunca' ? 'Não repete' : ev.repetir}`}
           </div>
-          <button type="button" className="rx-btn ghost" onClick={onClose}>Cancelar</button>
-          <button type="submit" className="rx-btn" disabled={!pode}><Check size={18} />{ehHabito ? 'Criar hábito' : 'Criar evento'}</button>
+          {ehHabito && passoHabito > 1 ? (
+            <button type="button" className="rx-btn ghost tiny" onClick={() => setPassoHabito((s) => Math.max(1, s - 1))}>Voltar</button>
+          ) : (
+            <button type="button" className="rx-btn ghost tiny" onClick={onClose}>Cancelar</button>
+          )}
+          {ehHabito && passoHabito < 3 && (
+            <button type="button" className="rx-btn ghost tiny" onClick={() => setPassoHabito((s) => Math.min(3, s + 1))}>Continuar</button>
+          )}
+          <button type="submit" className="rx-btn tiny" disabled={!pode}><Check size={16} />{ehHabito ? 'Criar hábito' : 'Criar evento'}</button>
         </div>
       </form>
     </div>,
