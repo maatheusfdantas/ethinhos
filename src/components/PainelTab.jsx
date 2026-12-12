@@ -6,6 +6,7 @@ import { DustCanvas } from './rx/DustCanvas';
 import { withWaterToday } from '../utils/healthDay';
 import { loadState as loadFoco } from './rx/focoStore';
 import { calculateDailyWaterTarget } from '../utils/biometricsAndAnalytics';
+import { getHabitIcon } from '../utils/habitIcons';
 
 /**
  * Painel principal (direção roxo + azul).
@@ -287,11 +288,18 @@ export function PainelTab({
     const target = h.target || 1;
     const current = h.completed ? target : Math.min(target, h.current || 0);
     const multi = target > 1;
+    const HabitIcon = getHabitIcon(h.iconName || h.icon_name || 'CheckCircle2');
+    const habitColor = h.color || h.periodConfig?.color || 'var(--rx-m-habitos)';
     return (
       <li key={h.id} className={`rx-row habit${h.completed ? ' done' : ''}`}>
         <span className="time" /><span className="node" />
         <div className="body">
-          <div className="title"><span className="t">{h.title}</span></div>
+          <div className="title" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span className="hb-icon-badge" style={{ '--hb-c': habitColor, width: '26px', height: '26px', borderRadius: '8px' }} aria-hidden="true">
+              <HabitIcon size={14} strokeWidth={2.2} />
+            </span>
+            <span className="t">{h.title}</span>
+          </div>
           <div className="rx-meta">
             {(cat?.name || h.category) && tagLine(cat?.name || h.category, cat?.color)}
             {multi && <span>{current} de {target} {h.unit || 'vezes'}</span>}

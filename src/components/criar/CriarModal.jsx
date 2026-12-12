@@ -153,7 +153,8 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
         selectedMonthDays: h.diasMes,
         timesPerMonth: Number(h.vezesMes) || 10,
         customIntervalType: h.intervalo,
-        customIntervalDays: Number(h.aCada) || 2
+        customIntervalDays: Number(h.aCada) || 2,
+        color: h.cor || '#16A34A'
       }
     });
     onClose?.();

@@ -124,21 +124,19 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
   const linha = (h) => {
     const t = trackOf(h);
     const prog = h.target > 0 ? Math.min(100, Math.round(((h.current || 0) / h.target) * 100)) : 0;
-    const HabitIcon = getHabitIcon(h.iconName);
+    const iconName = h.iconName || h.icon_name || 'CheckCircle2';
+    const habitColor = h.color || h.periodConfig?.color || 'var(--rx-m-habitos)';
+    const HabitIcon = getHabitIcon(iconName);
     return (
       <div className={`hb-row ${h.completed ? 'done' : ''}`} key={h.id} data-testid="habito">
         {t === 'done' || h.completed
           ? <button type="button" className="rx-check" aria-pressed={Boolean(h.completed)} aria-label={`${h.completed ? 'Reabrir' : 'Concluir'} ${h.title}`} onClick={() => toggle(h.id)}><Check strokeWidth={2.6} /></button>
           : <span className="ring" style={{ '--p': prog }} aria-hidden="true"><span>{prog}%</span></span>}
+        <span className="hb-icon-badge" style={{ '--hb-c': habitColor }} aria-hidden="true">
+          <HabitIcon size={18} strokeWidth={2.1} />
+        </span>
         <div>
-          <div className="t" style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
-            {(h.iconName && h.iconName !== 'CheckCircle2' || h.color) && (
-              <span style={{ display: 'inline-flex', color: h.color || 'var(--rx-violet)', flexShrink: 0 }} aria-hidden="true">
-                <HabitIcon size={15} strokeWidth={2} />
-              </span>
-            )}
-            <span>{h.title}</span>
-          </div>
+          <div className="t">{h.title}</div>
           <div className="m">
             {h.category && <span>{h.category}{h.subclassName ? `, ${h.subclassName}` : ''}</span>}
             <span>{periodoTexto(h)}</span>
