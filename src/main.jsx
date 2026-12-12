@@ -2,11 +2,14 @@ import React, { StrictMode, Component } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import './styles/roxo.css'
+import './styles/cursor-micro.css'
 import App from './App.jsx'
 import { aplicarTema, lerTema } from './components/rx/tema'
+import { initCursorSpotlight } from './utils/cursorSpotlight'
 
 // Tema salvo (claro por padrão) aplicado antes da primeira renderização, para não piscar
 aplicarTema(lerTema())
+initCursorSpotlight()
 
 class GlobalErrorBoundary extends Component {
   constructor(props) {
