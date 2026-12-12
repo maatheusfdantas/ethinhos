@@ -177,7 +177,7 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
           )}
 
           {total === 0 ? (
-            <div className="es-empty"><h3>Nenhum hábito ainda</h3><p>Crie o primeiro: dá para marcar, contar ou registrar um valor.</p><button type="button" className="rx-btn" onClick={onOpenAddHabit}><Plus size={16} />Criar hábito</button></div>
+            <div className="es-empty"><h3>Nenhum hábito ainda</h3><p>Use o botão “Novo hábito” acima para criar o primeiro — dá para marcar, contar ou registrar um valor.</p></div>
           ) : filtrados.length === 0 ? (
             <div className="es-empty"><p>Nada com esses filtros.</p>{temFiltro && <button type="button" className="rx-btn ghost tiny" onClick={() => { setCat('all'); setStatus('all'); }}>Limpar filtros</button>}</div>
           ) : (
