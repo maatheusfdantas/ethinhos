@@ -151,7 +151,7 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
     const d = new Date(`${k}T12:00:00`);
     const lista = doDia(k);
     const fichas = fichasDo(d);
-    if (!lista.length && !fichas.length) return <div className="es-empty"><p>Nada marcado para este dia.</p><button type="button" className="rx-btn ghost tiny" onClick={() => novo(k)}><Plus size={14} />Adicionar evento</button></div>;
+    if (!lista.length && !fichas.length) return <div className="es-empty"><p>Nada marcado para este dia.</p></div>;
     return (<>
       {lista.map((ev) => (
         <div key={ev.id} className={`ag-row ${ev.completed || ev.cancelled ? 'done' : ''}`} data-testid="ag-evento">
@@ -233,7 +233,7 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
               <div className="tl-seg" role="group" aria-label="Visualização">
                 {[['day', 'Dia'], ['week', 'Semana'], ['month', 'Mês']].map(([k, l]) => <button key={k} type="button" aria-pressed={view === k} onClick={() => setView(k)}>{l}</button>)}
               </div>
-              <button type="button" className="rx-btn tiny" onClick={() => novo()}><Plus size={15} />Novo evento</button>
+              <button type="button" className="rx-btn tiny" onClick={() => novo(sel)}><Plus size={15} />Novo evento</button>
             </div>
           </div>
 
