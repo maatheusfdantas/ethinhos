@@ -586,8 +586,8 @@ body.rx-body {
 .rx-app:has(.rx-side.mini) { grid-template-columns: 98px minmax(0, 1fr); }
 .rx-side {
   position: sticky; top: 16px; margin: 16px 0 16px 16px; height: calc(100vh - 32px);
-  border-radius: 30px; border: 1px solid rgba(196, 181, 253, .28);
-  box-shadow: 0 20px 48px rgba(18, 12, 54, .32), inset 0 1px 0 rgba(255, 255, 255, .32);
+  border-radius: 30px; border: 1px solid rgba(196, 181, 253, .28); border-right: 0;
+  box-shadow: 0 20px 48px rgba(18, 12, 54, .28), inset 0 1px 0 rgba(255, 255, 255, .32);
   padding: 18px 0 28px 12px; gap: 16px;
   background: linear-gradient(180deg, #7C5CFF 0%, #5642CC 26%, #2E2178 62%, #140E33 100%);
   color: rgba(255, 255, 255, .92);
@@ -595,11 +595,11 @@ body.rx-body {
 }
 :root[data-theme="dark"] .rx-side {
   background: linear-gradient(180deg, #6D4DF2 0%, #4532A8 26%, #211759 62%, #0D0922 100%);
-  border-color: rgba(196, 181, 253, .22);
+  border-color: rgba(196, 181, 253, .22); border-right: 0;
 }
 .rx-side > *:not(.rx-active-slider) { position: relative; z-index: 2; }
 .rx-active-slider {
-  position: absolute; top: 0; left: 10px; right: 0; z-index: 1; pointer-events: none;
+  position: absolute; top: 0; left: 12px; right: -1px; z-index: 1; pointer-events: none;
   border-radius: 999px 0 0 999px;
   background: var(--rx-bg);
   transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), height 220ms ease, opacity 180ms ease;
@@ -634,13 +634,13 @@ body.rx-body {
   transition: background-color 180ms ease, color 180ms ease;
 }
 .rx-nav-btn:not([style]) { --c: var(--rx-m-perfil); }
-.rx-nav-btn .rx-tile { width: 34px; height: 34px; border-radius: 50%; color: #fff; border: 1px solid rgba(255, 255, 255, .28); background: linear-gradient(145deg, color-mix(in srgb, var(--c, var(--rx-m-perfil)) 76%, #fff), var(--c, var(--rx-m-perfil))); box-shadow: 0 4px 12px color-mix(in srgb, var(--c, var(--rx-m-perfil)) 34%, transparent), inset 0 1px 0 rgba(255, 255, 255, .42); transition: transform .18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow .18s ease; }
+.rx-nav-btn .rx-tile { width: 34px; height: 34px; border-radius: 50%; color: rgba(255, 255, 255, .9); border: 0; background: transparent; box-shadow: none; transition: transform .18s cubic-bezier(0.16, 1, 0.3, 1), background-color .2s ease, box-shadow .2s ease, color .18s ease; }
 .rx-nav-btn:hover { background: rgba(255, 255, 255, .18); color: #fff; }
-.rx-nav-btn:hover .rx-tile { transform: scale(1.06); box-shadow: 0 7px 16px color-mix(in srgb, var(--c, var(--rx-m-perfil)) 46%, transparent), inset 0 1px 0 rgba(255, 255, 255, .5); }
+.rx-nav-btn:hover .rx-tile { color: #fff; transform: scale(1.06); }
 .rx-nav-btn[aria-current="page"] { background: transparent; box-shadow: none; color: var(--rx-ink); font-weight: 720; margin-right: 0; width: 100%; }
 .rx-nav-btn[aria-current="page"]:hover { background: transparent; color: var(--rx-ink); }
 .rx-nav-btn[aria-current="page"]::before { display: none; }
-.rx-nav-btn[aria-current="page"] .rx-tile { color: #fff; background: linear-gradient(145deg, color-mix(in srgb, var(--c, var(--rx-violet)) 72%, #fff), var(--c, var(--rx-violet))); box-shadow: 0 6px 16px color-mix(in srgb, var(--c, var(--rx-violet)) 42%, transparent), inset 0 1px 0 rgba(255, 255, 255, .52); }
+.rx-nav-btn[aria-current="page"] .rx-tile { color: #fff; border: 1px solid rgba(255, 255, 255, .28); background: linear-gradient(145deg, color-mix(in srgb, var(--c, var(--rx-violet)) 72%, #fff), var(--c, var(--rx-violet))); box-shadow: 0 6px 16px color-mix(in srgb, var(--c, var(--rx-violet)) 42%, transparent), inset 0 1px 0 rgba(255, 255, 255, .52); }
 .rx-nav-btn[aria-current="page"] svg { color: inherit; }
 .rx-side .rx-cats { padding-right: 12px; }
 .rx-side .rx-cats h2 { color: rgba(233, 213, 255, .62); }
@@ -656,7 +656,7 @@ body.rx-body {
 .rx-side-head .rx-collapse .rx-tile { width: 28px; height: 28px; background: transparent; border: 0; box-shadow: none; }
 .rx-side.mini .rx-side-head { flex-direction: column; padding-right: 0; }
 .rx-collapse .rx-tile svg { transition: transform .25s; }
-.rx-side.mini { padding: 16px 8px 28px; align-items: center; border-radius: 999px; }
+.rx-side.mini { padding: 16px 8px 28px; align-items: center; border-radius: 999px; border-right: 1px solid rgba(196, 181, 253, .28); }
 .rx-side.mini .rx-active-slider {
   left: 50%; right: auto; width: 48px; margin-left: -24px;
   border-radius: 999px;

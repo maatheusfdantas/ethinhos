@@ -127,7 +127,7 @@ export function DesktopSidebar({
     }
     const sideRect = sideEl.getBoundingClientRect();
     const btnRect = activeBtn.getBoundingClientRect();
-    const top = Math.round(btnRect.top - sideRect.top + sideEl.scrollTop);
+    const top = Math.round(btnRect.top - sideRect.top - sideEl.clientTop + sideEl.scrollTop);
     const height = Math.round(btnRect.height || activeBtn.offsetHeight || 46);
     setSlider({ top, height, ready: true });
   }, [activeTab, mini, inSpace, modules.length, isAdmin]);
