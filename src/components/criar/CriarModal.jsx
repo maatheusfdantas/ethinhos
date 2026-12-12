@@ -50,9 +50,20 @@ const pad = (n) => String(n).padStart(2, '0');
 const hojeLocal = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 const alternar = (lista, v) => (lista.includes(v) ? (lista.length > 1 ? lista.filter((x) => x !== v) : lista) : [...lista, v]);
 
+const HABIT_COLORS = [
+  { hex: '#16A34A', label: 'Verde' },
+  { hex: '#7C5CFF', label: 'Roxo' },
+  { hex: '#2563EB', label: 'Azul' },
+  { hex: '#0EA5E9', label: 'Ciano' },
+  { hex: '#EA580C', label: 'Laranja' },
+  { hex: '#DB2777', label: 'Rosa' },
+  { hex: '#D97706', label: 'Âmbar' },
+  { hex: '#0D9488', label: 'Verde-água' }
+];
+
 function estadoHabito(tags) {
   return {
-    titulo: '', icone: 'CheckCircle2', tipo: 'done', meta: 1, unidade: 'vez', periodo: 'day', quando: 'daily', dias: [1, 2, 3, 4, 5], vezesSemana: 3,
+    titulo: '', icone: 'CheckCircle2', cor: '#16A34A', tipo: 'done', meta: 1, unidade: 'vez', periodo: 'day', quando: 'daily', dias: [1, 2, 3, 4, 5], vezesSemana: 3,
     diasMes: [1, 10, 20], vezesMes: 10, intervalo: 'every_x_days', aCada: 2, categoria: tags[0]?.name || 'Geral', sub: '',
     esforco: 'Médio', prioridade: 'Média'
   };
@@ -69,6 +80,7 @@ function estadoEvento(tags) {
 export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [], onCreateCategory, initialMode = 'event' }) {
   const [modo, setModo] = useState(initialMode || 'event');
   const [passoHabito, setPassoHabito] = useState(1);
+  const [pickerAberto, setPickerAberto] = useState(false);
   const [h, setH] = useState(() => estadoHabito(tags));
   const [ev, setEv] = useState(() => estadoEvento(tags));
   const tituloRef = useRef(null);
@@ -77,7 +89,7 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
   const [aberto, setAberto] = useState(false);
   if (isOpen !== aberto) {
     setAberto(isOpen);
-    if (isOpen) { setModo(initialMode || 'event'); setPassoHabito(1); setH(estadoHabito(tags)); setEv(estadoEvento(tags)); }
+    if (isOpen) { setModo(initialMode || 'event'); setPassoHabito(1); setPickerAberto(false); setH(estadoHabito(tags)); setEv(estadoEvento(tags)); }
   }
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -120,6 +132,7 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
       subclassId: sub?.id || null,
       subclassName: sub?.name || (h.sub || null),
       iconName: h.icone || 'CheckCircle2',
+      color: h.cor || '#16A34A',
       target: h.tipo === 'value'
         ? Math.max(0.1, Number(String(h.meta).replace(',', '.')) || 1)
         : Math.max(1, Number(h.meta) || 1),
@@ -220,7 +233,21 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
     <div className="cr-bg" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose?.(); }}>
       <form className="cr" role="dialog" aria-modal="true" aria-labelledby="crTitulo" onSubmit={ehHabito ? criarHabito : criarEvento}>
         <div className="cr-head">
-          <span className="rx-tile solid" style={{ '--c': ehHabito ? 'var(--rx-m-habitos)' : 'var(--rx-m-agenda)' }}>{ehHabito ? <SelectedHabitIcon size={19} /> : <CalendarIcon size={19} />}</span>
+          {ehHabito ? (
+            <button
+              type="button"
+              className="rx-tile solid cr-head-icon-btn"
+              style={{ '--c': h.cor || 'var(--rx-m-habitos)' }}
+              onClick={() => setPickerAberto((v) => !v)}
+              aria-expanded={pickerAberto}
+              aria-label="Escolher ícone e cor do hábito"
+              title="Clique para trocar ícone e cor"
+            >
+              <SelectedHabitIcon size={19} />
+            </button>
+          ) : (
+            <span className="rx-tile solid" style={{ '--c': 'var(--rx-m-agenda)' }}><CalendarIcon size={19} /></span>
+          )}
           <h2 id="crTitulo">{ehHabito ? 'Novo hábito' : 'Novo evento'}</h2>
           <div className="cr-seg" role="group" aria-label="O que criar">
             <button type="button" aria-pressed={ehHabito} onClick={() => { setModo('habit'); setPassoHabito(1); }}>Hábito</button>
@@ -255,17 +282,33 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
               </div>
             </div>
 
-            {passoHabito === 1 && (<>
-              <input ref={tituloRef} className="cr-title" aria-label="Nome do hábito" placeholder="Ler 20 páginas" maxLength={120} value={h.titulo} onChange={(e) => setHab({ titulo: e.target.value })} />
-
-              <div>
-                <p className="cr-l">Ícone do hábito</p>
+            {ehHabito && pickerAberto && (
+              <div className="cr-icon-panel" role="region" aria-label="Escolher ícone e cor">
+                <div className="cr-icon-panel-head">
+                  <span className="cr-l" style={{ margin: 0 }}>Cor e ícone do hábito</span>
+                  <button type="button" className="rx-btn ghost tiny" style={{ height: 28, padding: '0 10px', fontSize: 12 }} onClick={() => setPickerAberto(false)}>Pronto</button>
+                </div>
+                <div className="cr-colors" role="group" aria-label="Cor do hábito">
+                  {HABIT_COLORS.map((c) => (
+                    <button
+                      key={c.hex}
+                      type="button"
+                      className="cr-color-dot"
+                      style={{ '--c': c.hex }}
+                      aria-label={`Cor ${c.label}`}
+                      aria-pressed={h.cor === c.hex}
+                      title={c.label}
+                      onClick={() => setHab({ cor: c.hex })}
+                    />
+                  ))}
+                </div>
                 <div className="cr-icons" role="group" aria-label="Ícone do hábito">
                   {HABIT_ICON_OPTIONS.map(({ name, label, Icon }) => (
                     <button
                       key={name}
                       type="button"
                       className="cr-icon-opt"
+                      style={{ '--c': h.cor || '#16A34A' }}
                       aria-label={`Ícone ${label}`}
                       aria-pressed={h.icone === name}
                       title={label}
@@ -276,6 +319,10 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
                   ))}
                 </div>
               </div>
+            )}
+
+            {passoHabito === 1 && (<>
+              <input ref={tituloRef} className="cr-title" aria-label="Nome do hábito" placeholder="Ler 20 páginas" maxLength={120} value={h.titulo} onChange={(e) => setHab({ titulo: e.target.value })} />
 
               <div>
                 <p className="cr-l">Como você vai marcar</p>

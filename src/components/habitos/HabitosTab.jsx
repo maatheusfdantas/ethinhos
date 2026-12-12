@@ -132,8 +132,8 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
           : <span className="ring" style={{ '--p': prog }} aria-hidden="true"><span>{prog}%</span></span>}
         <div>
           <div className="t" style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
-            {h.iconName && h.iconName !== 'CheckCircle2' && (
-              <span style={{ display: 'inline-flex', color: 'var(--rx-violet)', flexShrink: 0 }} aria-hidden="true">
+            {(h.iconName && h.iconName !== 'CheckCircle2' || h.color) && (
+              <span style={{ display: 'inline-flex', color: h.color || 'var(--rx-violet)', flexShrink: 0 }} aria-hidden="true">
                 <HabitIcon size={15} strokeWidth={2} />
               </span>
             )}
