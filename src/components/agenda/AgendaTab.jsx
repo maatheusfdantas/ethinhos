@@ -278,8 +278,8 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
       </div>
 
       {form && (
-        <div className="rx-overlay" onClick={fechar}>
-          <form className="rx-dialog" role="dialog" aria-modal="true" aria-labelledby="ag-f-t" style={{ maxWidth: 620, maxHeight: '90vh', overflowY: 'auto' }} onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); salvar(); }}>
+        <div className="rx-overlay ag-drawer-overlay" onClick={fechar}>
+          <form className="rx-dialog ag-drawer" role="dialog" aria-modal="true" aria-labelledby="ag-f-t" onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); salvar(); }}>
             <h2 id="ag-f-t" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>{form.id ? 'Editar evento' : 'Novo evento'}<button type="button" className="rx-link" aria-label="Fechar" onClick={fechar}><X size={16} /></button></h2>
             {form.repeat && form.repeat !== 'Nunca' && <p>Este evento se repete ({form.repeat}). A alteração vale para todas as datas.</p>}
             <div className="ag-form" style={{ marginTop: 12 }}>
