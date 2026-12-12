@@ -268,7 +268,7 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
                 {[
                   { id: 1, label: '1. Hábito' },
                   { id: 2, label: '2. Quando' },
-                  { id: 3, label: '3. Detalhes' }
+                  { id: 3, label: '3. Detalhes (opcional)' }
                 ].map((st) => (
                   <button
                     key={st.id}
@@ -389,10 +389,18 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
             )}
 
             {passoHabito === 3 && (<>
+              <p className="cr-sub" style={{ margin: 0 }}>
+                Opcional — personalize categoria, prioridade ou esforço se quiser, ou clique direto em <strong>Criar hábito</strong>.
+              </p>
               <div>
-                <p className="cr-l">Categoria</p>
-                {chipsCategoria(h.categoria, (n) => setHab({ categoria: n, sub: '' }))}
-                {temSub && cats.length > 0 && (
+                <p className="cr-l">Categoria <small>(opcional)</small></p>
+                {cats.length > 0 ? (
+                  <div className="cr-chips">
+                    <button type="button" className="rx-chip" aria-pressed={!h.categoria || h.categoria === 'Geral'} onClick={() => setHab({ categoria: 'Geral', sub: '' })}>Sem categoria</button>
+                    {cats.map((c) => <button key={c.id || c.name} type="button" className="rx-chip" style={{ '--c': c.color }} aria-pressed={h.categoria === c.name} onClick={() => setHab({ categoria: h.categoria === c.name ? 'Geral' : c.name, sub: '' })}><span className="cr-dot" />{c.name}</button>)}
+                  </div>
+                ) : chipsCategoria(h.categoria, (n) => setHab({ categoria: n, sub: '' }))}
+                {temSub && cats.length > 0 && h.categoria !== 'Geral' && (
                   <div className="cr-chips mt">
                     <button type="button" className="rx-chip" aria-pressed={!h.sub} onClick={() => setHab({ sub: '' })}>Geral</button>
                     {catAtual.subclasses.map((s) => <button key={s.id || s.name} type="button" className="rx-chip" aria-pressed={h.sub === s.name} onClick={() => setHab({ sub: s.name })}>{s.name}</button>)}
@@ -402,12 +410,12 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
 
               <div className="cr-grid2">
                 <div>
-                  <p className="cr-l">Prioridade</p>
-                  <div className="cr-chips">{PRIORIDADES.map(([p, c]) => <button key={p} type="button" className="rx-chip" style={{ '--c': c }} aria-pressed={h.prioridade === p} onClick={() => setHab({ prioridade: p })}><span className="cr-dot" />{p}</button>)}</div>
+                  <p className="cr-l">Prioridade <small>(opcional)</small></p>
+                  <div className="cr-chips">{PRIORIDADES.map(([p, c]) => <button key={p} type="button" className="rx-chip" style={{ '--c': c }} aria-pressed={h.prioridade === p} onClick={() => setHab({ prioridade: h.prioridade === p ? '' : p })}><span className="cr-dot" />{p}</button>)}</div>
                 </div>
                 <div>
-                  <p className="cr-l">Esforço</p>
-                  <div className="cr-seg" role="group" aria-label="Esforço">{['Baixo', 'Médio', 'Alto'].map((x) => <button key={x} type="button" aria-pressed={h.esforco === x} onClick={() => setHab({ esforco: x })}>{x}</button>)}</div>
+                  <p className="cr-l">Esforço <small>(opcional)</small></p>
+                  <div className="cr-seg" role="group" aria-label="Esforço">{['Baixo', 'Médio', 'Alto'].map((x) => <button key={x} type="button" aria-pressed={h.esforco === x} onClick={() => setHab({ esforco: h.esforco === x ? '' : x })}>{x}</button>)}</div>
                 </div>
               </div>
             </>)}
@@ -472,7 +480,9 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
             <button type="button" className="rx-btn ghost tiny" onClick={onClose}>Cancelar</button>
           )}
           {ehHabito && passoHabito < 3 && (
-            <button type="button" className="rx-btn ghost tiny" onClick={() => setPassoHabito((s) => Math.min(3, s + 1))}>Continuar</button>
+            <button type="button" className="rx-btn ghost tiny" onClick={() => setPassoHabito((s) => Math.min(3, s + 1))}>
+              {passoHabito === 2 ? 'Detalhes (opcional)' : 'Continuar'}
+            </button>
           )}
           <button type="submit" className="rx-btn tiny" disabled={!pode}><Check size={16} />{ehHabito ? 'Criar hábito' : 'Criar evento'}</button>
         </div>
