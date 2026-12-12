@@ -686,7 +686,7 @@ body.rx-body {
 .rx-top { width: fit-content; margin: 14px 20px 0 auto; padding: 6px 8px; gap: 8px; border-radius: 999px; border: 1px solid var(--rx-stroke); box-shadow: var(--rx-shadow); top: 14px; }
 .rx-top .rx-spacer { display: none; }
 .rx-top .rx-icon-btn { width: 36px; height: 36px; }
-.rx-top .rx-btn.new { height: 36px; padding: 0 14px; font-size: 13.5px; }
+.rx-top .rx-btn.new { width: 36px; height: 36px; padding: 0; border-radius: 50%; }
 .rx-main { padding: 18px 20px 56px; max-width: 1340px; }
 
 /* Telas antigas com cores fixas escuras: folha escura nos dois temas, até serem convertidas */

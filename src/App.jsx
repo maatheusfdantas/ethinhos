@@ -33,7 +33,7 @@ import { CategoryConfigModal } from './components/CategoryConfigModal';
 import { SupportModal } from './components/SupportModal';
 
 import { INITIAL_TAGS, INITIAL_BADGES } from './data/initialData';
-import { Lock, Plus, Bell, X, Users, Play, CheckCircle2, CalendarPlus, Timer, Droplets, Moon, Dumbbell, StickyNote, ShieldOff, Tag } from 'lucide-react';
+import { Lock, Grip, Bell, X, Users, Play, CheckCircle2, CalendarPlus, Timer, Droplets, Moon, Dumbbell, StickyNote, ShieldOff, Tag } from 'lucide-react';
 import { TemaBotao } from './components/rx/TemaBotao';
 import { AcoesRapidas } from './components/rx/AcoesRapidas';
 import { Toast } from './components/Toast';
@@ -649,9 +649,15 @@ export function App() {
             <span className="rx-spacer" />
             <TemaBotao />
             <PendenciasBell total={pend.data.total} onOpen={() => { setPendOpen(true); pend.refresh(); }} />
-            <button type="button" className="rx-btn new" onClick={() => setShowAcoes(true)} data-testid="topo-novo">
-              <Plus size={18} strokeWidth={2.4} />
-              <span>Novo</span>
+            <button
+              type="button"
+              className="rx-btn new"
+              onClick={() => setShowAcoes(true)}
+              aria-label="Ações rápidas"
+              title="Ações rápidas"
+              data-testid="topo-novo"
+            >
+              <Grip size={18} strokeWidth={2.2} />
             </button>
           </header>
 
