@@ -1,0 +1,93 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
+import React from 'react';
+import { AdminPortalTab } from '../components/AdminPortalTab';
+import { LABEX_STORAGE_KEY } from '../components/labex/labexCatalog';
+
+vi.mock('../utils/api', () => ({
+  apiFetch: vi.fn(async () => ({
+    ok: true,
+    json: async () => ({
+      users: [
+        {
+          id: 'u1',
+          name: 'Admin Teste',
+          username: 'admin',
+          email: 'admin@ethos.test',
+          role: 'admin',
+          is_active: 1,
+          permissions: []
+        }
+      ],
+      waitlist: [],
+      tickets: [],
+      logs: []
+    })
+  }))
+}));
+
+describe('Portal do Administrador — Aba Labex', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    window.localStorage.removeItem(LABEX_STORAGE_KEY);
+  });
+
+  it('exibe a aba Labex e lista os experimentos iniciais com rótulo da solicitação', async () => {
+    render(<AdminPortalTab />);
+    expect(await screen.findByText(/Total de Contas/i)).toBeInTheDocument();
+
+    const labexBtn = screen.getByRole('button', { name: /Labex/i });
+    fireEvent.click(labexBtn);
+
+    expect(screen.getByText(/Laboratório de Experimentos UX\/UI/i)).toBeInTheDocument();
+    expect(screen.getByText('Palheta solicitada')).toBeInTheDocument();
+    expect(screen.getByText('Efeito de cursor solicitado')).toBeInTheDocument();
+    expect(screen.getByText('Biblioteca de ícones')).toBeInTheDocument();
+    expect(screen.getByText('Análise de fontes')).toBeInTheDocument();
+  });
+
+  it('filtra experimentos por categoria', async () => {
+    render(<AdminPortalTab />);
+    await screen.findByText(/Total de Contas/i);
+
+    fireEvent.click(screen.getByRole('button', { name: /Labex/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cursor & Hover' }));
+
+    expect(screen.getByText('Micro-interações de Mouse em Cards e Botões')).toBeInTheDocument();
+    expect(screen.queryByText('Paletas de Cores & Superfícies')).toBeNull();
+  });
+
+  it('abre experimento no laboratório, alterna tema/viewport e salva decisão e anotação no localStorage', async () => {
+    render(<AdminPortalTab />);
+    await screen.findByText(/Total de Contas/i);
+
+    fireEvent.click(screen.getByRole('button', { name: /Labex/i }));
+
+    // Abre o primeiro experimento (Paletas)
+    const openButtons = screen.getAllByRole('button', { name: /Abrir no laboratório/i });
+    fireEvent.click(openButtons[0]);
+
+    const frame = screen.getByTestId('labex-viewport-frame');
+    expect(frame).toHaveAttribute('data-theme-preview', 'light');
+    expect(frame).toHaveAttribute('data-viewport', 'desktop');
+
+    // Alterna para Escuro e Mobile
+    fireEvent.click(screen.getByRole('button', { name: 'Escuro' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Mobile' }));
+    expect(frame).toHaveAttribute('data-theme-preview', 'dark');
+    expect(frame).toHaveAttribute('data-viewport', 'mobile');
+
+    // Marca como Aprovado e escreve anotação
+    fireEvent.click(screen.getByRole('button', { name: 'Aprovado' }));
+    const noteArea = screen.getByPlaceholderText(/Anote aqui o que aprovou/i);
+    fireEvent.change(noteArea, { target: { value: 'Aprovado para o Painel principal' } });
+
+    const stored = JSON.parse(window.localStorage.getItem(LABEX_STORAGE_KEY) || '{}');
+    expect(stored['paleta-sistema']?.status).toBe('aprovado');
+    expect(stored['paleta-sistema']?.note).toBe('Aprovado para o Painel principal');
+
+    // Volta para a grade e verifica se a anotação aparece no card
+    fireEvent.click(screen.getByRole('button', { name: /Voltar aos experimentos/i }));
+    expect(screen.getByText('Aprovado para o Painel principal')).toBeInTheDocument();
+  });
+});

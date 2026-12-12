@@ -21,11 +21,13 @@ import {
   UserCheck,
   Sparkles,
   ArrowRight,
-  X
+  X,
+  FlaskConical
 } from 'lucide-react';
 import { apiFetch } from '../utils/api';
 import { AdminSupportGrant } from './support/AdminSupportGrant';
 import { AdminProfissionais } from './espacos/AdminProfissionais';
+import { LabexTab } from './labex/LabexTab';
 
 /**
  * Floating Ambient Dust Particles
@@ -648,7 +650,8 @@ export function AdminPortalTab({ onSwitchToApp, onSystemReset, showToast: global
               { id: 'waitlist', label: 'Waitlist', icon: Inbox, badge: stats.waitlistCount },
               { id: 'support', label: 'Suporte', icon: LifeBuoy, badge: stats.pendingTickets > 0 ? stats.pendingTickets : null },
               { id: 'security', label: 'Auditoria & Logs', icon: Activity },
-              { id: 'profissionais', label: 'Profissionais', icon: Users }
+              { id: 'profissionais', label: 'Profissionais', icon: Users },
+              { id: 'labex', label: 'Labex', icon: FlaskConical }
             ].map((tab) => {
               const Icon = tab.icon;
               const isActive = activeSection === tab.id;
@@ -1862,6 +1865,12 @@ export function AdminPortalTab({ onSwitchToApp, onSystemReset, showToast: global
           <div className="rx-body" style={{ borderRadius: 22, padding: '8px 4px', background: 'var(--rx-bg)' }}>
             <AdminProfissionais showToast={globalToast} />
           </div>
+        )}
+
+        {activeSection === 'labex' && (
+          <section aria-label="Labex — Laboratório de Experimentos">
+            <LabexTab />
+          </section>
         )}
 
         {activeSection === 'security' && (
