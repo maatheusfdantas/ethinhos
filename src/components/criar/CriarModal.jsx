@@ -248,7 +248,9 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
           ) : (
             <span className="rx-tile solid" style={{ '--c': 'var(--rx-m-agenda)' }}><CalendarIcon size={19} /></span>
           )}
-          <h2 id="crTitulo">{ehHabito ? 'Novo hábito' : 'Novo evento'}</h2>
+          <h2 id="crTitulo" title={ehHabito ? (h.titulo.trim() || 'Novo hábito') : 'Novo evento'}>
+            {ehHabito ? (h.titulo.trim() || 'Novo hábito') : 'Novo evento'}
+          </h2>
           <div className="cr-seg" role="group" aria-label="O que criar">
             <button type="button" aria-pressed={ehHabito} onClick={() => { setModo('habit'); setPassoHabito(1); }}>Hábito</button>
             <button type="button" aria-pressed={!ehHabito} onClick={() => setModo('event')}>Evento</button>
@@ -322,7 +324,10 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
             )}
 
             {passoHabito === 1 && (<>
-              <input ref={tituloRef} className="cr-title" aria-label="Nome do hábito" placeholder="Ler 20 páginas" maxLength={120} value={h.titulo} onChange={(e) => setHab({ titulo: e.target.value })} />
+              <div className="cr-title-wrap">
+                <input ref={tituloRef} className="cr-title" aria-label="Nome do hábito" placeholder="Ler 20 páginas" maxLength={40} value={h.titulo} onChange={(e) => setHab({ titulo: e.target.value.slice(0, 40) })} />
+                <span className={`cr-char-count${h.titulo.length >= 36 ? ' warn' : ''}`} aria-live="polite">{h.titulo.length}/40</span>
+              </div>
 
               <div>
                 <p className="cr-l">Como você vai marcar</p>
