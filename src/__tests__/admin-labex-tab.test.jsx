@@ -40,6 +40,7 @@ describe('Portal do Administrador — Aba Labex', () => {
     fireEvent.click(labexBtn);
 
     expect(screen.getByText(/Laboratório de Experimentos UX\/UI/i)).toBeInTheDocument();
+    expect(screen.getByText('Atalhos rápidos solicitados')).toBeInTheDocument();
     expect(screen.getByText('Palheta solicitada')).toBeInTheDocument();
     expect(screen.getByText('Efeito de cursor solicitado')).toBeInTheDocument();
     expect(screen.getByText('Biblioteca de ícones')).toBeInTheDocument();
@@ -63,13 +64,14 @@ describe('Portal do Administrador — Aba Labex', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Labex/i }));
 
-    // Abre o primeiro experimento (Paletas)
+    // Abre o primeiro experimento (Atalhos rápidos)
     const openButtons = screen.getAllByRole('button', { name: /Abrir no laboratório/i });
     fireEvent.click(openButtons[0]);
 
     const frame = screen.getByTestId('labex-viewport-frame');
     expect(frame).toHaveAttribute('data-theme-preview', 'light');
     expect(frame).toHaveAttribute('data-viewport', 'desktop');
+    expect(screen.getByTestId('labex-shortcuts-stage')).toBeInTheDocument();
 
     // Alterna para Escuro e Mobile
     fireEvent.click(screen.getByRole('button', { name: 'Escuro' }));
@@ -83,8 +85,8 @@ describe('Portal do Administrador — Aba Labex', () => {
     fireEvent.change(noteArea, { target: { value: 'Aprovado para o Painel principal' } });
 
     const stored = JSON.parse(window.localStorage.getItem(LABEX_STORAGE_KEY) || '{}');
-    expect(stored['paleta-sistema']?.status).toBe('aprovado');
-    expect(stored['paleta-sistema']?.note).toBe('Aprovado para o Painel principal');
+    expect(stored['atalhos-icone-completo']?.status).toBe('aprovado');
+    expect(stored['atalhos-icone-completo']?.note).toBe('Aprovado para o Painel principal');
 
     // Volta para a grade e verifica se a anotação aparece no card
     fireEvent.click(screen.getByRole('button', { name: /Voltar aos experimentos/i }));

@@ -48,6 +48,16 @@ export const LABEX_STATUSES = {
  */
 export const LABEX_EXPERIMENTS = [
   {
+    id: 'atalhos-icone-completo',
+    requestLabel: 'Atalhos rápidos solicitados',
+    title: 'Cards de Ação Rápida como Ícone Completo',
+    category: 'componentes',
+    summary:
+      'Compare 3 variações dos 5 atalhos do Painel (Água, Foco, Hábito, Evento e Sono) transformados em ícones completos clicáveis.',
+    swatches: ['#0EA5E9', '#7C3AED', '#16A34A', '#2563EB', '#6366F1'],
+    createdAt: '2026-12-12'
+  },
+  {
     id: 'paleta-sistema',
     requestLabel: 'Palheta solicitada',
     title: 'Paletas de Cores & Superfícies',
