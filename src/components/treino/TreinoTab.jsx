@@ -356,21 +356,36 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
                     <label className="chk"><input type="checkbox" checked={e.showWeight !== false} onChange={(ev) => setEx(i, { showWeight: ev.target.checked })} />Exibir carga</label>
                     <button type="button" className="tr-x" aria-label={`Tirar ${e.name || 'exercício'}`} onClick={() => setDraft((d) => ({ ...d, exercises: d.exercises.filter((_, k) => k !== i) }))}><X size={16} /></button>
                   </div>
-                  <div className="tr-edit-muscle-row">
-                    <span className="bl-tag p">Músculo trabalhado</span>
-                    <span className="tr-sub">{muscNames.length ? muscNames.join(', ') : (e.muscle || 'Escolha um músculo ao lado ou pelo nome do exercício')}</span>
-                    <select
-                      className="tr-muscle-select"
-                      aria-label={`Músculo principal de ${e.name || `exercício ${i + 1}`}`}
-                      value={res?.primary?.[0] || ''}
-                      onChange={(ev) => {
-                        const k = ev.target.value;
-                        setEx(i, { primary: k ? [k] : [], muscle: k ? MUSCLES[k] : '' });
-                      }}
-                    >
-                      <option value="">Músculo principal (automático)</option>
-                      {MUSCLE_KEYS.map((k) => <option key={k} value={k}>{MUSCLES[k]}</option>)}
-                    </select>
+                  <div className="tr-edit-muscle-row tr-edit-muscle-multi">
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, width: '100%' }}>
+                      <span className="bl-tag p">Músculos trabalhados</span>
+                      <span className="tr-sub" style={{ margin: 0 }}>{muscNames.length ? muscNames.join(', ') : (e.muscle || 'Selecione um ou mais grupos abaixo')}</span>
+                    </div>
+                    <div className="tr-chips" role="group" aria-label={`Músculos trabalhados de ${e.name || `exercício ${i + 1}`}`}>
+                      {MUSCLE_KEYS.map((k) => {
+                        const activeList = Array.isArray(e.primary) && e.primary.length ? e.primary : (res?.primary || []);
+                        const selected = activeList.includes(k);
+                        return (
+                          <button
+                            key={k}
+                            type="button"
+                            className="tr-chip tr-chip-sm"
+                            aria-pressed={selected}
+                            onClick={() => {
+                              const nextPrimary = selected
+                                ? activeList.filter((x) => x !== k)
+                                : [...activeList, k];
+                              setEx(i, {
+                                primary: nextPrimary,
+                                muscle: nextPrimary.map((m) => MUSCLES[m]).filter(Boolean).join(', ')
+                              });
+                            }}
+                          >
+                            {MUSCLES[k]}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
               );
@@ -563,26 +578,23 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
   } else {
     if (own.length === 0 && atribuidos.length === 0) {
       body = (
-        <>
-          <div className="tr-head"><div><h1>Treino</h1><p>Monte fichas com os exercícios da biblioteca e registre cada sessão.</p></div></div>
-          <section className="tr-panel" style={{ maxWidth: 640 }}>
-            <div className="tr-empty">
-              <h3>Crie sua primeira ficha</h3>
-              <p>Escolha os exercícios na biblioteca ({unifiedCatalog.length} prontos com mapa muscular) ou crie os seus. Você define séries, repetições, carga e descanso, e em quais dias ela aparece na agenda.</p>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                <button type="button" className="rx-btn" onClick={() => openEditor()}><Plus size={16} />Criar primeira ficha</button>
-                <button type="button" className="rx-btn ghost" style={{ height: 42 }} onClick={() => go('biblioteca')}><BookOpen size={16} />Ver a biblioteca</button>
-              </div>
+        <section className="tr-panel tr-empty-full">
+          <div className="tr-empty">
+            <h3>Crie sua primeira ficha</h3>
+            <p>Escolha os exercícios na biblioteca ({unifiedCatalog.length} prontos com mapa muscular) ou crie os seus. Você define séries, repetições, carga e descanso, e em quais dias ela aparece na agenda.</p>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button type="button" className="rx-btn" onClick={() => openEditor()}><Plus size={16} />Criar primeira ficha</button>
+              <button type="button" className="rx-btn ghost" style={{ height: 42 }} onClick={() => go('biblioteca')}><BookOpen size={16} />Ver a biblioteca</button>
             </div>
-          </section>
-        </>
+          </div>
+        </section>
       );
     } else {
       const s = stats;
       body = (
         <>
-          <div className="tr-head">
-            <div><h1>Treino</h1><p>{s.next ? `Próximo: ${s.next.w.name}, ${s.next.when.toLowerCase().startsWith('hoje') ? s.next.when.toLowerCase() : s.next.when}.` : 'Nenhuma ficha com dia na agenda.'}</p></div>
+          <div className="tr-head tr-head-actions-only">
+            <p className="tr-sub" style={{ margin: 0 }}>{s.next ? `Próximo: ${s.next.w.name}, ${s.next.when.toLowerCase().startsWith('hoje') ? s.next.when.toLowerCase() : s.next.when}.` : 'Nenhuma ficha com dia na agenda.'}</p>
             <div className="acts">
               <button type="button" className="rx-btn ghost" style={{ height: 42 }} onClick={() => go('biblioteca')}><BookOpen size={16} />Biblioteca ({unifiedCatalog.length})</button>
               <button type="button" className="rx-btn ghost" style={{ height: 42 }} onClick={() => go('historico')}><History size={16} />Histórico</button>
@@ -694,7 +706,7 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
             <p>Escolha o nome e os músculos trabalhados para entrar na ficha com mapa anatômico.</p>
             <div className="tr-field"><label htmlFor="tr-cn">Nome do exercício</label><input id="tr-cn" className="tr-input" value={custom.name} onChange={(e) => setCustom({ ...custom, name: e.target.value })} /></div>
             <div className="tr-field">
-              <span className="lbl">Músculo principal trabalhado</span>
+              <span className="lbl">Músculos trabalhados (selecione quantos quiser)</span>
               <div className="tr-chips">
                 {MUSCLE_KEYS.map((k) => (
                   <button
@@ -724,7 +736,7 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
                 if (!custom.name.trim()) { toast('Dê um nome ao exercício.'); return; }
                 const kg = Math.max(0, Number(String(custom.weightKg).replace(',', '.')) || 0);
                 const prim = custom.primary?.length ? custom.primary : ['peitoral'];
-                addFromLibrary({ name: custom.name.trim(), primary: prim, secondary: custom.secondary || [], muscle: MUSCLES[prim[0]] || 'Personalizado', sets: Math.max(1, Number(custom.sets) || 1), reps: Math.max(0, Number(custom.reps) || 0), weightKg: kg, restSec: Math.max(0, Number(custom.restSec) || 0) }, custom.target);
+                addFromLibrary({ name: custom.name.trim(), primary: prim, secondary: custom.secondary || [], muscle: prim.map((k) => MUSCLES[k]).filter(Boolean).join(', ') || 'Personalizado', sets: Math.max(1, Number(custom.sets) || 1), reps: Math.max(0, Number(custom.reps) || 0), weightKg: kg, restSec: Math.max(0, Number(custom.restSec) || 0) }, custom.target);
                 setCustom(null);
               }}>Adicionar exercício</button>
             </div>

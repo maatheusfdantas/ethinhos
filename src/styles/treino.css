@@ -47,7 +47,14 @@
 .tr-exlist { list-style: none; margin: 0; padding: 0; font-size: 14px; color: var(--rx-ink-2); display: flex; flex-direction: column; gap: 4px; }
 .tr-exlist li { display: flex; justify-content: space-between; gap: 10px; }
 .tr-exlist li span:last-child { color: var(--rx-ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.tr-empty { padding: 6px 4px 8px; max-width: 52ch; }
+.tr-empty { padding: 6px 4px 8px; max-width: none; }
+.tr-empty-full { width: 100%; box-sizing: border-box; margin-top: 48px; }
+.tr-head-actions-only { align-items: center; margin-top: 48px; }
+.tr-edit-muscle-multi { flex-direction: column; align-items: flex-start !important; gap: 8px; }
+.tr-chip-sm { height: 30px; padding: 0 10px; font-size: 12.5px; }
+@media (max-width: 900px) {
+  .tr-empty-full, .tr-head-actions-only { margin-top: 0; }
+}
 .tr-empty h3 { margin: 0; font-size: 18px; font-weight: 640; }
 .tr-empty p { margin: 6px 0 14px; color: var(--rx-ink-2); }
 
