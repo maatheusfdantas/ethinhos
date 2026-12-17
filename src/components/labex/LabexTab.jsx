@@ -26,8 +26,10 @@ import { QuickShortcutsLab } from './experiments/QuickShortcutsLab';
 import { SidebarCurvedLab } from './experiments/SidebarCurvedLab';
 import { CreateHabitFlowsLab } from './experiments/CreateHabitFlowsLab';
 import { MotionLibraryLab } from './experiments/MotionLibraryLab';
+import { ToggleSwitchesLab } from './experiments/ToggleSwitchesLab';
 
 const EXPERIMENT_RENDERERS = {
+  'toggle-switches-20': ToggleSwitchesLab,
   'biblioteca-animacoes-200': MotionLibraryLab,
   'criar-habito-10-formas': CreateHabitFlowsLab,
   'barra-lateral-curva': SidebarCurvedLab,

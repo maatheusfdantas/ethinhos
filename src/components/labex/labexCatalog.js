@@ -48,6 +48,16 @@ export const LABEX_STATUSES = {
  */
 export const LABEX_EXPERIMENTS = [
   {
+    id: 'toggle-switches-20',
+    requestLabel: 'Toggle switches solicitados',
+    title: '20 Toggle Switches Interativos',
+    category: 'componentes',
+    summary:
+      'Avalie 20 estilos de toggle switches clicáveis (Day & Night, Stretchy Knob, Neumorphic, Liquid Blob, 3D Rocker, Neon Glow, Theme Reveal, Flip Card e mais).',
+    swatches: ['#7C5CFF', '#4F8BFF', '#10B981', '#F59E0B', '#22D3EE'],
+    createdAt: '2026-12-17'
+  },
+  {
     id: 'biblioteca-animacoes-200',
     requestLabel: 'Biblioteca de animações',
     title: 'Biblioteca de Motion — 216 Animações Interativas',

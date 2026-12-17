@@ -1,0 +1,1115 @@
+/* ============================================================================
+ * Labex — 20 Toggle Switches Interativos
+ * Todas as classes são prefixadas com .tsl- para isolamento total.
+ * ============================================================================ */
+
+.tsl-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.tsl-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(124, 92, 255, 0.14);
+}
+
+.tsl-dark .tsl-toolbar {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.tsl-search-wrap {
+  position: relative;
+  flex: 1 1 220px;
+  max-width: 320px;
+}
+
+.tsl-search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.tsl-search {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px 0 36px;
+  border-radius: 10px;
+  border: 1px solid rgba(124, 92, 255, 0.18);
+  background: rgba(255, 255, 255, 0.9);
+  color: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.tsl-dark .tsl-search {
+  background: rgba(15, 18, 32, 0.7);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.tsl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tsl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(124, 92, 255, 0.2);
+  background: rgba(255, 255, 255, 0.85);
+  color: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.tsl-btn:hover {
+  transform: translateY(-1px);
+  border-color: rgba(124, 92, 255, 0.45);
+}
+
+.tsl-btn.active {
+  background: rgba(124, 92, 255, 0.16);
+  border-color: rgba(124, 92, 255, 0.55);
+  color: #7c5cff;
+}
+
+.tsl-dark .tsl-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.tsl-dark .tsl-btn.active {
+  background: rgba(139, 92, 246, 0.24);
+  color: #c4b5fd;
+}
+
+.tsl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+  gap: 14px;
+}
+
+.tsl-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: 18px;
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(124, 92, 255, 0.13);
+  box-shadow: 0 8px 24px -18px rgba(27, 24, 54, 0.22);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.tsl-card:hover {
+  border-color: rgba(124, 92, 255, 0.34);
+}
+
+.tsl-dark .tsl-card {
+  background: rgba(22, 24, 38, 0.82);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 26px -18px rgba(0, 0, 0, 0.7);
+}
+
+.tsl-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.tsl-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tsl-num {
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(124, 92, 255, 0.12);
+  color: #7c5cff;
+  flex-shrink: 0;
+}
+
+.tsl-dark .tsl-num {
+  background: rgba(139, 92, 246, 0.2);
+  color: #c4b5fd;
+}
+
+.tsl-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tsl-fav {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  opacity: 0.42;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.15s ease, color 0.15s ease;
+  flex-shrink: 0;
+}
+
+.tsl-fav:hover {
+  opacity: 0.9;
+  transform: scale(1.1);
+}
+
+.tsl-fav.on {
+  opacity: 1;
+  color: #f59e0b;
+}
+
+.tsl-stage {
+  min-height: 98px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  background: rgba(124, 92, 255, 0.045);
+  border: 1px dashed rgba(124, 92, 255, 0.14);
+  position: relative;
+  overflow: hidden;
+}
+
+.tsl-dark .tsl-stage {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.tsl-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 11.5px;
+  opacity: 0.72;
+}
+
+.tsl-state-pill {
+  font-weight: 700;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.18);
+}
+
+.tsl-state-pill.on {
+  background: rgba(16, 185, 129, 0.18);
+  color: #10b981;
+}
+
+/* Base reset para botões de switch */
+.tsl-sw {
+  position: relative;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  outline-offset: 4px;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+/* ============================================================================
+ * 1. Day & Night
+ * ============================================================================ */
+.tsl-daynight {
+  width: 82px;
+  height: 40px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #60a5fa, #93c5fd);
+  box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.18);
+  overflow: hidden;
+  transition: background 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.tsl-daynight.on {
+  background: linear-gradient(135deg, #1e1b4b, #312e81);
+}
+.tsl-daynight .dn-knob {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #fde047;
+  box-shadow: 0 0 12px rgba(253, 224, 71, 0.8), inset -3px -3px 6px rgba(234, 179, 8, 0.5);
+  transition: transform 0.45s cubic-bezier(0.34, 1.4, 0.64, 1), background 0.4s ease, box-shadow 0.4s ease;
+}
+.tsl-daynight.on .dn-knob {
+  transform: translateX(42px);
+  background: #e2e8f0;
+  box-shadow: 0 0 12px rgba(226, 232, 240, 0.65), inset -4px -2px 0 rgba(148, 163, 184, 0.45);
+}
+.tsl-daynight .dn-crater {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(100, 116, 139, 0.35);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.tsl-daynight.on .dn-crater { opacity: 1; }
+.tsl-daynight .dn-cloud {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  width: 22px;
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.9);
+  transition: transform 0.4s ease, opacity 0.35s ease;
+}
+.tsl-daynight .dn-cloud::before {
+  content: '';
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  top: -5px;
+  left: 4px;
+}
+.tsl-daynight.on .dn-cloud {
+  transform: translateY(16px);
+  opacity: 0;
+}
+.tsl-daynight .dn-stars {
+  position: absolute;
+  left: 12px;
+  top: 8px;
+  width: 26px;
+  height: 24px;
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity 0.4s ease 0.1s, transform 0.4s ease 0.1s;
+}
+.tsl-daynight.on .dn-stars {
+  opacity: 1;
+  transform: translateY(0);
+}
+.tsl-daynight .dn-star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 4px #fff;
+}
+
+/* ============================================================================
+ * 2. Stretchy Knob
+ * ============================================================================ */
+.tsl-stretchy {
+  width: 74px;
+  height: 38px;
+  border-radius: 999px;
+  background: #d8d5e8;
+  transition: background 0.3s ease;
+}
+.tsl-dark .tsl-stretchy { background: #2d2f45; }
+.tsl-stretchy.on {
+  background: linear-gradient(135deg, #7c5cff, #4f8bff);
+}
+.tsl-stretchy .st-knob {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22);
+  transition: left 0.36s cubic-bezier(0.34, 1.35, 0.64, 1), width 0.22s ease;
+}
+.tsl-stretchy:active .st-knob {
+  width: 44px;
+}
+.tsl-stretchy.on .st-knob {
+  left: 40px;
+}
+.tsl-stretchy.on:active .st-knob {
+  left: 26px;
+  width: 44px;
+}
+@keyframes tsl-stretch-right {
+  0% { left: 4px; width: 30px; }
+  45% { left: 10px; width: 52px; }
+  100% { left: 40px; width: 30px; }
+}
+@keyframes tsl-stretch-left {
+  0% { left: 40px; width: 30px; }
+  45% { left: 12px; width: 52px; }
+  100% { left: 4px; width: 30px; }
+}
+.tsl-stretchy.anim-on .st-knob { animation: tsl-stretch-right 0.36s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+.tsl-stretchy.anim-off .st-knob { animation: tsl-stretch-left 0.36s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+
+/* ============================================================================
+ * 3. Neumorphic
+ * ============================================================================ */
+.tsl-neuro-stage {
+  background: #e7eaf3 !important;
+  border-color: transparent !important;
+}
+.tsl-dark .tsl-neuro-stage {
+  background: #1d2030 !important;
+}
+.tsl-neuro {
+  width: 78px;
+  height: 40px;
+  border-radius: 999px;
+  background: #e7eaf3;
+  box-shadow: inset 5px 5px 10px #c8cddb, inset -5px -5px 10px #ffffff;
+  transition: box-shadow 0.3s ease;
+}
+.tsl-dark .tsl-neuro {
+  background: #1d2030;
+  box-shadow: inset 5px 5px 10px #121420, inset -5px -5px 10px #282c42;
+}
+.tsl-neuro .nm-knob {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #e7eaf3;
+  box-shadow: 4px 4px 8px #c3c8d8, -4px -4px 8px #ffffff;
+  display: grid;
+  place-items: center;
+  transition: transform 0.34s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.tsl-dark .tsl-neuro .nm-knob {
+  background: #23273b;
+  box-shadow: 4px 4px 8px #11131e, -4px -4px 8px #2c314a;
+}
+.tsl-neuro.on .nm-knob {
+  transform: translateX(38px);
+}
+.tsl-neuro .nm-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #94a3b8;
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+.tsl-neuro.on .nm-led {
+  background: #7c5cff;
+  box-shadow: 0 0 10px #7c5cff, 0 0 4px #a78bfa;
+}
+
+/* ============================================================================
+ * 4. ON/OFF Label
+ * ============================================================================ */
+.tsl-onoff {
+  width: 84px;
+  height: 38px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  transition: background 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+}
+.tsl-dark .tsl-onoff { background: #334155; }
+.tsl-onoff.on {
+  background: #16a34a;
+}
+.tsl-onoff .oo-txt {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #fff;
+  transition: opacity 0.22s ease;
+}
+.tsl-onoff .oo-on { opacity: 0; }
+.tsl-onoff .oo-off { opacity: 0.85; color: #334155; }
+.tsl-dark .tsl-onoff .oo-off { color: #cbd5e1; }
+.tsl-onoff.on .oo-on { opacity: 1; }
+.tsl-onoff.on .oo-off { opacity: 0; }
+.tsl-onoff .oo-knob {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.24);
+  transition: transform 0.32s cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+.tsl-onoff.on .oo-knob {
+  transform: translateX(46px);
+}
+
+/* ============================================================================
+ * 5. Check & Cross
+ * ============================================================================ */
+.tsl-checkcross {
+  width: 74px;
+  height: 38px;
+  border-radius: 999px;
+  background: #ef4444;
+  transition: background 0.32s ease;
+}
+.tsl-checkcross.on {
+  background: #10b981;
+}
+.tsl-checkcross .cc-knob {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #fff;
+  color: #ef4444;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+  transition: transform 0.42s cubic-bezier(0.34, 1.4, 0.64, 1), color 0.3s ease;
+}
+.tsl-checkcross.on .cc-knob {
+  transform: translateX(36px) rotate(360deg);
+  color: #10b981;
+}
+
+/* ============================================================================
+ * 6. Liquid Blob
+ * ============================================================================ */
+.tsl-liquid {
+  width: 80px;
+  height: 40px;
+  border-radius: 999px;
+  background: #e2dff5;
+  overflow: hidden;
+  transition: background 0.35s ease;
+}
+.tsl-dark .tsl-liquid { background: #26243d; }
+.tsl-liquid.on {
+  background: #3b2a82;
+}
+.tsl-liquid .lq-layer {
+  position: absolute;
+  inset: 0;
+  filter: url(#tsl-goo);
+}
+.tsl-liquid .lq-dot {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #7c5cff;
+  transition: transform 0.46s cubic-bezier(0.68, -0.35, 0.265, 1.35), background 0.35s ease;
+}
+.tsl-liquid .lq-trail {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #7c5cff;
+  transition: transform 0.62s cubic-bezier(0.4, 0, 0.2, 1), background 0.35s ease;
+}
+.tsl-liquid.on .lq-dot,
+.tsl-liquid.on .lq-trail {
+  transform: translateX(40px);
+  background: #38bdf8;
+}
+
+/* ============================================================================
+ * 7. 3D Rocker
+ * ============================================================================ */
+.tsl-rocker-wrap {
+  perspective: 260px;
+}
+.tsl-rocker {
+  width: 82px;
+  height: 42px;
+  border-radius: 10px;
+  background: #1e293b;
+  padding: 4px;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6), 0 6px 14px rgba(15, 23, 42, 0.25);
+}
+.tsl-rocker .rk-plate {
+  width: 100%;
+  height: 100%;
+  border-radius: 7px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  background: linear-gradient(90deg, #f1f5f9 0%, #e2e8f0 50%, #cbd5e1 100%);
+  color: #334155;
+  font-size: 12px;
+  font-weight: 800;
+  transform-origin: center;
+  transform: rotateY(-14deg);
+  box-shadow: -4px 4px 10px rgba(0, 0, 0, 0.32);
+  transition: transform 0.28s cubic-bezier(0.34, 1.4, 0.64, 1), background 0.28s ease, box-shadow 0.28s ease;
+}
+.tsl-rocker.on .rk-plate {
+  transform: rotateY(14deg);
+  background: linear-gradient(90deg, #7c5cff 0%, #6366f1 50%, #4f8bff 100%);
+  color: #fff;
+  box-shadow: 4px 4px 10px rgba(79, 139, 255, 0.35);
+}
+
+/* ============================================================================
+ * 8. Light Bulb
+ * ============================================================================ */
+.tsl-bulb {
+  width: 78px;
+  height: 40px;
+  border-radius: 999px;
+  background: #334155;
+  transition: background 0.35s ease, box-shadow 0.35s ease;
+}
+.tsl-bulb.on {
+  background: #fef3c7;
+  box-shadow: 0 0 24px rgba(251, 191, 36, 0.55);
+}
+.tsl-bulb .lb-knob {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #1e293b;
+  color: #94a3b8;
+  display: grid;
+  place-items: center;
+  transition: transform 0.35s cubic-bezier(0.34, 1.35, 0.64, 1), background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+}
+.tsl-bulb.on .lb-knob {
+  transform: translateX(38px);
+  background: #f59e0b;
+  color: #fff;
+  box-shadow: 0 0 16px rgba(245, 158, 11, 0.9);
+}
+
+/* ============================================================================
+ * 9. Lock Switch
+ * ============================================================================ */
+.tsl-lock {
+  width: 78px;
+  height: 40px;
+  border-radius: 14px;
+  background: #e2e8f0;
+  transition: background 0.3s ease;
+}
+.tsl-dark .tsl-lock { background: #2c3146; }
+.tsl-lock.on {
+  background: #7c5cff;
+}
+.tsl-lock .lk-knob {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: #fff;
+  color: #64748b;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.18);
+  transition: transform 0.32s cubic-bezier(0.34, 1.4, 0.64, 1), color 0.25s ease;
+}
+.tsl-lock.on .lk-knob {
+  transform: translateX(38px);
+  color: #7c5cff;
+}
+
+/* ============================================================================
+ * 10. Mute Switch
+ * ============================================================================ */
+.tsl-mute {
+  width: 78px;
+  height: 40px;
+  border-radius: 999px;
+  background: #fee2e2;
+  border: 1.5px solid #fca5a5;
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+.tsl-dark .tsl-mute {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(248, 113, 113, 0.45);
+}
+.tsl-mute.on {
+  background: #dbeafe;
+  border-color: #60a5fa;
+}
+.tsl-dark .tsl-mute.on {
+  background: rgba(59, 130, 246, 0.24);
+  border-color: rgba(96, 165, 250, 0.55);
+}
+.tsl-mute .mt-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  background: #ef4444;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  transition: transform 0.34s cubic-bezier(0.34, 1.35, 0.64, 1), background 0.3s ease;
+}
+.tsl-mute.on .mt-knob {
+  transform: translateX(38px);
+  background: #2563eb;
+}
+
+/* ============================================================================
+ * 11. Emoji Mood
+ * ============================================================================ */
+.tsl-emoji {
+  width: 82px;
+  height: 42px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  transition: background 0.35s ease;
+}
+.tsl-dark .tsl-emoji { background: #334155; }
+.tsl-emoji.on {
+  background: linear-gradient(135deg, #fbbf24, #f97316);
+}
+.tsl-emoji .em-knob {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  line-height: 1;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22);
+  transition: transform 0.44s cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+.tsl-emoji.on .em-knob {
+  transform: translateX(40px) rotate(360deg);
+}
+
+/* ============================================================================
+ * 12. Neon Glow
+ * ============================================================================ */
+.tsl-neon-stage {
+  background: #0b0d17 !important;
+  border-color: rgba(139, 92, 246, 0.22) !important;
+}
+.tsl-neon {
+  width: 80px;
+  height: 40px;
+  border-radius: 999px;
+  background: #141729;
+  border: 2px solid #2e3454;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.tsl-neon.on {
+  border-color: #22d3ee;
+  box-shadow: 0 0 18px rgba(34, 211, 238, 0.65), inset 0 0 12px rgba(34, 211, 238, 0.35);
+}
+.tsl-neon .nn-knob {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #3f4668;
+  transition: transform 0.34s cubic-bezier(0.34, 1.35, 0.64, 1), background 0.3s ease, box-shadow 0.3s ease;
+}
+.tsl-neon.on .nn-knob {
+  transform: translateX(40px);
+  background: #22d3ee;
+  box-shadow: 0 0 16px #22d3ee, 0 0 30px rgba(34, 211, 238, 0.8);
+}
+
+/* ============================================================================
+ * 13. Brutalist Block
+ * ============================================================================ */
+.tsl-brutal {
+  width: 78px;
+  height: 38px;
+  border-radius: 4px;
+  background: #fff;
+  border: 2.5px solid #111827;
+  box-shadow: 4px 4px 0 #111827;
+  transition: background 0.2s ease, transform 0.12s ease, box-shadow 0.12s ease;
+}
+.tsl-brutal:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 #111827;
+}
+.tsl-brutal.on {
+  background: #facc15;
+}
+.tsl-brutal .br-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 27px;
+  height: 27px;
+  border-radius: 2px;
+  background: #111827;
+  transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2), background 0.2s ease;
+}
+.tsl-brutal.on .br-knob {
+  transform: translateX(40px);
+  background: #7c5cff;
+  border: 2px solid #111827;
+}
+
+/* ============================================================================
+ * 14. Billing Switch
+ * ============================================================================ */
+.tsl-billing {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  width: 174px;
+  height: 40px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(124, 92, 255, 0.12);
+  border: 1px solid rgba(124, 92, 255, 0.24);
+}
+.tsl-billing .bl-pill {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  height: 30px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #7c5cff, #4f8bff);
+  box-shadow: 0 4px 12px rgba(124, 92, 255, 0.35);
+  transition: transform 0.32s cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+.tsl-billing.on .bl-pill {
+  transform: translateX(100%);
+}
+.tsl-billing .bl-opt {
+  position: relative;
+  z-index: 1;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-align: center;
+  color: inherit;
+  opacity: 0.72;
+  transition: color 0.25s ease, opacity 0.25s ease;
+}
+.tsl-billing:not(.on) .bl-opt.m,
+.tsl-billing.on .bl-opt.y {
+  color: #fff;
+  opacity: 1;
+}
+
+/* ============================================================================
+ * 15. Bouncy Ball
+ * ============================================================================ */
+.tsl-bouncy {
+  width: 80px;
+  height: 36px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: visible;
+  transition: background 0.3s ease;
+}
+.tsl-dark .tsl-bouncy { background: #2d3247; }
+.tsl-bouncy.on {
+  background: #ede9fe;
+  box-shadow: inset 0 0 0 2px #8b5cf6;
+}
+.tsl-dark .tsl-bouncy.on {
+  background: rgba(139, 92, 246, 0.25);
+}
+.tsl-bouncy .bb-ball {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f43f5e, #ec4899);
+  box-shadow: 0 6px 14px rgba(244, 63, 94, 0.42);
+  transition: transform 0.48s cubic-bezier(0.34, 1.65, 0.64, 1), background 0.3s ease;
+}
+.tsl-bouncy.on .bb-ball {
+  transform: translateX(44px);
+  background: linear-gradient(135deg, #7c5cff, #4f8bff);
+  box-shadow: 0 6px 14px rgba(124, 92, 255, 0.45);
+}
+@keyframes tsl-hop-on {
+  0% { transform: translate(0, 0) scale(1, 1); }
+  25% { transform: translate(12px, -11px) scale(0.92, 1.12); }
+  55% { transform: translate(36px, -6px) scale(0.95, 1.06); }
+  78% { transform: translate(44px, 2px) scale(1.16, 0.84); }
+  100% { transform: translate(44px, 0) scale(1, 1); }
+}
+@keyframes tsl-hop-off {
+  0% { transform: translate(44px, 0) scale(1, 1); }
+  25% { transform: translate(30px, -11px) scale(0.92, 1.12); }
+  55% { transform: translate(8px, -6px) scale(0.95, 1.06); }
+  78% { transform: translate(0, 2px) scale(1.16, 0.84); }
+  100% { transform: translate(0, 0) scale(1, 1); }
+}
+.tsl-bouncy.anim-on .bb-ball { animation: tsl-hop-on 0.48s ease forwards; }
+.tsl-bouncy.anim-off .bb-ball { animation: tsl-hop-off 0.48s ease forwards; }
+
+/* ============================================================================
+ * 16. Airplane Mode
+ * ============================================================================ */
+.tsl-plane {
+  width: 82px;
+  height: 40px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  overflow: hidden;
+  transition: background 0.35s ease;
+}
+.tsl-dark .tsl-plane { background: #334155; }
+.tsl-plane.on {
+  background: linear-gradient(135deg, #0ea5e9, #3b82f6);
+}
+.tsl-plane .pl-trail {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  width: 34px;
+  border-top: 2px dashed rgba(255, 255, 255, 0.75);
+  transform: translateY(-50%) scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s ease 0.08s;
+}
+.tsl-plane.on .pl-trail {
+  transform: translateY(-50%) scaleX(1);
+}
+.tsl-plane .pl-knob {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #fff;
+  color: #64748b;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.2);
+  transition: transform 0.42s cubic-bezier(0.34, 1.35, 0.64, 1), color 0.3s ease;
+}
+.tsl-plane.on .pl-knob {
+  transform: translateX(42px) rotate(45deg);
+  color: #0284c7;
+}
+
+/* ============================================================================
+ * 17. Power Ring
+ * ============================================================================ */
+.tsl-power {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  color: #64748b;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 4px #cbd5e1, 0 4px 12px rgba(15, 23, 42, 0.14);
+  transition: all 0.32s ease;
+}
+.tsl-dark .tsl-power {
+  background: #1e2235;
+  color: #64748b;
+  box-shadow: inset 0 0 0 4px #2f3652, 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+.tsl-power.on {
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.22), rgba(16, 185, 129, 0.06));
+  color: #10b981;
+  box-shadow: inset 0 0 0 4px #10b981, 0 0 22px rgba(16, 185, 129, 0.55);
+}
+
+/* ============================================================================
+ * 18. Dot Expand
+ * ============================================================================ */
+.tsl-dotexp {
+  width: 76px;
+  height: 38px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+  transition: background 0.3s ease;
+}
+.tsl-dark .tsl-dotexp { background: #2c3046; }
+.tsl-dotexp .de-fill {
+  position: absolute;
+  top: 50%;
+  left: 19px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7c5cff, #4f8bff);
+  transform: translate(-50%, -50%) scale(1);
+  transition: transform 0.42s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.tsl-dotexp.on .de-fill {
+  transform: translate(19px, -50%) scale(7.5);
+}
+.tsl-dotexp .de-knob {
+  position: relative;
+  z-index: 1;
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.22);
+  transition: transform 0.36s cubic-bezier(0.34, 1.35, 0.64, 1);
+}
+.tsl-dotexp.on .de-knob {
+  transform: translateX(38px);
+}
+
+/* ============================================================================
+ * 19. Theme Reveal
+ * ============================================================================ */
+.tsl-reveal-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 70px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: #f8fafc;
+  color: #1e293b;
+  overflow: hidden;
+}
+.tsl-reveal-wave {
+  position: absolute;
+  inset: 0;
+  background: #131628;
+  clip-path: circle(0% at 50% 50%);
+  transition: clip-path 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.tsl-reveal-stage.on .tsl-reveal-wave {
+  clip-path: circle(120% at 50% 50%);
+}
+.tsl-reveal {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #fff;
+  color: #1e293b;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+  transition: background 0.35s ease, color 0.35s ease;
+}
+.tsl-reveal.on {
+  background: #242947;
+  color: #e2e8f0;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+}
+
+/* ============================================================================
+ * 20. Flip Card Switch
+ * ============================================================================ */
+.tsl-flip-wrap {
+  perspective: 500px;
+}
+.tsl-flip {
+  width: 92px;
+  height: 40px;
+  transform-style: preserve-3d;
+  transition: transform 0.52s cubic-bezier(0.34, 1.35, 0.64, 1);
+}
+.tsl-flip.on {
+  transform: rotateY(180deg);
+}
+.tsl-flip .fl-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  backface-visibility: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  box-shadow: 0 6px 14px -6px rgba(15, 23, 42, 0.28);
+}
+.tsl-flip .fl-front {
+  background: #e2e8f0;
+  color: #334155;
+}
+.tsl-dark .tsl-flip .fl-front {
+  background: #2b3047;
+  color: #cbd5e1;
+}
+.tsl-flip .fl-back {
+  background: linear-gradient(135deg, #7c5cff, #4f8bff);
+  color: #fff;
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tsl-wrap *,
+  .tsl-wrap *::before,
+  .tsl-wrap *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
