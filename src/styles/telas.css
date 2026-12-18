@@ -769,7 +769,10 @@
 .hb-stage .hb-master-item .t { color: #fff; }
 .hb-stage .hb-master-item.done .t { color: rgba(226, 224, 255, 0.62); }
 .hb-stage .hb-master-item .m { color: rgba(216, 212, 250, 0.68); }
-.hb-stage .hb-master-item .rx-check { border-color: rgba(255, 255, 255, 0.32); background: rgba(255, 255, 255, 0.08); color: #fff; }
+.hb-stage .hb-master-item .rx-check { border-color: rgba(255, 255, 255, 0.34); background: rgba(255, 255, 255, 0.06); color: transparent; transition: background-color 180ms ease, border-color 180ms ease, color 160ms ease, box-shadow 180ms ease, transform 140ms ease; }
+.hb-stage .hb-master-item .rx-check:hover { border-color: rgba(34, 197, 94, 0.72); background: rgba(34, 197, 94, 0.14); color: rgba(255, 255, 255, 0.45); }
+.hb-stage .hb-master-item .rx-check[aria-pressed="true"],
+.hb-stage .hb-master-item.done .rx-check { background: linear-gradient(135deg, #22C55E, #16A34A); border-color: transparent; color: #fff; box-shadow: 0 6px 16px rgba(34, 197, 94, 0.45); }
 .hb-stage .hb-master-item .hb-acts .step { border-color: rgba(255, 255, 255, 0.2); color: #fff; }
 .hb-stage .hb-master-item .hb-acts .val { color: #fff; }
 .hb-stage .hb-master-item .hb-acts .val small { color: rgba(216, 212, 250, 0.72); }
