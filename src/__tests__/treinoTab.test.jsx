@@ -54,6 +54,7 @@ describe('Treino redesenhado', () => {
   it('conta nova: estado vazio leva a criar a primeira ficha', () => {
     render(<Harness initial={[]} />);
     fireEvent.click(screen.getByRole('button', { name: /Criar primeira ficha/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Editar nome da ficha/i }));
     fireEvent.change(screen.getByLabelText('Nome da ficha'), { target: { value: 'Minha ficha' } });
     fireEvent.click(screen.getByRole('button', { name: /Salvar ficha/i }));
     expect(saved()[0]).toMatchObject({ name: 'Minha ficha', theme: 'orange', scheduledDays: [1], scheduledTime: '18:30' });
@@ -63,16 +64,20 @@ describe('Treino redesenhado', () => {
     render(<Harness initial={[FICHA]} />);
     fireEvent.click(screen.getByRole('button', { name: /^Editar$/i }));
     fireEvent.click(screen.getByRole('button', { name: 'Sex' }));
+    fireEvent.click(screen.getByRole('button', { name: /Editar banner/i }));
     fireEvent.click(screen.getByRole('button', { name: /Verde Foco/i }));
     fireEvent.click(screen.getByRole('button', { name: /Exercício personalizado/i }));
     const inputs = screen.getAllByLabelText('Exercício');
     expect(inputs).toHaveLength(1);
     fireEvent.change(inputs[0], { target: { value: 'Prancha' } });
+    fireEvent.click(screen.getByRole('button', { name: /Selecionar músculos/i }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Peitoral' })[0]);
     fireEvent.click(screen.getByRole('button', { name: /Salvar ficha/i }));
     const w = saved()[0];
     expect(w.scheduledDays).toEqual([1, 3, 5]);
     expect(w.theme).toBe('green');
     expect(w.exercises.map((e) => e.name)).toEqual(['Agachamento', 'Prancha']);
+    expect(w.exercises[1].primary).toContain('peitoral');
   });
 
   it('excluir ficha pede confirmação e funciona mesmo com uma só', () => {

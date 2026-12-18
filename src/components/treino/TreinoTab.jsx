@@ -1,21 +1,24 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { BookOpen, Calendar, CheckCircle2, Clock, Dumbbell, History, Info, Pencil, Play, Plus, Trash2, X } from 'lucide-react';
+import { BookOpen, Calendar, Check, CheckCircle2, ChevronDown, ChevronUp, Clock, Dumbbell, History, ImagePlus, Info, Pencil, Play, Plus, Trash2, X } from 'lucide-react';
 import { TreinoAtivo, TreinoResumo, resolveExerciseWithMuscles } from './TreinoAtivo';
 import { DoSeuPersonal } from './DoSeuPersonal';
 import { Biblioteca } from './Biblioteca';
-import { CorpoExercicio, MapaCorporal } from './MapaCorporal';
+import { CorpoExercicio, MapaCorporal, SeletorCorporal } from './MapaCorporal';
 import { loadBiblioteca } from './bibliotecaApi';
-import { MUSCLES, MUSCLE_KEYS, matchesExercise } from './musculos';
+import { MUSCLES, matchesExercise } from './musculos';
 import { fmtKg, newSessionId, treinoApi } from './treinoApi';
 import '../../styles/treino.css';
 
 export const WORKOUT_THEMES = [
-  { id: 'orange', label: 'Laranja Energia', accent: '#F97316' },
-  { id: 'blue', label: 'Azul Intenso', accent: '#3B82F6' },
-  { id: 'green', label: 'Verde Foco', accent: '#10B981' },
-  { id: 'purple', label: 'Roxo Força', accent: '#8B5CF6' },
-  { id: 'rose', label: 'Rosa Potência', accent: '#F43F5E' }
+  { id: 'orange', label: 'Laranja Energia', accent: '#F97316', gradient: 'linear-gradient(135deg, #F97316 0%, #FB923C 55%, #F59E0B 100%)' },
+  { id: 'blue', label: 'Azul Intenso', accent: '#3B82F6', gradient: 'linear-gradient(135deg, #2563EB 0%, #3B82F6 55%, #38BDF8 100%)' },
+  { id: 'green', label: 'Verde Foco', accent: '#10B981', gradient: 'linear-gradient(135deg, #059669 0%, #10B981 55%, #34D399 100%)' },
+  { id: 'purple', label: 'Roxo Força', accent: '#8B5CF6', gradient: 'linear-gradient(135deg, #6D28D9 0%, #8B5CF6 55%, #60A5FA 100%)' },
+  { id: 'rose', label: 'Rosa Potência', accent: '#F43F5E', gradient: 'linear-gradient(135deg, #E11D48 0%, #F43F5E 55%, #FB7185 100%)' }
 ];
+
+const WORKOUT_NAME_MAX = 40;
+const WORKOUT_DESC_MAX = 120;
 
 // Base anatômica local caso o servidor ainda esteja carregando ou offline (mesmo formato da Biblioteca nova)
 const FALLBACK_EXERCISES = [
@@ -39,13 +42,20 @@ const FALLBACK_EXERCISES = [
 const DAY_SHORT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
 const accentOf = (w) => (WORKOUT_THEMES.find((t) => t.id === w?.theme) || WORKOUT_THEMES[0]).accent;
+const bannerStyleOf = (w) => {
+  if (w?.bannerImage) {
+    return { backgroundImage: `url(${w.bannerImage})`, backgroundSize: 'cover', backgroundPosition: 'center' };
+  }
+  const theme = WORKOUT_THEMES.find((t) => t.id === w?.theme) || WORKOUT_THEMES[0];
+  return { background: theme.gradient };
+};
 const daysText = (w) => {
   const d = WEEK_ORDER.filter((i) => (w.scheduledDays || []).includes(i)).map((i) => DAY_SHORT[i]);
   return d.length ? `${d.join(', ')} às ${w.scheduledTime || '18:30'}` : 'Sem dia na agenda';
 };
 const localDate = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const blankExercise = () => ({ id: `ex_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, name: '', primary: [], secondary: [], muscle: '', sets: 3, reps: 10, weightKg: 0, restSec: 60, showWeight: true, showRestTimer: true });
-const newWorkout = () => ({ id: `wo_${Date.now()}`, name: '', subtitle: 'Foco em força e hipertrofia progressiva', theme: 'orange', scheduledDays: [1], scheduledTime: '18:30', exercises: [] });
+const newWorkout = () => ({ id: `wo_${Date.now()}`, name: 'Nova ficha', subtitle: 'Foco em força e hipertrofia progressiva', theme: 'orange', bannerImage: '', scheduledDays: [1], scheduledTime: '18:30', exercises: [] });
 
 /**
  * Treino unificado com a Biblioteca nova e Mapa Corporal (músculos principais e secundários em todas as telas).
@@ -54,6 +64,12 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
   const [view, setView] = useState('home');
   const [draft, setDraft] = useState(null);
   const [expandedExId, setExpandedExId] = useState(null);
+  const [expandedCards, setExpandedCards] = useState({});
+  const [editingBanner, setEditingBanner] = useState(false);
+  const [editingName, setEditingName] = useState(false);
+  const [editingDesc, setEditingDesc] = useState(false);
+  const [musclePickerExId, setMusclePickerExId] = useState(null);
+  const [customMuscleOpen, setCustomMuscleOpen] = useState(false);
   const [confirm, setConfirm] = useState(null);
   const [libGroup, setLibGroup] = useState('all');
   const [libQuery, setLibQuery] = useState('');
@@ -241,7 +257,43 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
     const next = JSON.parse(JSON.stringify(w || newWorkout()));
     setDraft(next);
     setExpandedExId(next.exercises?.[0]?.id || null);
+    setEditingBanner(false);
+    setEditingName(false);
+    setEditingDesc(false);
+    setMusclePickerExId(null);
     go('editor');
+  };
+
+  const handleBannerUpload = (file) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result || '');
+      if (!dataUrl) return;
+      if (typeof Image === 'undefined') {
+        setDraft((d) => (d ? { ...d, bannerImage: dataUrl } : d));
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const maxW = 960;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressed = canvas.toDataURL('image/jpeg', 0.82);
+          setDraft((d) => (d ? { ...d, bannerImage: compressed } : d));
+        } catch {
+          setDraft((d) => (d ? { ...d, bannerImage: dataUrl } : d));
+        }
+      };
+      img.onerror = () => setDraft((d) => (d ? { ...d, bannerImage: dataUrl } : d));
+      img.src = dataUrl;
+    };
+    reader.readAsDataURL(file);
   };
   const saveDraft = (andThen) => {
     const name = (draft?.name || '').trim();
@@ -340,9 +392,160 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
           <div className="acts"><button type="button" className="rx-btn ghost" style={{ height: 42 }} onClick={() => go('home')}>Voltar para as fichas</button><button type="button" className="rx-btn" onClick={() => saveDraft()}>Salvar ficha</button></div>
         </div>
         <div className="tr-grid">
-          <article className="tr-panel">
-            <div className="tr-field"><label htmlFor="tr-fn">Nome da ficha</label><input id="tr-fn" className="tr-input" value={draft.name} placeholder="Ex.: Treino A, pernas" onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></div>
-            <div className="tr-field"><label htmlFor="tr-fs">Descrição do foco</label><input id="tr-fs" className="tr-input" value={draft.subtitle || ''} onChange={(e) => setDraft({ ...draft, subtitle: e.target.value })} /></div>
+          <article className="tr-panel tr-editor-panel">
+            {/* Banner superior editável via lápis */}
+            <div className="tr-editor-banner" style={bannerStyleOf(draft)}>
+              <button
+                type="button"
+                className="tr-banner-edit-btn"
+                aria-label="Editar banner"
+                aria-expanded={editingBanner}
+                title="Alterar cor ou imagem do banner"
+                onClick={() => setEditingBanner((v) => !v)}
+              >
+                <Pencil size={15} />
+              </button>
+            </div>
+
+            {editingBanner && (
+              <div className="tr-banner-picker" role="region" aria-label="Opções do banner">
+                <div className="tr-swatches">
+                  {WORKOUT_THEMES.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      className="tr-swatch"
+                      style={{ '--acc': t.accent }}
+                      aria-pressed={!draft.bannerImage && (draft.theme || 'orange') === t.id}
+                      onClick={() => setDraft((d) => ({ ...d, theme: t.id, bannerImage: '' }))}
+                    >
+                      <i />
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+                <div className="tr-banner-upload-row">
+                  <label className="rx-btn ghost tiny" style={{ cursor: 'pointer' }}>
+                    <ImagePlus size={14} />
+                    Enviar banner
+                    <input
+                      type="file"
+                      accept="image/*"
+                      style={{ display: 'none' }}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) handleBannerUpload(file);
+                        e.target.value = '';
+                      }}
+                    />
+                  </label>
+                  {draft.bannerImage && (
+                    <button
+                      type="button"
+                      className="rx-btn ghost tiny"
+                      onClick={() => setDraft((d) => ({ ...d, bannerImage: '' }))}
+                    >
+                      <X size={14} />
+                      Remover imagem
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
+            <div className="tr-editor-body">
+              {/* Nome da ficha — editável somente ao clicar no lápis, com limite de caracteres */}
+              <div className="tr-inline-field">
+                {editingName ? (
+                  <div className="tr-inline-edit-wrap">
+                    <input
+                      id="tr-fn"
+                      aria-label="Nome da ficha"
+                      className="tr-input tr-inline-input-title"
+                      value={draft.name}
+                      maxLength={WORKOUT_NAME_MAX}
+                      autoFocus
+                      placeholder="Ex.: Treino A, pernas"
+                      onChange={(e) => setDraft({ ...draft, name: e.target.value.slice(0, WORKOUT_NAME_MAX) })}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === 'Escape') {
+                          e.preventDefault();
+                          setEditingName(false);
+                        }
+                      }}
+                    />
+                    <span className="tr-char-count">{(draft.name || '').length}/{WORKOUT_NAME_MAX}</span>
+                    <button
+                      type="button"
+                      className="tr-inline-ok"
+                      aria-label="Confirmar nome"
+                      onClick={() => setEditingName(false)}
+                    >
+                      <Check size={16} />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="tr-inline-view tr-inline-title">
+                    <h2>{draft.name?.trim() || 'Nova ficha'}</h2>
+                    <button
+                      type="button"
+                      className="tr-inline-pencil"
+                      aria-label="Editar nome da ficha"
+                      title="Editar nome"
+                      onClick={() => setEditingName(true)}
+                    >
+                      <Pencil size={15} />
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Descrição — editável somente ao clicar no lápis, com limite de caracteres */}
+              <div className="tr-inline-field">
+                {editingDesc ? (
+                  <div className="tr-inline-edit-wrap">
+                    <input
+                      id="tr-fs"
+                      aria-label="Descrição do foco"
+                      className="tr-input"
+                      value={draft.subtitle || ''}
+                      maxLength={WORKOUT_DESC_MAX}
+                      autoFocus
+                      placeholder="Ex.: Foco em força e hipertrofia progressiva"
+                      onChange={(e) => setDraft({ ...draft, subtitle: e.target.value.slice(0, WORKOUT_DESC_MAX) })}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === 'Escape') {
+                          e.preventDefault();
+                          setEditingDesc(false);
+                        }
+                      }}
+                    />
+                    <span className="tr-char-count">{(draft.subtitle || '').length}/{WORKOUT_DESC_MAX}</span>
+                    <button
+                      type="button"
+                      className="tr-inline-ok"
+                      aria-label="Confirmar descrição"
+                      onClick={() => setEditingDesc(false)}
+                    >
+                      <Check size={16} />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="tr-inline-view tr-inline-desc">
+                    <p>{draft.subtitle?.trim() || 'Adicionar descrição da ficha...'}</p>
+                    <button
+                      type="button"
+                      className="tr-inline-pencil"
+                      aria-label="Editar descrição"
+                      title="Editar descrição"
+                      onClick={() => setEditingDesc(true)}
+                    >
+                      <Pencil size={14} />
+                    </button>
+                  </div>
+                )}
+              </div>
+
             <h3 style={{ margin: '18px 0 4px' }}>Exercícios</h3>
             {(draft.exercises || []).length === 0 && <p className="tr-sub">Nenhum exercício ainda. Adicione da biblioteca ou crie um personalizado.</p>}
             {(draft.exercises || []).map((e, i) => {
@@ -355,7 +558,10 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
                     <button
                       type="button"
                       className="tr-edit-ex-summary"
-                      onClick={() => setExpandedExId(e.id)}
+                      onClick={() => {
+                        setExpandedExId(e.id);
+                        setMusclePickerExId(null);
+                      }}
                       aria-expanded="false"
                     >
                       <div className="tr-edit-ex-summary-main">
@@ -380,6 +586,8 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
                   </div>
                 );
               }
+              const activeList = Array.isArray(e.primary) && e.primary.length ? e.primary : (res?.primary || []);
+              const pickerOpen = musclePickerExId === e.id;
               return (
                 <div className="tr-edit-ex-wrap tr-edit-ex-active" key={e.id}>
                   <div className="tr-edit-ex">
@@ -391,36 +599,34 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
                     <label className="chk"><input type="checkbox" checked={e.showWeight !== false} onChange={(ev) => setEx(i, { showWeight: ev.target.checked })} />Exibir carga</label>
                     <button type="button" className="tr-x" aria-label={`Tirar ${e.name || 'exercício'}`} onClick={() => setDraft((d) => ({ ...d, exercises: d.exercises.filter((_, k) => k !== i) }))}><X size={16} /></button>
                   </div>
-                  <div className="tr-edit-muscle-row tr-edit-muscle-multi">
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, width: '100%' }}>
-                      <span className="bl-tag p">Músculos trabalhados</span>
-                      <span className="tr-sub" style={{ margin: 0 }}>{muscNames.length ? muscNames.join(', ') : (e.muscle || 'Selecione um ou mais grupos abaixo')}</span>
-                    </div>
-                    <div className="tr-chips" role="group" aria-label={`Músculos trabalhados de ${e.name || `exercício ${i + 1}`}`}>
-                      {MUSCLE_KEYS.map((k) => {
-                        const activeList = Array.isArray(e.primary) && e.primary.length ? e.primary : (res?.primary || []);
-                        const selected = activeList.includes(k);
-                        return (
-                          <button
-                            key={k}
-                            type="button"
-                            className="tr-chip tr-chip-sm"
-                            aria-pressed={selected}
-                            onClick={() => {
-                              const nextPrimary = selected
-                                ? activeList.filter((x) => x !== k)
-                                : [...activeList, k];
-                              setEx(i, {
-                                primary: nextPrimary,
-                                muscle: nextPrimary.map((m) => MUSCLES[m]).filter(Boolean).join(', ')
-                              });
-                            }}
-                          >
-                            {MUSCLES[k]}
-                          </button>
-                        );
-                      })}
-                    </div>
+                  <div className="tr-edit-muscle-row tr-edit-muscle-visual">
+                    <button
+                      type="button"
+                      className={`rx-btn ghost tiny tr-select-muscles-btn${pickerOpen ? ' active' : ''}`}
+                      aria-expanded={pickerOpen}
+                      onClick={() => setMusclePickerExId(pickerOpen ? null : e.id)}
+                    >
+                      <Dumbbell size={14} />
+                      Selecionar músculos
+                      {activeList.length > 0 && <span className="tr-muscle-count">{activeList.length}</span>}
+                    </button>
+                    {pickerOpen && (
+                      <div className="tr-body-picker-box">
+                        <SeletorCorporal
+                          selected={activeList}
+                          onToggle={(k) => {
+                            const selected = activeList.includes(k);
+                            const nextPrimary = selected
+                              ? activeList.filter((x) => x !== k)
+                              : [...activeList, k];
+                            setEx(i, {
+                              primary: nextPrimary,
+                              muscle: nextPrimary.map((m) => MUSCLES[m]).filter(Boolean).join(', ')
+                            });
+                          }}
+                        />
+                      </div>
+                    )}
                   </div>
                 </div>
               );
@@ -434,10 +640,12 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
                   const nextEx = blankExercise();
                   setDraft((d) => ({ ...d, exercises: [...(d.exercises || []), nextEx] }));
                   setExpandedExId(nextEx.id);
+                  setMusclePickerExId(null);
                 }}
               >
                 <Plus size={15} />Exercício personalizado
               </button>
+            </div>
             </div>
           </article>
           <aside className="tr-stack">
@@ -456,14 +664,6 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
                 </div>
               </div>
               <div className="tr-field"><label htmlFor="tr-ft">Horário sugerido na agenda</label><input id="tr-ft" type="time" className="tr-input" value={draft.scheduledTime || '18:30'} onChange={(e) => setDraft({ ...draft, scheduledTime: e.target.value })} /></div>
-            </section>
-            <section className="tr-panel">
-              <h2>Estilo visual do card</h2>
-              <div className="tr-swatches" style={{ marginTop: 12 }}>
-                {WORKOUT_THEMES.map((t) => (
-                  <button key={t.id} type="button" className="tr-swatch" style={{ '--acc': t.accent }} aria-pressed={(draft.theme || 'orange') === t.id} onClick={() => setDraft({ ...draft, theme: t.id })}><i />{t.label}</button>
-                ))}
-              </div>
             </section>
             {!isNew && <button type="button" className="tr-btn-danger" onClick={() => setConfirm({ type: 'delete', id: draft.id, name: draft.name })}><Trash2 size={15} />Excluir ficha</button>}
           </aside>
@@ -669,6 +869,7 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
               {own.length === 0 && <p className="tr-sub" style={{ marginBottom: 12 }}>Você ainda não tem fichas próprias. Crie uma ou copie uma ficha do seu personal.</p>}
               <div className="tr-cards">
                 {own.map((w) => {
+                  const isCardExpanded = Boolean(expandedCards[w.id]);
                   const fichaMuscles = [...new Set(
                     (w.exercises || []).flatMap((e) => {
                       const res = resolveExerciseWithMuscles(e, { exercicios: unifiedCatalog, personalizados: [] });
@@ -676,32 +877,55 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
                     })
                   )];
                   return (
-                    <article className="tr-card" key={w.id} style={{ '--acc': accentOf(w) }}>
-                      <h3><i className="dot" />{w.name}</h3>
-                      {w.subtitle && <p>{w.subtitle}</p>}
-                      <div className="meta">
-                        <span className="rx-pill">{(w.exercises || []).length} exercícios</span>
-                        <span className="rx-pill">{daysText(w)}</span>
-                        {fichaMuscles.slice(0, 3).map((m) => <span key={m} className="rx-pill">{m}</span>)}
-                      </div>
-                      <ul className="tr-exlist">
-                        {(w.exercises || []).slice(0, 3).map((e) => {
-                          const res = resolveExerciseWithMuscles(e, { exercicios: unifiedCatalog, personalizados: [] });
-                          const mLabel = (res.primary || []).map((k) => MUSCLES[k])[0] || e.muscle || '';
-                          return (
-                            <li key={e.id}>
-                              <span>{e.name}{mLabel ? <small style={{ color: 'var(--rx-ink-3)', marginLeft: 6 }}>({mLabel})</small> : null}</span>
-                              <span>{e.sets} × {e.reps}{e.showWeight !== false && Number(e.weightKg) > 0 ? `, ${fmtKg(e.weightKg)} kg` : ''}</span>
-                            </li>
-                          );
-                        })}
-                        {(w.exercises || []).length > 3 && <li><span style={{ color: 'var(--rx-ink-3)' }}>e mais {(w.exercises || []).length - 3}</span><span /></li>}
-                      </ul>
-                      <div className="acts">
-                        <button type="button" className="rx-btn tiny" disabled={starting} onClick={() => (open ? resume() : startWorkout(w))}><Play size={15} />{open && open.workoutRef === w.id ? 'Retomar treino' : 'Iniciar treino'}</button>
-                        <button type="button" className="rx-btn ghost tiny" onClick={() => openEditor(w)}><Pencil size={15} />Editar</button>
-                        <span className="grow" />
-                        <button type="button" className="tr-x" title="Excluir ficha de treino" aria-label={`Excluir ${w.name}`} onClick={() => setConfirm({ type: 'delete', id: w.id, name: w.name })}><Trash2 size={16} /></button>
+                    <article className="tr-card tr-card-bannered" key={w.id} style={{ '--acc': accentOf(w) }}>
+                      <div className="tr-card-banner" style={bannerStyleOf(w)} />
+                      <div className="tr-card-body">
+                        <h3>{w.name}</h3>
+                        {w.subtitle && <p>{w.subtitle}</p>}
+                        <div className="meta">
+                          <span className="rx-pill">{(w.exercises || []).length} exercícios</span>
+                          <span className="rx-pill">{daysText(w)}</span>
+                        </div>
+                        {isCardExpanded && (
+                          <div className="tr-card-details">
+                            {fichaMuscles.length > 0 && (
+                              <div className="meta" style={{ marginBottom: 8 }}>
+                                {fichaMuscles.map((m) => <span key={m} className="rx-pill">{m}</span>)}
+                              </div>
+                            )}
+                            {(w.exercises || []).length > 0 ? (
+                              <ul className="tr-exlist">
+                                {(w.exercises || []).map((e) => {
+                                  const res = resolveExerciseWithMuscles(e, { exercicios: unifiedCatalog, personalizados: [] });
+                                  const mLabel = (res.primary || []).map((k) => MUSCLES[k])[0] || e.muscle || '';
+                                  return (
+                                    <li key={e.id}>
+                                      <span>{e.name}{mLabel ? <small style={{ color: 'var(--rx-ink-3)', marginLeft: 6 }}>({mLabel})</small> : null}</span>
+                                      <span>{e.sets} × {e.reps}{e.showWeight !== false && Number(e.weightKg) > 0 ? `, ${fmtKg(e.weightKg)} kg` : ''}</span>
+                                    </li>
+                                  );
+                                })}
+                              </ul>
+                            ) : (
+                              <p className="tr-sub" style={{ margin: 0 }}>Nenhum exercício nesta ficha ainda.</p>
+                            )}
+                          </div>
+                        )}
+                        <div className="acts">
+                          <button type="button" className="rx-btn tiny" disabled={starting} onClick={() => (open ? resume() : startWorkout(w))}><Play size={15} />{open && open.workoutRef === w.id ? 'Retomar treino' : 'Iniciar treino'}</button>
+                          <button
+                            type="button"
+                            className="rx-btn ghost tiny"
+                            aria-expanded={isCardExpanded}
+                            onClick={() => setExpandedCards((prev) => ({ ...prev, [w.id]: !prev[w.id] }))}
+                          >
+                            {isCardExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                            {isCardExpanded ? 'Recolher' : 'Expandir'}
+                          </button>
+                          <button type="button" className="rx-btn ghost tiny" onClick={() => openEditor(w)}><Pencil size={15} />Editar</button>
+                          <span className="grow" />
+                          <button type="button" className="tr-x" title="Excluir ficha de treino" aria-label={`Excluir ${w.name}`} onClick={() => setConfirm({ type: 'delete', id: w.id, name: w.name })}><Trash2 size={16} /></button>
+                        </div>
                       </div>
                     </article>
                   );
@@ -755,23 +979,27 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
             <p>Escolha o nome e os músculos trabalhados para entrar na ficha com mapa anatômico.</p>
             <div className="tr-field"><label htmlFor="tr-cn">Nome do exercício</label><input id="tr-cn" className="tr-input" value={custom.name} onChange={(e) => setCustom({ ...custom, name: e.target.value })} /></div>
             <div className="tr-field">
-              <span className="lbl">Músculos trabalhados (selecione quantos quiser)</span>
-              <div className="tr-chips">
-                {MUSCLE_KEYS.map((k) => (
-                  <button
-                    key={k}
-                    type="button"
-                    className="tr-chip"
-                    aria-pressed={(custom.primary || []).includes(k)}
-                    onClick={() => setCustom((c) => ({
+              <button
+                type="button"
+                className={`rx-btn ghost tiny tr-select-muscles-btn${customMuscleOpen ? ' active' : ''}`}
+                aria-expanded={customMuscleOpen}
+                onClick={() => setCustomMuscleOpen((v) => !v)}
+              >
+                <Dumbbell size={14} />
+                Selecionar músculos
+                {(custom.primary || []).length > 0 && <span className="tr-muscle-count">{(custom.primary || []).length}</span>}
+              </button>
+              {customMuscleOpen && (
+                <div className="tr-body-picker-box">
+                  <SeletorCorporal
+                    selected={custom.primary || []}
+                    onToggle={(k) => setCustom((c) => ({
                       ...c,
                       primary: (c.primary || []).includes(k) ? c.primary.filter((x) => x !== k) : [...(c.primary || []), k]
                     }))}
-                  >
-                    {MUSCLES[k]}
-                  </button>
-                ))}
-              </div>
+                  />
+                </div>
+              )}
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
               {[['sets', 'Séries'], ['reps', 'Repetições'], ['weightKg', 'Carga (kg)'], ['restSec', 'Descanso (s)']].map(([k, l]) => (

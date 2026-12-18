@@ -89,3 +89,59 @@ export function CorpoExercicio({ exercise, thumb = false }) {
     </div>
   );
 }
+
+/** Seletor puramente visual: clique nas partes do corpo (Frente / Costas) para marcar ou desmarcar músculos. */
+export function SeletorCorporal({ selected = [], onToggle }) {
+  const [hover, setHover] = useState(null);
+  const selectedSet = new Set(selected);
+
+  const renderSide = (side, label) => {
+    const regions = side === 'front' ? FRONT : BACK;
+    return (
+      <figure>
+        <svg viewBox="0 0 200 420" aria-label={label}>
+          <Silhueta />
+          {[false, true].map((mirror) =>
+            regions.map(([k, d]) => {
+              const isOn = selectedSet.has(k);
+              return (
+                <path
+                  key={`${k}-${mirror}`}
+                  d={d}
+                  transform={mirror ? MIRROR : undefined}
+                  className={`r ${isOn ? 'l2' : 'l0'}${hover === k ? ' hl' : ''}`}
+                  tabIndex={0}
+                  role="button"
+                  data-m={k}
+                  aria-pressed={isOn}
+                  aria-label={MUSCLES[k]}
+                  onMouseEnter={() => setHover(k)}
+                  onMouseLeave={() => setHover(null)}
+                  onFocus={() => setHover(k)}
+                  onBlur={() => setHover(null)}
+                  onClick={() => onToggle?.(k)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onToggle?.(k);
+                    }
+                  }}
+                >
+                  <title>{MUSCLES[k]}</title>
+                </path>
+              );
+            })
+          )}
+        </svg>
+        <figcaption>{side === 'front' ? 'Frente' : 'Costas'}</figcaption>
+      </figure>
+    );
+  };
+
+  return (
+    <div className="bm bm-picker" data-testid="seletor-corporal">
+      {renderSide('front', 'Selecionar músculos da frente do corpo')}
+      {renderSide('back', 'Selecionar músculos das costas')}
+    </div>
+  );
+}
