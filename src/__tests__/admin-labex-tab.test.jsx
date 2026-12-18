@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 import { AdminPortalTab } from '../components/AdminPortalTab';
-import { LABEX_STORAGE_KEY } from '../components/labex/labexCatalog';
+import { LABEX_STORAGE_KEY, LABEX_EXPERIMENTS } from '../components/labex/labexCatalog';
 import { MOTION_LIBRARY } from '../components/labex/experiments/motionCatalog';
 
 vi.mock('../utils/api', () => ({
@@ -69,9 +69,12 @@ describe('Portal do Administrador — Aba Labex', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Labex/i }));
 
-    // Abre o primeiro experimento (Biblioteca de 216 animações)
+    // Abre a Biblioteca de 216 animações pela posição dela no catálogo (a ordem muda quando entram experimentos novos)
+    const idxBiblioteca = LABEX_EXPERIMENTS.findIndex((e) => e.requestLabel === 'Biblioteca de animações');
+    expect(idxBiblioteca).toBeGreaterThanOrEqual(0);
     const openButtons = screen.getAllByRole('button', { name: /Abrir no laboratório/i });
-    fireEvent.click(openButtons[0]);
+    expect(openButtons).toHaveLength(LABEX_EXPERIMENTS.length);
+    fireEvent.click(openButtons[idxBiblioteca]);
 
     const frame = screen.getByTestId('labex-viewport-frame');
     expect(frame).toHaveAttribute('data-theme-preview', 'light');

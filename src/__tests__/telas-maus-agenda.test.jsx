@@ -82,10 +82,12 @@ describe('Maus hábitos (tela nova)', () => {
   });
 
   it('o apoio imediato tem o CVV 188 e os quatro exercícios', () => {
+    // O botão "Preciso de ajuda agora" saiu do cabeçalho (commit 8cc9963, pedido do usuário);
+    // o apoio continua no cartão "Se estiver difícil agora": CVV visível e exercícios a um toque.
     render(<MausHabitosTab user={user} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Preciso de ajuda agora' }));
+    expect(screen.getByRole('link', { name: /Ligar 188/ }).getAttribute('href')).toBe('tel:188');
+    fireEvent.click(screen.getByRole('button', { name: 'Exercícios para passar o impulso' }));
     const d = screen.getByRole('dialog');
-    expect(within(d).getByRole('link', { name: /Ligar 188/ }).getAttribute('href')).toBe('tel:188');
     for (const n of ['Respiração', '5-4-3-2-1', 'Onda de 15 min', 'Água fria']) expect(within(d).getByRole('button', { name: n })).toBeTruthy();
     fireEvent.click(within(d).getByRole('button', { name: 'Onda de 15 min' }));
     expect(within(d).getByText('15:00')).toBeTruthy();

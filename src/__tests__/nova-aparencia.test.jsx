@@ -84,21 +84,18 @@ describe('Painel novo', () => {
     expect(showToast).toHaveBeenCalledWith('+1 copo de água (3 de 8)', expect.any(Function));
   });
 
-  it('as notificações reais aparecem no próprio Painel e abrem o painel completo', () => {
-    const onOpenPendencias = vi.fn();
+  // Decisão do usuário (18/12/2026): notificações ficam só no sino do topo; o Painel não repete a lista.
+  it('o Painel não duplica as notificações: elas ficam só no sino', () => {
     const pendData = { convites: [{ inviteId: 'i1', title: 'Aula aberta', spaceName: 'Studio Pulso' }], avisos: [{ postId: 'p1', title: 'Semana mais leve', proName: 'Rafa', spaceName: 'Studio Pulso' }], outras: [], total: 2 };
-    render(<PainelTab {...base} health={{}} setHealth={vi.fn()} pendencias={2} pendData={pendData} onOpenPendencias={onOpenPendencias} />);
-    const card = screen.getByTestId('painel-notificacoes');
-    expect(card.textContent).toMatch(/2 novas/);
-    expect(card.textContent).toMatch(/Aula aberta/);
-    expect(card.textContent).toMatch(/Semana mais leve/);
-    fireEvent.click(within(card).getByRole('button', { name: 'Abrir notificações' }));
-    expect(onOpenPendencias).toHaveBeenCalled();
+    render(<PainelTab {...base} health={{}} setHealth={vi.fn()} pendencias={2} pendData={pendData} onOpenPendencias={vi.fn()} />);
+    expect(screen.queryByTestId('painel-notificacoes')).toBeNull();
+    expect(screen.queryByText('Aula aberta')).toBeNull();
+    expect(screen.queryByText('Semana mais leve')).toBeNull();
   });
 
-  it('sem notificações, diz que está tudo em dia', () => {
-    render(<PainelTab {...base} health={{}} setHealth={vi.fn()} />);
-    expect(screen.getByTestId('painel-notificacoes').textContent).toMatch(/Tudo em dia/);
+  it('sem notificações, o painel do sino diz que está tudo em dia', () => {
+    render(<PendenciasDrawer open data={{ convites: [], avisos: [], outras: [], total: 0 }} onClose={vi.fn()} />);
+    expect(screen.getByRole('heading', { name: 'Tudo em dia' })).toBeTruthy();
   });
 
   it('pedidos do "+": água é registrada uma vez por pedido; sono abre o formulário', () => {
