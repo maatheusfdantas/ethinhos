@@ -43,7 +43,7 @@
 .cr-color-dot { width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent; background: var(--c); cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
 .cr-color-dot:hover { transform: scale(1.12); }
 .cr-color-dot[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 2px var(--c); transform: scale(1.1); }
-.cr-icons { display: flex; flex-wrap: wrap; gap: 6px; }
+.cr-icons { display: flex; flex-wrap: wrap; gap: 6px; max-height: 184px; overflow-y: auto; padding: 2px 4px 2px 0; scrollbar-width: thin; }
 .cr-icon-opt { width: 34px; height: 34px; border-radius: 10px; border: 1.5px solid var(--rx-line); background: var(--rx-bg-2); color: var(--rx-ink-2); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all .15s ease; }
 .cr-icon-opt:hover { border-color: var(--c, var(--rx-violet)); color: var(--rx-ink); transform: translateY(-1px); }
 .cr-icon-opt[aria-pressed="true"] { border-color: var(--c, var(--rx-violet)); background: var(--c, var(--rx-violet)); color: #fff; box-shadow: 0 4px 12px color-mix(in srgb, var(--c, var(--rx-violet)) 38%, transparent); }

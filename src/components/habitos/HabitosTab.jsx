@@ -750,19 +750,19 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
               </div>
             </div>
             <div className="es-field">
-              <span className="lbl">Ícone</span>
+              <span className="lbl">Ícone ({HABIT_ICON_OPTIONS.length})</span>
               <div className="cr-icons">
                 {HABIT_ICON_OPTIONS.map((opt) => {
-                  const Ic = opt.icon;
+                  const Ic = opt.Icon;
                   return (
                     <button
-                      key={opt.id}
+                      key={opt.name}
                       type="button"
                       className="cr-icon-opt"
                       style={{ '--c': editingHabit.color }}
-                      aria-pressed={editingHabit.iconName === opt.id}
+                      aria-pressed={editingHabit.iconName === opt.name}
                       title={opt.label}
-                      onClick={() => setEditingHabit({ ...editingHabit, iconName: opt.id })}
+                      onClick={() => setEditingHabit({ ...editingHabit, iconName: opt.name })}
                     >
                       <Ic size={16} />
                     </button>
