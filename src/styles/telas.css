@@ -41,6 +41,12 @@
 .hb-acts .del { width: 34px; height: 34px; border-radius: 10px; border: 0; background: none; color: var(--rx-ink-3); display: grid; place-items: center; cursor: pointer; }
 .hb-acts .del:hover { background: var(--rx-bad-wash); color: var(--rx-bad); }
 .hb-fold { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; padding: 12px 4px 4px; border: 0; border-top: 1px solid var(--rx-line); background: none; color: var(--rx-ink-2); font: 600 14.5px var(--rx-font); cursor: pointer; text-align: left; }
+.hb-fab { position: fixed; right: 36px; bottom: 36px; z-index: 40; width: 54px; height: 54px; border-radius: 9999px; border: 0; background: var(--rx-grad); color: var(--rx-on-accent); display: grid; place-items: center; cursor: pointer; box-shadow: 0 12px 28px rgba(108, 92, 255, .42), inset 0 1px 0 rgba(255, 255, 255, .42); transition: transform 180ms cubic-bezier(.22, 1, .36, 1), box-shadow 180ms ease; }
+.hb-fab:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 16px 34px rgba(108, 92, 255, .52), inset 0 1px 0 rgba(255, 255, 255, .5); }
+.hb-fab:active { transform: scale(.94); transition: transform 90ms ease-out; }
+@media (max-width: 900px) {
+  .hb-fab { right: 20px; bottom: 96px; width: 52px; height: 52px; }
+}
 
 .tl-big { font-size: 34px; font-weight: 650; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; color: var(--rx-ink); }
 .tl-big small { font-size: 14px; font-weight: 450; color: var(--rx-ink-3); letter-spacing: 0; }
