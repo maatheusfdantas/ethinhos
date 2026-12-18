@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ethos · Protótipo Painel v3 — Ilha do Cultivo + Telemetria (dados fictícios)</title>
+<link rel="icon" href="data:,">
+<!-- Protótipo ISOLADO (fora de src/). Tokens oficiais de roxo.css e arte oficial do Lírio-lunar (src/assets/plantas). -->
+<link rel="stylesheet" href="/src/styles/roxo.css">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{font-family:var(--rx-font);color:var(--rx-ink);background:var(--rx-bg);background-image:var(--rx-art);background-attachment:fixed;-webkit-font-smoothing:antialiased;color-scheme:var(--rx-scheme)}
+  a{text-decoration:none;color:inherit}
+  button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+  :focus-visible{outline:2px solid var(--rx-violet);outline-offset:2px;border-radius:12px}
+
+  /* ---------- casca ---------- */
+  .shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+  .side{position:sticky;top:0;height:100vh;padding:20px 14px;display:flex;flex-direction:column;gap:4px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.02em;padding:4px 10px 18px}
+  .brand i{width:28px;height:28px;border-radius:9px;background:var(--rx-grad);box-shadow:var(--rx-glow)}
+  .nav-i{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;font-size:14.5px;font-weight:550;color:var(--rx-ink-2);transition:background .2s,color .2s}
+  .nav-i:hover{background:var(--rx-wash);color:var(--rx-ink)}
+  .nav-i .ic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) var(--rx-tile-a),transparent);color:var(--c)}
+  .nav-i.on{background:var(--rx-glass-strong);color:var(--rx-ink);box-shadow:var(--rx-shadow)}
+  .nav-sep{height:1px;background:var(--rx-line);margin:10px 8px}
+  .nav-more{font-size:13px;color:var(--rx-ink-3)}
+  .side-foot{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px;border-radius:16px}
+  .avatar{width:34px;height:34px;border-radius:50%;background:var(--rx-grad);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+  .side-foot b{font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .side-foot small{font-size:12px;color:var(--rx-ink-3)}
+
+  main{padding:26px 34px 140px;max-width:1280px;width:100%;min-width:0;margin:0 auto}
+  .top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px}
+  .hello small{display:block;font-size:13.5px;color:var(--rx-ink-3);font-weight:550;margin-bottom:4px}
+  .hello h1{margin:0;font-size:34px;letter-spacing:-.035em;font-weight:780}
+  .top-r{display:flex;gap:8px;align-items:center}
+  .icon-btn{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--rx-glass-strong);box-shadow:var(--rx-shadow);position:relative;transition:transform .15s}
+  .icon-btn:active{transform:scale(.94)}
+  .badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--rx-alert);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px}
+  .chip-btn{height:42px;padding:0 14px;border-radius:14px;display:flex;align-items:center;gap:8px;background:var(--rx-glass-strong);box-shadow:var(--rx-shadow);font-size:14px;font-weight:600}
+  .demo{display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;color:var(--rx-amber);background:var(--rx-amber-wash);padding:4px 9px;border-radius:99px;margin-left:10px;vertical-align:middle;letter-spacing:0}
+
+  .card{background:var(--rx-card);backdrop-filter:var(--rx-blur);-webkit-backdrop-filter:var(--rx-blur);border:1px solid var(--rx-stroke);border-radius:26px;box-shadow:var(--rx-shadow);padding:20px}
+  .card h2{margin:0;font-size:17px;letter-spacing:-.015em;font-weight:700}
+  .card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .muted{color:var(--rx-ink-3);font-size:13px}
+  .link{color:var(--rx-lavender);font-weight:650;font-size:13.5px}
+  .enter{opacity:0;transform:translateY(16px) scale(.985);animation:in .8s cubic-bezier(.2,.9,.2,1) forwards}
+  @keyframes in{to{opacity:1;transform:none}}
+
+  .row1{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:stretch}
+
+  /* ---------- MUNDO DO DIA ---------- */
+  .world{position:relative;border-radius:28px;overflow:hidden;box-shadow:var(--rx-shadow-pop);isolation:isolate;display:flex;flex-direction:column;background:#1E1747}
+  .world .stagebox{position:relative;flex:1;min-height:392px}
+  .world svg.scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .world .hud{position:absolute;left:24px;top:22px;right:24px;display:flex;justify-content:space-between;align-items:flex-start;color:#fff;z-index:2;pointer-events:none}
+  .hud .big{display:flex;align-items:baseline;gap:8px}
+  .hud .big strong{font-size:68px;font-weight:800;letter-spacing:-.06em;line-height:.9;font-variant-numeric:tabular-nums;text-shadow:0 6px 30px rgba(20,10,60,.35)}
+  .hud .big span{font-size:15px;font-weight:650;opacity:.85}
+  .hud .lbl{font-size:12px;font-weight:750;letter-spacing:.12em;text-transform:uppercase;opacity:.85;margin-bottom:6px}
+  .hud .sub{margin-top:10px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:650;padding:6px 11px;border-radius:99px;background:rgba(255,255,255,.18);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.28)}
+  .hud .why{font-size:12px;opacity:.82;margin-top:8px;line-height:1.45;white-space:nowrap}
+  .hud .stage{ text-align:right}
+  .hud .stage b{display:block;font-size:15px;white-space:nowrap}
+  .hud .stage small{font-size:12px;opacity:.85}
+  .world .keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.08);border-top:1px solid rgba(255,255,255,.14);z-index:2}
+  .key{display:flex;flex-direction:column;gap:2px;padding:12px 14px;background:rgba(24,18,62,.92);color:#fff;min-width:0;position:relative}
+  .key .kn{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.9}
+  .key .kv{font-size:16px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .key .kv small{font-size:12px;font-weight:600;opacity:.7}
+  .key.hb{padding-right:96px}
+  .key .kb{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;gap:4px}
+  .key i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+  .key button{color:#fff;font-weight:800;background:rgba(255,255,255,.16);border-radius:10px;min-width:34px;height:34px;display:grid;place-items:center;font-size:13px;transition:transform .15s,background .2s}
+  .key button:hover{background:rgba(255,255,255,.26)}
+  .key button:active{transform:scale(.9)}
+  .flower{transform-box:fill-box;transform-origin:50% 100%;transition:transform .9s cubic-bezier(.3,1.6,.45,1),opacity .4s}
+  .flower.off{transform:scale(.0001);opacity:0}
+  .bud{transition:opacity .4s}
+  .sway{animation:sway 5s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+  @keyframes sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+  .twinkle{animation:tw 3s ease-in-out infinite}
+  @keyframes tw{0%,100%{opacity:var(--o)}50%{opacity:calc(var(--o) * .35)}}
+  .firefly{animation:fly 7s ease-in-out infinite}
+  @keyframes fly{0%,100%{transform:translate(0,0)}25%{transform:translate(8px,-10px)}50%{transform:translate(-6px,-18px)}75%{transform:translate(-10px,-6px)}}
+  .shimmer{animation:shim 4s linear infinite}
+  @keyframes shim{from{transform:translateX(-30px)}to{transform:translateX(30px)}}
+  .burst{position:absolute;pointer-events:none;z-index:3;width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c);animation:burst .9s ease-out forwards}
+  @keyframes burst{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+  .plant{transition:opacity .5s}
+  .plant-in{animation:pin .6s cubic-bezier(.3,1.6,.45,1)}
+  @keyframes pin{from{transform:scale(.85);opacity:.4}}
+
+  /* ---------- HOJE ---------- */
+  .now{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:color-mix(in srgb,var(--rx-m-agenda) 10%,var(--rx-glass-strong));border:1px solid color-mix(in srgb,var(--rx-m-agenda) 22%,transparent);margin-bottom:12px}
+  .now .ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--rx-m-agenda);color:#fff;flex:none}
+  .now .t{min-width:0;flex:1}
+  .now b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .now span{font-size:12.5px;color:var(--rx-ink-2)}
+  .now strong{font-size:16px;color:var(--rx-m-agenda);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .period{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--rx-ink-3);margin:14px 4px 7px}
+  .period:first-of-type{margin-top:2px}
+  .period em{font-style:normal;margin-left:auto;letter-spacing:0;text-transform:none;font-weight:600}
+  .row{width:100%;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:var(--rx-glass-strong);border:1px solid var(--rx-line);margin-bottom:7px;text-align:left;transition:transform .18s cubic-bezier(.3,1.5,.5,1),background .25s,border-color .25s;position:relative;overflow:hidden}
+  .row:hover{border-color:var(--rx-line-2)}
+  .row:active{transform:scale(.985)}
+  .row .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--c) var(--rx-tile-a),transparent);color:var(--c)}
+  .row .tx{flex:1;min-width:0}
+  .row .tx b{display:block;font-size:14.5px;font-weight:620;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .25s}
+  .row .tx small{font-size:12px;color:var(--rx-ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .row .bar{height:4px;border-radius:4px;background:var(--rx-line);margin-top:6px;overflow:hidden}
+  .row .bar i{display:block;height:100%;background:var(--c);border-radius:4px;transition:width .5s cubic-bezier(.2,.9,.2,1)}
+  .check{width:32px;height:32px;border-radius:50%;border:2px solid var(--rx-line-2);display:grid;place-items:center;flex:none;transition:all .35s cubic-bezier(.3,1.6,.5,1)}
+  .check svg{width:17px;height:17px;stroke:#fff;stroke-width:3;fill:none;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .35s .08s ease-out}
+  .cnt{min-width:44px;height:32px;border-radius:11px;border:2px solid var(--rx-line-2);display:grid;place-items:center;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;flex:none;transition:all .3s}
+  .row.done{background:color-mix(in srgb,var(--c) 7%,var(--rx-glass-strong));border-color:color-mix(in srgb,var(--c) 30%,transparent)}
+  .row.done .tx b{color:var(--rx-ink-3)}
+  .row.done .check{background:var(--c);border-color:var(--c);transform:scale(1.06);box-shadow:0 6px 16px color-mix(in srgb,var(--c) 40%,transparent)}
+  .row.done .check svg{stroke-dashoffset:0}
+  .row.done .cnt{background:var(--c);border-color:var(--c);color:#fff}
+  .streak{color:var(--rx-amber);font-weight:650}
+  .fold{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:15px;background:color-mix(in srgb,var(--rx-m-habitos) 8%,transparent);border:1px dashed color-mix(in srgb,var(--rx-m-habitos) 35%,transparent);font-size:13px;font-weight:600;color:var(--rx-ink-2);margin-bottom:7px}
+  .fold .dots{display:flex}
+  .fold .dots i{width:22px;height:22px;border-radius:50%;background:var(--c);display:grid;place-items:center;color:#fff;margin-right:-6px;border:2px solid var(--rx-glass-strong)}
+  .fold em{margin-left:auto;font-style:normal;color:var(--rx-lavender);font-size:13px}
+  .list-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12.5px;color:var(--rx-ink-3)}
+
+  /* ---------- TELEMETRIA ---------- */
+  .tele-h{display:flex;align-items:baseline;justify-content:space-between;margin:26px 4px 12px}
+  .tele-h h2{margin:0;font-size:18px;letter-spacing:-.02em}
+  .tele{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  .metric{padding:18px 18px 12px;display:flex;flex-direction:column;gap:2px;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+  .metric:hover{transform:translateY(-3px)}
+  .metric .mh{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--rx-ink-2);letter-spacing:.02em}
+  .metric .mh .ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) var(--rx-tile-a),transparent);color:var(--c)}
+  .metric .val{display:flex;align-items:baseline;gap:6px;margin-top:8px}
+  .metric .val strong{font-size:32px;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+  .metric .val span{font-size:13px;color:var(--rx-ink-3);font-weight:600}
+  .dchip{white-space:nowrap;margin-left:auto;font-size:12px;font-weight:750;padding:3px 8px;border-radius:99px;background:color-mix(in srgb,var(--rx-m-habitos) 14%,transparent);color:var(--rx-m-habitos);font-variant-numeric:tabular-nums}
+  .dchip.neg{background:var(--rx-amber-wash);color:var(--rx-amber)}
+  .metric .ctx{font-size:12px;color:var(--rx-ink-3)}
+  .spark{width:100%;height:58px;margin-top:8px;overflow:visible}
+  .spark .area{opacity:.22}
+  .spark .ln{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1.4s .3s cubic-bezier(.3,.8,.3,1) forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .spark .avg{stroke:var(--rx-line-2);stroke-dasharray:3 4}
+  .spark .dot{filter:drop-shadow(0 0 6px var(--c))}
+  .axis{display:flex;justify-content:space-between;font-size:10.5px;color:var(--rx-ink-3);font-weight:600;margin-top:2px}
+
+  /* dock */
+  .dock{position:fixed;bottom:18px;left:calc(50% + 116px);transform:translateX(-50%);display:flex;gap:8px;padding:8px;border-radius:24px;background:var(--rx-glass-strong);backdrop-filter:var(--rx-blur);box-shadow:var(--rx-shadow-pop);border:1px solid var(--rx-stroke);z-index:20}
+  .dock button{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);transition:transform .25s cubic-bezier(.3,1.8,.5,1)}
+  .dock button:hover{transform:translateY(-6px) scale(1.12)}
+  .dock .plus{background:var(--rx-grad);color:#fff;box-shadow:var(--rx-glow)}
+
+  /* folhas */
+  .scrim{position:fixed;inset:0;background:rgba(20,14,50,.28);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .sheet{position:fixed;z-index:41;left:50%;top:50%;width:min(440px,calc(100vw - 32px));transform:translate(-50%,-46%) scale(.96);opacity:0;pointer-events:none;transition:all .35s cubic-bezier(.2,.9,.2,1);background:var(--rx-glass-strong);backdrop-filter:var(--rx-blur);border:1px solid var(--rx-stroke);border-radius:26px;box-shadow:var(--rx-shadow-pop);padding:22px}
+  .sheet.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+  .sheet h3{margin:0 0 4px;font-size:18px;letter-spacing:-.02em}
+  .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:4px;border-radius:14px;background:var(--rx-wash);margin:10px 0 8px}
+  .seg button{height:38px;border-radius:11px;font-size:13.5px;font-weight:620;color:var(--rx-ink-2)}
+  .seg button.on{background:var(--rx-glass-strong);color:var(--rx-ink);box-shadow:var(--rx-shadow)}
+  .weights{display:flex;gap:6px;margin:4px 0 18px;font-size:12.5px;color:var(--rx-ink-2)}
+  .weights span{flex:1;text-align:center;padding:7px;border-radius:10px;background:var(--rx-wash);font-weight:600}
+  .field{display:flex;align-items:center;gap:10px;margin:8px 0 14px}
+  .field input::-webkit-inner-spin-button{display:none}
+  .field input{flex:1;height:44px;border-radius:13px;border:1px solid var(--rx-line-2);background:var(--rx-input);padding:0 12px;font:inherit;font-size:15px;color:var(--rx-ink)}
+  .sug{display:flex;gap:10px;align-items:center;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--rx-m-agua) 10%,transparent);font-size:13.5px;margin-bottom:16px}
+  .sug b{color:var(--rx-m-agua)}
+  .mini{height:38px;padding:0 14px;border-radius:10px;font-size:13px;font-weight:700;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+  .actions{display:flex;gap:10px;justify-content:flex-end}
+  .btn{height:42px;padding:0 18px;border-radius:99px;font-weight:650;font-size:14px}
+  .btn.pri{background:var(--rx-grad);color:#fff;box-shadow:var(--rx-glow)}
+  .btn.sec{background:var(--rx-wash);color:var(--rx-ink)}
+  .toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);opacity:0;background:var(--rx-ink);color:var(--rx-bg);padding:10px 14px;border-radius:14px;font-size:13.5px;font-weight:600;display:flex;gap:14px;align-items:center;transition:all .3s cubic-bezier(.2,.9,.2,1);z-index:50;pointer-events:none}
+  .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  .toast button{color:var(--rx-violet);font-weight:700;padding:10px 8px;margin:-10px -8px}
+
+  .mnav{display:none}
+  @media (max-width: 1100px){ .tele{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width: 900px){
+    .shell{grid-template-columns:minmax(0,1fr)}
+    .side{display:none}
+    main{padding:14px 14px 120px}
+    .top{flex-wrap:wrap;row-gap:10px;margin-bottom:14px}
+    .hello{min-width:0;flex-basis:100%;order:2}
+    .hello h1{font-size:28px;white-space:nowrap}
+    .hello small{font-size:12.5px}
+    .top-r{order:1;margin-left:auto;gap:6px}
+    .icon-btn,.chip-btn{width:38px;height:38px;border-radius:12px;padding:0;justify-content:center}
+    .chip-btn .t{display:none}
+    .demo{display:none}
+    .row1{grid-template-columns:minmax(0,1fr);gap:14px}
+    .world{border-radius:24px}
+    .world .stagebox{min-height:300px}
+    .world .keys{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .hud .stage small{display:none}
+    .hud .stage .sp{display:none}
+    .hud .sub{font-size:12px}
+    .axis .lg{display:none}
+    .metric .mh{font-size:12px}
+    .hud{left:18px;right:18px;top:16px}
+    .hud .big strong{font-size:54px}
+    .hud .why{display:none}
+    .card{padding:16px;border-radius:22px}
+    .tele{gap:12px}
+    .metric{padding:14px 14px 10px}
+    .metric .val strong{font-size:26px}
+    .dock{display:none}
+    .mnav{display:flex;position:fixed;left:12px;right:12px;bottom:12px;height:68px;border-radius:24px;background:var(--rx-glass-strong);backdrop-filter:var(--rx-blur);box-shadow:var(--rx-shadow-pop);border:1px solid var(--rx-stroke);align-items:center;justify-content:space-around;z-index:20}
+    .mnav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--rx-ink-3);width:60px}
+    .mnav button.on{color:var(--rx-ink)}
+    .mnav .plus{width:52px;height:52px;border-radius:18px;background:var(--rx-grad);color:#fff;display:grid;place-items:center;box-shadow:var(--rx-glow);margin-top:-26px}
+    .toast{bottom:92px}
+  }
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}.enter{opacity:1;transform:none}.spark .ln{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side" aria-label="Menu">
+    <div class="brand"><i></i>ethos</div>
+    <a class="nav-i on" href="#" style="--c:var(--rx-violet)"><span class="ic" data-i="grid"></span>Painel</a>
+    <a class="nav-i" href="#" style="--c:var(--rx-m-habitos)"><span class="ic" data-i="check"></span>Hábitos</a>
+    <a class="nav-i" href="#" style="--c:var(--rx-m-agenda)"><span class="ic" data-i="cal"></span>Agenda</a>
+    <a class="nav-i" href="#" style="--c:var(--rx-m-treino)"><span class="ic" data-i="dumb"></span>Treino</a>
+    <a class="nav-i" href="#" style="--c:var(--rx-m-foco)"><span class="ic" data-i="timer"></span>Foco</a>
+    <a class="nav-i" href="#" style="--c:var(--rx-m-analise)"><span class="ic" data-i="trend"></span>Progresso</a>
+    <div class="nav-sep"></div>
+    <a class="nav-i nav-more" href="#" style="--c:var(--rx-ink-3)"><span class="ic" data-i="more"></span>Mais · 5 módulos</a>
+    <div class="side-foot"><span class="avatar">LA</span><div style="min-width:0"><b>Lia Andrade</b><small>Perfil e ajustes</small></div></div>
+  </aside>
+
+  <main>
+    <header class="top">
+      <div class="hello enter">
+        <small id="today"></small>
+        <h1><span id="greet">Boa tarde</span>, Lia<span class="demo">Dados fictícios</span></h1>
+      </div>
+      <div class="top-r enter" style="animation-delay:.06s">
+        <button class="chip-btn" id="openAdjust" data-i="sliders" aria-label="Ajustar o dia: modo Padrão"><span class="t" id="modeLabel">Modo Padrão</span></button>
+        <button class="icon-btn" id="themeBtn" aria-label="Alternar tema" data-i="moon"></button>
+        <button class="icon-btn" aria-label="Notificações: 2 novas" data-i="bell"><span class="badge">2</span></button>
+      </div>
+    </header>
+
+    <div class="row1">
+      <!-- MUNDO DO DIA -->
+      <section class="world enter" style="animation-delay:.1s" aria-label="Ilha do dia: cresce com o que você registra">
+        <div class="stagebox">
+        <svg class="scene" id="scene" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+        <div class="hud">
+          <div>
+            <div class="lbl">Seu dia</div>
+            <div class="big"><strong id="score">0</strong><span>/100</span></div>
+            <div class="sub" id="delta"></div>
+            <div class="why" id="why"></div>
+          </div>
+          <div class="stage"><b id="stageName">Lírio-lunar</b><small id="stageSub"></small></div>
+        </div>
+        </div>
+        <div class="keys" id="keys"></div>
+      </section>
+
+      <!-- HOJE -->
+      <section class="card enter" style="animation-delay:.18s" aria-labelledby="hojeT">
+        <div class="now">
+          <span class="ic" data-i="cal"></span>
+          <div class="t"><b>Revisão do TCC com orientador</b><span>15:00 · Biblioteca · depois Academia 18:30</span></div>
+          <strong>em 28 min</strong>
+        </div>
+        <div class="card-h" style="margin-bottom:4px"><h2 id="hojeT">Hoje</h2><span class="muted" id="countTxt"></span></div>
+        <div id="list"></div>
+        <div class="list-foot"><span id="restTxt"></span><a class="link" href="#">Todos →</a></div>
+      </section>
+    </div>
+
+    <div class="tele-h enter" style="animation-delay:.26s"><h2>Últimos 30 dias</h2><a class="link" href="#">Progresso completo →</a></div>
+    <div class="tele" id="tele"></div>
+  </main>
+</div>
+
+<nav class="dock" aria-label="Ações rápidas">
+  <button class="plus" aria-label="Novo: hábito, evento, nota…" data-i="plus"></button>
+  <button style="--c:var(--rx-m-agua)" aria-label="+1 copo de água" id="dockWater" data-i="drop"></button>
+  <button style="--c:var(--rx-m-sono)" aria-label="Registrar sono" data-i="moon"></button>
+  <button style="--c:var(--rx-m-foco)" aria-label="Iniciar foco" id="dockFocus" data-i="timer"></button>
+</nav>
+<nav class="mnav" aria-label="Navegação">
+  <button class="on"><span data-i="grid"></span>Painel</button>
+  <button><span data-i="check"></span>Hábitos</button>
+  <button class="plus" aria-label="Novo" data-i="plus"></button>
+  <button><span data-i="trend"></span>Progresso</button>
+  <button><span data-i="more"></span>Mais</button>
+</nav>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="adjust" role="dialog" aria-modal="true" aria-labelledby="adjT">
+  <h3 id="adjT">Ajustar o dia</h3>
+  <p class="muted" style="margin:0">O modo muda o peso de cada parte na nota do dia.</p>
+  <div class="seg" id="modes"><button class="on" data-m="padrao">Padrão</button><button data-m="foco">Foco</button><button data-m="atleta">Atleta</button><button data-m="zen">Zen</button></div>
+  <div class="weights" id="weights"></div>
+  <div class="actions"><button class="btn sec" data-close>Personalizar Painel</button><button class="btn pri" data-close>Pronto</button></div>
+</div>
+<div class="sheet" id="water" role="dialog" aria-modal="true" aria-labelledby="watT">
+  <h3 id="watT">Meta de água</h3>
+  <div class="field"><input id="goalIn" type="number" min="1" max="20" value="8" aria-label="Copos por dia"><span class="muted">copos de</span><input id="cupIn" type="number" min="100" max="1000" step="50" value="250" aria-label="Mililitros por copo" style="max-width:96px"><span class="muted">ml</span></div>
+  <div class="sug"><span data-i="drop" style="color:var(--rx-m-agua)"></span><span>Pelo seu peso (70 kg × 35 ml): <b>2,45 L</b> ≈ 10 copos</span><button class="mini" id="applySug" style="--c:var(--rx-m-agua);margin-left:auto">Usar</button></div>
+  <div class="actions"><button class="btn sec" data-close>Cancelar</button><button class="btn pri" id="saveGoal">Salvar</button></div>
+</div>
+<div class="toast" id="toast" role="status"><span id="toastTx"></span><button id="undo">Desfazer</button></div>
+
+<script>
+/* ---------- ícones ---------- */
+const P = {
+  grid:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+  check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  dumb:'<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>',
+  timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',
+  trend:'<path d="m3 17 6-6 4 4 8-8"/><path d="M14 7h7v7"/>',
+  more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
+  moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  bell:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+  drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/>',
+  pen:'<path d="M4 20h4L19 9l-4-4L4 16v4Z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  sliders:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+  book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z"/><path d="M8 7h7"/>',
+  lotus:'<path d="M12 20c-4 0-8-3-8-7 3 0 6 2 8 5 2-3 5-5 8-5 0 4-4 7-8 7Z"/><path d="M12 18c-2-3-2-7 0-11 2 4 2 8 0 11Z"/>',
+  pill:'<rect x="3" y="9" width="18" height="6" rx="3"/><path d="M12 9v6"/>',
+  phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+  walk:'<circle cx="13" cy="4" r="2"/><path d="m9 21 3-7 3 2v5M8 12l3-4 4 2 2 3"/>',
+  bed:'<path d="M3 18V8M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/>',
+};
+const svg = (k, s=18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]||''}</svg>`;
+const paintIcons = (root=document) => root.querySelectorAll('[data-i]').forEach(el => { if (!el.querySelector('svg')) el.insertAdjacentHTML('afterbegin', svg(el.dataset.i, el.classList.contains('plus') ? 22 : 18)); });
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+/* ---------- dados fictícios ---------- */
+const S = {
+  mode: 'padrao',
+  habits: [
+    { id:1, p:'Manhã', t:'Meditar 10 min', i:'lotus', c:'--rx-m-foco', kind:'check', done:true, st:12 },
+    { id:2, p:'Manhã', t:'Vitamina D', i:'pill', c:'--rx-m-alim', kind:'check', done:true, st:31 },
+    { id:3, p:'Tarde', t:'Ler 20 páginas', i:'book', c:'--rx-m-notas', kind:'value', v:12, goal:20, unit:'pág' },
+    { id:4, p:'Tarde', t:'Caminhar 8 mil passos', i:'walk', c:'--rx-m-treino', kind:'value', v:5200, goal:8000, unit:'passos', step:1000 },
+    { id:5, p:'Tarde', t:'Academia', i:'dumb', c:'--rx-m-treino', kind:'check', done:false, st:4, sub:'Treino B · Costas e bíceps' },
+    { id:6, p:'Noite', t:'Sem celular após 23h', i:'phone', c:'--rx-m-maus', kind:'check', done:false, st:6 },
+    { id:7, p:'Noite', t:'Revisar o dia', i:'check', c:'--rx-m-habitos', kind:'check', done:false, sub:'2 min · antes de dormir' },
+  ],
+  water: 5, waterGoal: 8, sleepH: 7.2, sleepGoal: 8, focusMin: 50, focusGoal: 90,
+  avg30: 64,
+};
+const WEIGHTS = { padrao:[34,33,33], foco:[25,25,50], atleta:[25,50,25], zen:[40,40,20] };
+const MODE_NAME = { padrao:'Padrão', foco:'Foco', atleta:'Atleta', zen:'Zen' };
+// séries de 30 dias (fictícias, determinísticas)
+const rnd = (seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647)(7);
+const series = (base, amp, trend) => Array.from({length:30}, (_, i) => base + trend * i + (rnd() - .5) * amp);
+const T30 = {
+  hab:  series(58, 26, .7).map(v => Math.max(20, Math.min(100, v))),
+  sono: series(6.7, 1.4, .02).map(v => Math.max(5, Math.min(9, v))),
+  foco: series(42, 40, 1.1).map(v => Math.max(0, v)),
+  agua: series(5.6, 3, .05).map(v => Math.max(2, Math.min(10, v))),
+};
+
+const pctHabit = h => h.kind === 'check' ? (h.done ? 1 : 0) : Math.min(1, h.v / h.goal);
+const isDone = h => pctHabit(h) >= 1;
+const parts = () => {
+  const H = S.habits.reduce((a,h)=>a+pctHabit(h),0) / S.habits.length;
+  const C = (Math.min(1,S.water/S.waterGoal) + Math.min(1,S.sleepH/S.sleepGoal)) / 2;
+  const F = Math.min(1, S.focusMin/S.focusGoal);
+  const [wh,wc,wf] = WEIGHTS[S.mode];
+  return { H, C, F, score: Math.round((H*wh + C*wc + F*wf)) };
+};
+
+/* ---------- MUNDO: Ilha do Cultivo ---------- */
+const ART = '/src/assets/plantas/lirio-lunar/';
+const STAGES = [ ['semente',0,'Semente'], ['broto',.1,'Broto'], ['muda',.35,'Muda'], ['jovem',.65,'Jovem'], ['florida',1,'Florida'] ];
+const stageFor = p => STAGES.filter(s => p >= s[1]).pop();
+const FLOWER_SPOTS = [ [222,272], [252,282], [284,288], [356,288], [388,282], [418,272], [236,262], [404,262] ];
+let lastStage = null;
+const HORA = () => { const q = new URLSearchParams(location.search).get('hora'); return q !== null ? +q : new Date().getHours(); };
+const SKY = () => {
+  const hr = HORA(); const dark = document.documentElement.dataset.theme === 'dark';
+  if (dark || hr >= 19 || hr < 5) return ['#1B1543','#3A2C86','#6A4FC9', 'night'];
+  if (hr < 12) return ['#B9A8FF','#E7C9F2','#FFE3D3', 'morning'];
+  return ['#8E7BFF','#A9B8FF','#DCD3FF', 'afternoon'];
+};
+function buildScene(){
+  const sc = document.getElementById('scene');
+  const [a,b,c,kind] = SKY();
+  const stars = Array.from({length:60}, (_,i) => { const x = (i*137.5)%640, y = (i*71.3)%250; const r = (i%6===0)?1.7:.9; return `<circle class="twinkle" cx="${x.toFixed(1)}" cy="${(y+6).toFixed(1)}" r="${r}" fill="#fff" style="--o:.9;animation-delay:${(i%9)*.35}s"/>`; }).join('');
+  const flies = Array.from({length:9}, (_,i) => `<circle class="firefly fly" cx="${190+i*32}" cy="${210 - (i%3)*34}" r="2.6" fill="#FFF3B0" style="animation-delay:${i*.6}s;filter:drop-shadow(0 0 6px #FFE58A)"/>`).join('');
+  const tufts = Array.from({length:22}, (_,i) => { const t = i/21; const x = 212 + t*216; const y = 262 + Math.sin(t*Math.PI)*16; return `<path d="M${x} ${y} q-2 -7 -4 -9 M${x} ${y} q0 -8 1 -11 M${x} ${y} q2 -6 5 -8" stroke="#B7F0D8" stroke-opacity=".55" stroke-width="1.4" fill="none" stroke-linecap="round"/>`; }).join('');
+  const shards = [[260,300,14,30,'#93C5FD'],[300,318,10,26,'#C4B5FD'],[345,322,12,34,'#A5B4FC'],[388,304,9,22,'#7DD3FC']].map(([x,y,w,h,col]) => `<path d="M${x} ${y} l${w/2} ${h} l${w/2} ${-h} l${-w/2} -6 Z" fill="${col}" opacity=".85" style="filter:drop-shadow(0 0 6px ${col})"/>`).join('');
+  sc.innerHTML = `
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".65" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>
+    <radialGradient id="halo"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".7"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+    <radialGradient id="plantGlow" cx="50%" cy="65%" r="50%"><stop offset="0" stop-color="#E9D5FF" stop-opacity=".95"/><stop offset="1" stop-color="#C4B5FD" stop-opacity="0"/></radialGradient>
+    <linearGradient id="aurora" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5EEAD4" stop-opacity="0"/><stop offset=".35" stop-color="#5EEAD4" stop-opacity=".35"/><stop offset=".7" stop-color="#A78BFA" stop-opacity=".35"/><stop offset="1" stop-color="#A78BFA" stop-opacity="0"/></linearGradient>
+    <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D8CCFF"/><stop offset="1" stop-color="#8C7BE0"/></linearGradient>
+    <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5A4BB0"/><stop offset="1" stop-color="#1E1747"/></linearGradient>
+    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9BE3FF"/><stop offset="1" stop-color="#3B6FE0"/></linearGradient>
+    <linearGradient id="lakeEmpty" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4C4391"/><stop offset="1" stop-color="#241C55"/></linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="16"/></filter>
+    <filter id="blur2"><feGaussianBlur stdDeviation="2"/></filter>
+  </defs>
+  <rect width="640" height="400" fill="url(#sky)"/>
+  <g id="stars" style="transition:opacity 1s">${stars}</g>
+  <path d="M-20 120 C120 60 260 150 400 90 S620 70 680 110 L680 150 C560 120 420 190 300 140 S60 140 -20 170Z" fill="url(#aurora)" filter="url(#soft)" opacity=".9"/>
+  <circle cx="530" cy="${kind==='morning'?118:82}" r="64" fill="url(#halo)"/>
+  <circle cx="530" cy="${kind==='morning'?118:82}" r="${kind==='night'?17:22}" fill="${kind==='night'?'#F5F3FF':'#FFF7E6'}"/>
+  <g opacity=".45"><ellipse cx="132" cy="226" rx="32" ry="6" fill="#C4B5FD"/><path d="M102 226 Q132 252 162 226Z" fill="#4C3F99"/></g>
+  <g opacity=".35"><ellipse cx="510" cy="246" rx="24" ry="5" fill="#C4B5FD"/><path d="M487 246 Q510 266 533 246Z" fill="#4C3F99"/></g>
+  <ellipse cx="320" cy="364" rx="330" ry="58" fill="url(#lakeEmpty)"/>
+  <ellipse id="lakeFill" cx="320" cy="364" rx="330" ry="58" fill="url(#lake)" style="transition:all 1s cubic-bezier(.2,.9,.2,1)"/>
+  <g id="ripples" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.4" style="transition:opacity 1s"><ellipse cx="200" cy="370" rx="26" ry="4"/><ellipse cx="460" cy="380" rx="34" ry="5"/><ellipse cx="330" cy="392" rx="40" ry="5"/></g>
+  <ellipse cx="320" cy="352" rx="120" ry="14" fill="#1E1747" opacity=".35" filter="url(#blur2)"/>
+  <g class="isle">
+    <path d="M200 268 C205 300 250 330 290 340 C305 352 318 372 322 380 C328 368 340 350 356 340 C398 328 436 302 440 268 Z" fill="url(#rock)"/>
+    ${shards}
+    <ellipse cx="320" cy="268" rx="122" ry="24" fill="url(#grass)"/>
+    <ellipse cx="320" cy="264" rx="112" ry="17" fill="#E9E1FF" opacity=".45"/>
+    ${tufts}
+  </g>
+  <ellipse cx="320" cy="200" rx="120" ry="100" fill="url(#plantGlow)" id="glow" style="transition:opacity 1s"/>
+  <g class="sway"><image id="plant" class="plant" href="${ART}semente.svg" x="196" y="56" width="248" height="207"/></g>
+  <g id="flowers"></g>
+  <g id="flies">${flies}</g>`;
+  buildFlowers();
+}
+function flowerSVG(x, y, color, i){
+  const petals = [0,72,144,216,288].map(r => `<ellipse cx="0" cy="-7" rx="4.2" ry="7" fill="${color}" transform="rotate(${r})" opacity=".95"/>`).join('');
+  return `<g transform="translate(${x} ${y}) scale(1.35)">
+    <g class="bud" id="bud${i}"><path d="M0 0 C-1 -6 1 -10 0 -14" stroke="#7C6BC9" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="0" cy="-15" rx="3" ry="4" fill="#8B7FD1"/></g>
+    <g class="flower off" id="fl${i}">
+      <path d="M0 0 C-2 -10 2 -18 0 -26" stroke="#9F8CF0" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <path d="M0 -10 C-7 -12 -10 -16 -9 -19 C-4 -18 -1 -14 0 -10Z" fill="#A78BFA"/>
+      <g transform="translate(0 -30)">${petals}<circle r="3.6" fill="#FFF7D6"/></g>
+    </g></g>`;
+}
+function buildFlowers(){
+  document.getElementById('flowers').innerHTML = S.habits.map((h, i) => {
+    const [x, y] = FLOWER_SPOTS[i % FLOWER_SPOTS.length];
+    return flowerSVG(x, y, css(h.c) || '#A78BFA', h.id);
+  }).join('');
+}
+function updateScene(){
+  const { H, C, F } = parts();
+  // flores = hábitos concluídos
+  for (const h of S.habits) {
+    const done = isDone(h);
+    document.getElementById('fl'+h.id)?.classList.toggle('off', !done);
+    const bud = document.getElementById('bud'+h.id); if (bud) bud.style.opacity = done ? 0 : 1;
+  }
+  // lago = água
+  const wp = Math.min(1, S.water / S.waterGoal);
+  const lf = document.getElementById('lakeFill');
+  lf.style.opacity = .15 + wp * .85;
+  lf.setAttribute('ry', 20 + wp * 38); lf.setAttribute('cy', 384 - wp * 20);
+  document.getElementById('ripples').style.opacity = wp;
+  // céu = sono (estrelas mais visíveis com sono melhor)
+  const sp = Math.min(1, S.sleepH / S.sleepGoal);
+  document.getElementById('stars').style.opacity = (SKY()[3] === 'night' ? .3 : .12) + sp * .6;
+  // planta = foco
+  const st = stageFor(F);
+  const plant = document.getElementById('plant');
+  if (lastStage !== st[0]) { plant.setAttribute('href', ART + st[0] + '.svg'); plant.classList.remove('plant-in'); void plant.getBBox(); plant.classList.add('plant-in'); lastStage = st[0]; }
+  document.getElementById('glow').style.opacity = .25 + F * .75;
+  document.querySelectorAll('#flies .fly').forEach((f, i) => f.style.opacity = i < Math.round(F * 9) ? 1 : 0);
+  document.getElementById('stageName').innerHTML = '<span class="sp">Lírio-lunar · </span>' + st[2];
+  const next = STAGES.find(s => s[1] > F);
+  document.getElementById('stageSub').textContent = next ? `${Math.ceil((next[1]*S.focusGoal) - S.focusMin)} min de foco até ${next[2].toLowerCase()}` : 'Em flor hoje';
+}
+function burst(fromEl, color){
+  const w = document.querySelector('.world').getBoundingClientRect();
+  const r = fromEl ? fromEl.getBoundingClientRect() : { left: w.left + w.width/2, top: w.top + w.height*.7, width:0, height:0 };
+  for (let k=0;k<12;k++){
+    const d = document.createElement('i'); d.className = 'burst';
+    const ang = (Math.PI*2*k)/12, dist = 40 + Math.random()*40;
+    d.style.cssText = `left:${r.left - w.left + r.width/2}px;top:${r.top - w.top + r.height/2}px;--c:${color};--dx:${Math.cos(ang)*dist}px;--dy:${Math.sin(ang)*dist - 20}px`;
+    document.querySelector('.world').appendChild(d); setTimeout(() => d.remove(), 950);
+  }
+}
+
+/* ---------- HUD + chaves ---------- */
+let shown = 0;
+function countTo(el, to){ const from = shown; const t0 = performance.now();
+  const step = now => { const k = Math.min(1,(now-t0)/800); const e = 1-Math.pow(1-k,3); el.textContent = Math.round(from + (to-from)*e); if (k<1) requestAnimationFrame(step); else shown = to; };
+  requestAnimationFrame(step); }
+function renderHud(){
+  const { H, C, F, score } = parts();
+  countTo(document.getElementById('score'), score);
+  const diff = score - S.avg30;
+  document.getElementById('delta').textContent = diff >= 0 ? `+${diff} acima da sua média de 30 dias` : `Faltam ${Math.abs(diff)} pontos para a sua média (${S.avg30})`;
+  const [wh,wc,wf] = WEIGHTS[S.mode];
+  document.getElementById('why').textContent = `Modo ${MODE_NAME[S.mode]}: Hábitos ${wh}% · Corpo ${wc}% · Foco ${wf}%`;
+  const done = S.habits.filter(isDone).length;
+  document.getElementById('keys').innerHTML = `
+    <div class="key"><span class="kn" style="color:${css('--rx-m-habitos')}">Flores</span><span class="kv">${done}<small> de ${S.habits.length} hábitos</small></span></div>
+    <div class="key hb"><span class="kn" style="color:${css('--rx-m-agua')}">Lago</span><span class="kv">${S.water}<small>/${S.waterGoal} copos</small></span><span class="kb"><button id="kWater" aria-label="Somar um copo de água">+1</button><button id="kGoal" aria-label="Editar meta de água">${svg('pen',14)}</button></span></div>
+    <div class="key"><span class="kn" style="color:${css('--rx-m-sono')}">Céu</span><span class="kv">${fmtH(S.sleepH)}<small> de sono</small></span></div>
+    <div class="key"><span class="kn" style="color:${css('--rx-m-foco')}">Planta</span><span class="kv">${S.focusMin}<small> de ${S.focusGoal} min</small></span></div>`;
+  document.getElementById('kWater').onclick = (e) => addWater(e.currentTarget);
+  document.getElementById('kGoal').onclick = () => { document.getElementById('goalIn').value = S.waterGoal; open('water'); };
+  updateScene();
+}
+const fmtH = h => `${Math.floor(h)}h${String(Math.round((h % 1) * 60)).padStart(2,'0')}`;
+
+/* ---------- lista ---------- */
+const openPeriods = new Set();
+function renderList(){
+  const list = document.getElementById('list'); list.innerHTML = '';
+  for (const per of ['Manhã','Tarde','Noite']) {
+    const hs = S.habits.filter(h => h.p === per); if (!hs.length) continue;
+    const d = hs.filter(isDone).length;
+    list.insertAdjacentHTML('beforeend', `<div class="period">${per}<em>${d}/${hs.length}</em></div>`);
+    if (d === hs.length && !openPeriods.has(per)) {
+      list.insertAdjacentHTML('beforeend', `<button class="fold" data-per="${per}"><span class="dots">${hs.map(h=>`<i style="--c:var(${h.c})">${svg('check',12)}</i>`).join('')}</span><span style="margin-left:10px">${per} concluída</span><em>ver</em></button>`);
+      continue;
+    }
+    for (const h of hs) {
+      const right = h.kind === 'check' ? `<span class="check"><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></span>`
+        : `<span class="cnt">${isDone(h) ? '✓' : '+' + (h.step ? (h.step/1000)+'k' : '1')}</span>`;
+      const fire = h.st ? `<span class="streak">${h.st} dias seguidos</span>` : '';
+      const sub = h.kind === 'check' ? ([h.sub, fire].filter(Boolean).join(' · ') || 'Hoje') : `${h.v.toLocaleString('pt-BR')} de ${h.goal.toLocaleString('pt-BR')} ${h.unit}`;
+      const bar = h.kind === 'value' ? `<div class="bar"><i style="width:${pctHabit(h)*100}%"></i></div>` : '';
+      list.insertAdjacentHTML('beforeend', `<button class="row ${isDone(h)?'done':''}" data-id="${h.id}" style="--c:var(${h.c})" aria-pressed="${isDone(h)}"><span class="ic" data-i="${h.i}"></span><span class="tx"><b>${h.t}</b><small>${sub}</small>${bar}</span>${right}</button>`);
+    }
+  }
+  paintIcons(list);
+  const done = S.habits.filter(isDone).length;
+  document.getElementById('countTxt').textContent = `${done} de ${S.habits.length}`;
+  const left = S.habits.length - done;
+  document.getElementById('restTxt').textContent = left ? `Faltam ${left} flores para a ilha florir` : 'Ilha em flor ✦';
+}
+
+/* ---------- telemetria ---------- */
+function spark(vals, color, today, unitFmt){
+  const W = 260, H = 58, pad = 4;
+  const all = [...vals, today]; const min = Math.min(...all), max = Math.max(...all);
+  const x = i => pad + i * (W - pad*2) / (all.length - 1);
+  const y = v => H - pad - (v - min) / ((max - min) || 1) * (H - pad*2);
+  const pts = vals.map((v,i) => [x(i), y(v)]); const tp = [x(all.length-1), y(today)];
+  const d = pts.map((p,i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  const avg = vals.reduce((a,b)=>a+b,0) / vals.length;
+  const len = 900;
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="--c:${color}">
+    <defs><linearGradient id="g${color.replace('#','')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
+    <path class="area" d="${d} L ${x(all.length-1)} ${H} L ${x(0)} ${H} Z" fill="url(#g${color.replace('#','')})"/>
+    <line class="avg" x1="0" x2="${W}" y1="${y(avg)}" y2="${y(avg)}"/>
+    <path class="ln" d="${d}" stroke="${color}" style="--len:${len}"/>
+    <path d="M ${pts.at(-1)[0]} ${pts.at(-1)[1]} L ${tp[0]} ${tp[1]}" stroke="${color}" stroke-width="1.6" stroke-dasharray="2 3" fill="none"/>
+    <circle class="dot" cx="${tp[0]}" cy="${tp[1]}" r="4.5" fill="var(--rx-glass-strong)" stroke="${color}" stroke-width="2.4"/>
+  </svg>`;
+}
+function renderTele(){
+  const { H } = parts();
+  const avg = a => a.reduce((x,y)=>x+y,0)/a.length;
+  const M = [
+    { k:'Hábitos', i:'check', c:'--rx-m-habitos', today: Math.round(H*100), s:T30.hab, fmt: v => `${Math.round(v)}`, u:'%', ctx: a => `média ${Math.round(a)}% · melhor ${Math.round(Math.max(...T30.hab))}%` },
+    { k:'Sono', i:'bed', c:'--rx-m-sono', today: S.sleepH, s:T30.sono, fmt: v => fmtH(v), u:'', ctx: a => `média ${fmtH(a)} · meta ${S.sleepGoal}h`, d: (t,a) => { const m = Math.round((t-a)*60); return (m>=0?'+':'−') + Math.abs(m) + ' min'; } },
+    { k:'Foco', i:'timer', c:'--rx-m-foco', today: S.focusMin, s:T30.foco, fmt: v => `${Math.round(v)}`, u:'min', ctx: a => `média ${Math.round(a)} min/dia` },
+    { k:'Água', i:'drop', c:'--rx-m-agua', today: S.water, s:T30.agua, fmt: v => `${Math.round(v)}`, u:`de ${S.waterGoal} copos`, ctx: a => `média ${a.toFixed(1).replace('.',',')} copos` },
+  ];
+  document.getElementById('tele').innerHTML = M.map((m, idx) => {
+    const a = avg(m.s); const color = css(m.c); const a7 = avg(m.s.slice(-7));
+    const dv = m.d ? m.d(a7, a) : (() => { const d = Math.round(a7 - a); return (d>=0?'+':'−') + Math.abs(d); })();
+    const neg = dv.startsWith('−');
+    return `<a href="#" class="card metric enter" style="--c:${color};animation-delay:${.3 + idx*.06}s" aria-label="${m.k}: abrir no Progresso">
+      <div class="mh"><span class="ic" data-i="${m.i}"></span>${m.k}<span class="dchip ${neg?'neg':''}" title="média dos últimos 7 dias comparada com a de 30 dias">${dv} <small style="opacity:.7;font-weight:650">7d</small></span></div>
+      <div class="val"><strong>${m.fmt(m.today)}</strong><span>${m.u} · hoje</span></div>
+      <div class="ctx">${m.ctx(a)}</div>
+      ${spark(m.s, color, m.today)}
+      <div class="axis"><span>30 dias</span><span>hoje<span class="lg"> (em andamento)</span></span></div>
+    </a>`;
+  }).join('');
+  paintIcons(document.getElementById('tele'));
+}
+
+/* ---------- interações ---------- */
+let undoFn = null, toastT;
+function toast(msg, undo){ const t = document.getElementById('toast'); document.getElementById('toastTx').textContent = msg; undoFn = undo; document.getElementById('undo').style.display = undo ? '' : 'none'; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('on'), 4000); }
+document.getElementById('undo').onclick = () => { if (undoFn) undoFn(); document.getElementById('toast').classList.remove('on'); };
+function refresh(){ renderList(); renderHud(); renderTele(); }
+document.getElementById('list').addEventListener('click', e => {
+  const fold = e.target.closest('.fold'); if (fold) { openPeriods.add(fold.dataset.per); renderList(); return; }
+  const row = e.target.closest('.row'); if (!row) return;
+  const h = S.habits.find(x => x.id == row.dataset.id); const prev = { ...h }; const wasDone = isDone(h);
+  if (h.kind === 'check') h.done = !h.done; else h.v = isDone(h) ? 0 : Math.min(h.goal, h.v + (h.step || 1));
+  refresh();
+  if (isDone(h) && !wasDone) {
+    burst(document.getElementById('fl'+h.id), css(h.c));
+    const left = S.habits.filter(x => !isDone(x)).length;
+    toast(left ? `${h.t} · uma flor nasceu na ilha` : 'Ilha em flor · dia de hábitos fechado', () => { Object.assign(h, prev); refresh(); });
+  }
+});
+function addWater(fromEl){ const p = S.water; S.water++; refresh(); burst(null, css('--rx-m-agua')); toast(`+1 copo · o lago subiu (${S.water} de ${S.waterGoal})`, () => { S.water = p; refresh(); }); }
+document.getElementById('dockWater').onclick = () => addWater();
+document.getElementById('dockFocus').onclick = () => { const p = S.focusMin; S.focusMin = Math.min(S.focusGoal, S.focusMin + 25); refresh(); toast(`+25 min de foco (simulado) · a planta cresceu`, () => { S.focusMin = p; refresh(); }); };
+
+const open = id => { document.getElementById('scrim').classList.add('on'); document.getElementById(id).classList.add('on'); document.getElementById(id).querySelector('button, input')?.focus(); };
+const closeAll = () => { document.getElementById('scrim').classList.remove('on'); document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('on')); };
+function renderWeights(){ const [a,b,c] = WEIGHTS[S.mode]; document.getElementById('weights').innerHTML = `<span>Hábitos ${a}%</span><span>Corpo ${b}%</span><span>Foco ${c}%</span>`; }
+document.getElementById('openAdjust').onclick = () => { renderWeights(); open('adjust'); };
+document.getElementById('applySug').onclick = () => { document.getElementById('goalIn').value = 10; document.getElementById('cupIn').value = 250; };
+document.getElementById('saveGoal').onclick = () => { S.waterGoal = Math.max(1, +document.getElementById('goalIn').value || 8); closeAll(); refresh(); toast(`Meta de água: ${S.waterGoal} copos`); };
+document.getElementById('scrim').onclick = closeAll;
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeAll);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
+document.getElementById('modes').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  S.mode = b.dataset.m; [...document.getElementById('modes').children].forEach(x=>x.classList.toggle('on', x===b));
+  document.getElementById('modeLabel').textContent = 'Modo ' + MODE_NAME[S.mode];
+  document.getElementById('openAdjust').setAttribute('aria-label', 'Ajustar o dia: modo ' + MODE_NAME[S.mode]);
+  renderWeights(); renderHud(); });
+document.getElementById('themeBtn').onclick = () => {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  if (dark) delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = 'dark';
+  document.getElementById('themeBtn').innerHTML = svg(dark ? 'moon' : 'sun');
+  lastStage = null; buildScene(); refresh();
+};
+if (new URLSearchParams(location.search).get('tema') === 'escuro') document.documentElement.dataset.theme = 'dark';
+
+const now = new Date(); const hr = HORA();
+document.getElementById('greet').textContent = hr < 12 ? 'Bom dia' : hr < 18 ? 'Boa tarde' : 'Boa noite';
+document.getElementById('today').textContent = now.toLocaleDateString('pt-BR', innerWidth < 900 ? { weekday:'short', day:'numeric', month:'short' } : { weekday:'long', day:'numeric', month:'long' }).replace(/^./, c => c.toUpperCase());
+
+paintIcons(); buildScene(); refresh();
+if (document.documentElement.dataset.theme === 'dark') document.getElementById('themeBtn').innerHTML = svg('sun');
+</script>
+</body>
+</html>
