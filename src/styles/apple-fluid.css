@@ -1,86 +1,295 @@
 /* =============================================================================
-   Ethos — Camada Global Apple Design (Fluid Interfaces, Materials & Typography)
-   Baseado em apple-design/SKILL.md (§1 Response, §12 Materials & Depth,
-   §14 Reduced Motion / Transparency / Contrast, §15 Optical Typography).
-   Não altera nenhum token de :root em roxo.css.
+   Ethos — Sistema Global Apple Design (HIG + WWDC Fluid Interfaces)
+   Baseado integralmente em apple-design/SKILL.md:
+   - §1  Response (kill latency, pointer-down tátil, touch-action)
+   - §12 Materials & Depth (vidro translúcido, specular hairline, elevação graduada)
+   - §14 Acessibilidade (reduced-motion, reduced-transparency, high-contrast, focus)
+   - §15 Tipografia Óptica (System Font Stack, escala HIG, tracking por tamanho, leading)
+   - §16 Craft & Simplicidade (Grid de 8pt, cantos concêntricos R_inner = R_outer - inset)
+
+   Importado após App.jsx e escopado em body.rx-body para prevalecer de forma limpa
+   sobre todas as 11 folhas de estilo do app sem alterar :root em roxo.css.
    ============================================================================= */
 
-/* -----------------------------------------------------------------------------
- * §15 Optical Typography — tracking por tamanho, leading inverso e antialiasing
- * -------------------------------------------------------------------------- */
 body.rx-body {
+  --ap-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+  --ap-r-sheet: 24px;
+  --ap-r-card: 20px;
+  --ap-r-inner: 14px;
+  --ap-r-control: 12px;
+  --ap-r-sub: 8px;
+  --ap-r-pill: 9999px;
+
+  font-family: var(--ap-font);
   font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  /* §14: suaviza a transição claro <-> escuro sem salto brusco de brilho */
   transition: background-color 240ms ease, color 240ms ease;
 }
 
-/* Display e grandes títulos: tracking negativo e leading firme */
-.rx-main h1,
-.pn-hero h1,
-.tr-head h1,
-.pf-top h1 {
+/* =============================================================================
+ * 1. TIPOGRAFIA ÓPTICA APPLE HIG (§15)
+ * ========================================================================== */
+body.rx-body :is(.rx-app, .tr, .es, .cm, .an, .rf, .cr, .rx-dialog, .sp-card, .rx-login) {
+  font-family: var(--ap-font);
+}
+
+/* Display / Large Titles */
+body.rx-body :is(.rx-main h1, .pn-hi, .tr-head h1, .rf-head h2, .pf-top h1, .es-head h1) {
+  font-weight: 720;
   letter-spacing: -0.028em;
-  line-height: 1.08;
+  line-height: 1.1;
   font-optical-sizing: auto;
 }
 
-/* Números grandes e telemetria: tabulares + tracking ajustado */
-.tl-big,
-.rx-seg .v,
-.tr-bar .clock,
-.tr-rest .t,
-.tr-kv dd,
-.mh-count b,
-.pn-widget-metric {
+/* Grandes números e métricas */
+body.rx-body :is(.tl-big, .pn-stat .v, .rx-seg .v, .tr-bar .clock, .rf-orbit .time, .tr-rest .t, .tr-kv dd, .mh-count b, .pn-ring b) {
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.026em;
+  letter-spacing: -0.028em;
+  line-height: 1.05;
   font-optical-sizing: auto;
 }
 
-/* Subtítulos e cabeçalhos de seção */
-.rx-main h2,
-.tr-panel h2,
-.tr-card h3,
-.cr-head h2,
-.tr-inline-title h2 {
-  letter-spacing: -0.016em;
+/* Títulos de seção e cards (Title 2 / Title 3) */
+body.rx-body :is(.rx-main h2, .tr-panel h2, .tr-card h3, .tr-section-title, .es-card h2, .rf-card h3, .cr-head h2, .tr-inline-title h2, .rx-dialog h2, .bl-detail h3) {
+  font-weight: 660;
+  letter-spacing: -0.018em;
+  line-height: 1.24;
+}
+
+/* Títulos de linha / itens (Headline) */
+body.rx-body :is(.hb-row .t, .ag-row .t, .pn-now b, .pn-widget b, .tr-edit-ex-summary-main b, .tr-libcard b, .bl-txt b) {
+  font-weight: 620;
+  letter-spacing: -0.01em;
+  line-height: 1.32;
+}
+
+/* Corpo de texto (Body) */
+body.rx-body :is(.pn-lead, .rx-lead, .tr-card p, .rf-text, .sp-text, .tr-inline-desc p) {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  letter-spacing: -0.004em;
+}
+
+/* Metadados, rótulos e legendas (Subheadline / Footnote) */
+body.rx-body :is(.rx-sub, .tr-sub, .es-sub, .rf-sub, .cr-sub, .hb-row .m, .ag-row .m, .rx-meta, .tr-field > label, .tr-field > .lbl, .es-field > label, .es-field > .lbl, .cr-l) {
+  font-size: 0.8125rem;
+  line-height: 1.42;
+  letter-spacing: 0.006em;
+}
+
+/* Pílulas e badges (Caption 1) */
+body.rx-body :is(.rx-pill, .es-badge, .sp-badge, .tr-pill-badge, .bl-tag) {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   line-height: 1.2;
 }
 
-/* Textos pequenos, metadados e badges: leve tracking positivo para nitidez */
-.rx-pill,
-.tr-sub,
-.rx-sub,
-.cr-sub,
-.hb-row .m,
-.ag-row .m,
-.tr-field > label,
-.tr-field > .lbl,
-.cr-l {
-  letter-spacing: 0.008em;
+/* =============================================================================
+ * 2. GRID DE ESPAÇAMENTO 8PT & RITMO VISUAL UNIFICADO (§16 Craft)
+ * ========================================================================== */
+body.rx-body .rx-main {
+  padding: 32px 40px 64px;
 }
 
-/* -----------------------------------------------------------------------------
- * §1 Response — kill latency (feedback imediato no pointer-down + sem delay 300ms)
- * -------------------------------------------------------------------------- */
-:is(
-  button,
-  a,
-  [role="button"],
-  [role="switch"],
-  [role="tab"],
-  input,
-  select,
-  summary
-) {
+body.rx-body :is(.tr-head, .es-head, .rf-head) {
+  gap: 16px 24px;
+  margin-bottom: 24px;
+}
+
+/* Grids principais de 2 colunas: gap unificado de 24px (3 × 8pt) */
+body.rx-body :is(.rx-grid, .tr-grid, .es-grid, .cm-grid-main, .rf-grid, .bl-grid) {
+  gap: 24px;
+}
+
+/* Colunas verticais / pilhas: gap unificado de 20px */
+body.rx-body :is(.pn-col, .tr-stack, .es-stack, .cm-col, .rf-col) {
+  gap: 20px;
+}
+
+/* Grids de cards, métricas e atalhos: gap unificado de 16px (2 × 8pt) */
+body.rx-body :is(.tr-cards, .pn-stats, .pn-quick, .tl-tiles, .tr-lib, .ag-top-summary) {
+  gap: 16px;
+}
+
+/* Padding interno unificado de cards e painéis: 24px (3 × 8pt) */
+body.rx-body :is(.rx-glass-card, .tr-panel, .es-card, .rf-card, .cm-card, .bl-card, .sp-card, .ag-card, .an-card) {
+  padding: 24px;
+}
+
+/* Cards com banner de ponta a ponta */
+body.rx-body .tr-panel.tr-editor-panel,
+body.rx-body .tr-card.tr-card-bannered {
+  padding: 0;
+}
+
+body.rx-body .tr-card-body {
+  padding: 18px 20px 20px;
+  gap: 10px;
+}
+
+body.rx-body .tr-editor-body {
+  padding: 20px 24px 24px;
+}
+
+/* Hero do Painel */
+body.rx-body .pn-hero {
+  padding: 28px 32px;
+  gap: 24px;
+}
+
+body.rx-body .pn-widget {
+  margin-top: 18px;
+  padding: 12px 16px;
+  gap: 14px;
+}
+
+body.rx-body .pn-stat {
+  padding: 18px 20px;
+  gap: 10px;
+}
+
+/* Diálogos, gavetas e popovers */
+body.rx-body .rx-dialog {
+  padding: 24px;
+}
+
+body.rx-body .ag-drawer {
+  padding: 24px 24px 28px;
+}
+
+body.rx-body .cr-head {
+  padding: 16px 20px 12px;
+  gap: 12px;
+}
+
+body.rx-body .cr-body {
+  padding: 6px 20px 20px;
+  gap: 16px;
+}
+
+body.rx-body .cr-foot {
+  padding: 14px 20px;
+  gap: 10px;
+}
+
+body.rx-body :is(.tr-field, .es-field, .rx-field) {
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+/* Linhas de lista com área de toque confortável (>= 44px) */
+body.rx-body :is(.hb-row, .ag-row, .es-row) {
+  padding: 14px 6px;
+  gap: 14px;
+}
+
+body.rx-body :is(.hb-row + .hb-row, .ag-row + .ag-row, .bl-list li + li, .es-sep, .tr-table td, .tr-table th) {
+  border-color: color-mix(in srgb, var(--rx-line) 78%, transparent);
+}
+
+/* =============================================================================
+ * 3. CANTOS ARREDONDADOS CONCÊNTRICOS (R_inner = R_outer - inset)
+ * ========================================================================== */
+/* Nível 1: Sheets, Popovers, Diálogos, Hero e Atalhos quadrados — 24px */
+body.rx-body :is(.rx-dialog, .cr, .pn-hero, .pn-qa, .rx-sheet-dark, .rx-sheet-legacy) {
+  border-radius: var(--ap-r-sheet);
+}
+
+body.rx-body .ag-drawer {
+  border-radius: var(--ap-r-sheet) 0 0 var(--ap-r-sheet);
+}
+
+/* Nível 2: Todos os Cards e Painéis — 20px */
+body.rx-body :is(.rx-glass-card, .rx-rail, .tr-panel, .tr-card, .es-card, .rf-card, .cm-card, .an-card, .bl-card, .sp-card, .ag-card, .pn-card, .pn-stat, .tr-bar, .tr-rest-float, .rx-preview) {
+  border-radius: var(--ap-r-card);
+}
+
+/* Nível 3: Sub-cards e blocos aninhados dentro de cards de 20px — 14px */
+body.rx-body :is(.pn-widget, .pn-now, .tl-tile, .tr-edit-ex-active, .tr-edit-ex-collapsed, .tr-body-picker-box, .tr-set, .tr-kv div, .tr-banner, .tr-note, .es-note, .cr-card, .cr-icon-panel, .cr-more, .cr-note, .ag-day, .tr-day, .tr-libcard, .an-vazio, .rx-me) {
+  border-radius: var(--ap-r-inner);
+}
+
+/* Nível 4: Controles, Inputs, Selects, Segmented Containers e Badges — 12px */
+body.rx-body :is(.tr-input, .es-input, .cr-in, .cm-field, .bl-search, .rx-at, .tl-seg, .rx-ctx, .hb-icon-badge, .tr-banner-edit-btn, .tr-x, .hb-acts .step, .hb-acts .del, .tr-inline-ok, .cr-icon-opt, .pf-cover, .sp-btn, .es-error, .rx-error, .rx-ok, .tr-in input) {
+  border-radius: var(--ap-r-control);
+}
+
+/* Nível 5: Itens internos de containers 12px com 4px de padding (12 - 4 = 8px exato!) */
+body.rx-body :is(.tl-seg button, .rx-ctx button, .cr-wiz-step, .tr-inline-pencil, .bl-thumb, .tr-done-pill, .tr-muscle-select, .tr-libcard .go select) {
+  border-radius: var(--ap-r-sub);
+}
+
+/* Nível 6: Cápsulas, Pílulas, Chips e Botões Primários — 9999px */
+body.rx-body :is(.rx-btn, .rx-chip, .tr-chip, .es-chip, .tr-swatch, .rx-pill, .cr-seg, .cr-seg button, .cr-switch, .es-switch, .tr-btn-danger, .rx-search) {
+  border-radius: var(--ap-r-pill);
+}
+
+/* =============================================================================
+ * 4. CONTROLES, INPUTS E SEGMENTED CONTROLS ESTILO APPLE
+ * ========================================================================== */
+body.rx-body :is(.tr-input, .es-input, .cr-in, .bl-search, .cm-field) {
+  min-height: 44px;
+  height: 44px;
+  padding: 0 14px;
+  border-color: var(--rx-line);
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+body.rx-body :is(textarea.cr-in, textarea.es-input, textarea.tr-input) {
+  height: auto;
+  min-height: 88px;
+  padding: 12px 14px;
+}
+
+body.rx-body :is(.tr-input, .es-input, .cr-in):focus {
+  border-color: var(--rx-violet);
+  box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--rx-violet) 20%, transparent);
+}
+
+/* Segmented Controls estilo macOS / iOS */
+body.rx-body :is(.tl-seg, .rx-ctx) {
+  padding: 4px;
+  gap: 4px;
+  background: color-mix(in srgb, var(--rx-ink-3) 9%, var(--rx-bg-2));
+  border: 1px solid color-mix(in srgb, var(--rx-line) 85%, transparent);
+}
+
+body.rx-body :is(.tl-seg button, .rx-ctx button) {
+  height: 32px;
+  padding: 0 14px;
+  font-size: 0.84375rem;
+  font-weight: 580;
+}
+
+body.rx-body :is(.tl-seg button[aria-pressed="true"], .rx-ctx button[aria-pressed="true"]) {
+  background: var(--rx-card);
+  color: var(--rx-ink);
+  font-weight: 640;
+  box-shadow:
+    0 1px 3px rgba(15, 23, 42, 0.08),
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+:root[data-theme="dark"] body.rx-body :is(.tl-seg button[aria-pressed="true"], .rx-ctx button[aria-pressed="true"]) {
+  background: color-mix(in srgb, var(--rx-violet) 24%, var(--rx-card));
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+/* =============================================================================
+ * 5. RESPOSTA TÁTIL IMEDIATA (§1 — Kill Latency)
+ * ========================================================================== */
+body.rx-body :is(button, a, [role="button"], [role="switch"], [role="tab"], input, select, summary) {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 
-:is(
+body.rx-body :is(
   .rx-btn,
   .rx-chip,
   .rx-check,
@@ -95,6 +304,7 @@ body.rx-body {
   .tr-inline-pencil,
   .tr-banner-edit-btn,
   .tl-seg button,
+  .rx-ctx button,
   .cr-seg button,
   .cr-wiz-step,
   .cr-card,
@@ -113,7 +323,7 @@ body.rx-body {
     opacity 160ms ease;
 }
 
-:is(
+body.rx-body :is(
   .rx-btn,
   .rx-chip,
   .rx-check,
@@ -127,6 +337,7 @@ body.rx-body {
   .tr-inline-pencil,
   .tr-banner-edit-btn,
   .tl-seg button,
+  .rx-ctx button,
   .cr-seg button,
   .cr-wiz-step,
   .cr-card,
@@ -140,33 +351,32 @@ body.rx-body {
   transition: transform 90ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-.ag-day:active:not(:disabled),
-.rx-nav-item:active {
+body.rx-body .ag-day:active:not(:disabled),
+body.rx-body .rx-nav-item:active {
   transform: scale(0.98);
   transition: transform 85ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-/* Stretchy press estilo iOS UISwitch nos toggles do sistema */
-.cr-switch i,
-.es-switch .knob {
+/* Stretchy press estilo iOS UISwitch nos toggles */
+body.rx-body .cr-switch i,
+body.rx-body .es-switch .knob {
   transition:
     transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
     width 140ms ease;
 }
 
-.cr-switch:active i {
+body.rx-body .cr-switch:active i {
   width: 28px;
 }
 
-.cr-switch[aria-checked="true"]:active i {
+body.rx-body .cr-switch[aria-checked="true"]:active i {
   transform: translateX(18px);
 }
 
-/* -----------------------------------------------------------------------------
- * §12 Materials & Depth — camadas translúcidas com specular edge & sombras graduadas
- * -------------------------------------------------------------------------- */
-/* Chrome flutuante (barra topo compacta) */
-.rx-top {
+/* =============================================================================
+ * 6. MATERIAIS TRANSLÚCIDOS & PROFUNDIDADE (§12)
+ * ========================================================================== */
+body.rx-body .rx-top {
   backdrop-filter: blur(22px) saturate(185%);
   -webkit-backdrop-filter: blur(22px) saturate(185%);
   box-shadow:
@@ -175,14 +385,13 @@ body.rx-body {
     0 2px 6px -2px rgba(27, 24, 54, 0.08);
 }
 
-:root[data-theme="dark"] .rx-top {
+:root[data-theme="dark"] body.rx-body .rx-top {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
     0 14px 32px -12px rgba(0, 0, 0, 0.58);
 }
 
-/* Superfícies flutuantes grandes (popovers, gavetas, diálogos, toasts): material mais espesso */
-.cr {
+body.rx-body .cr {
   background: color-mix(in srgb, var(--rx-bg-2) 86%, transparent);
   backdrop-filter: blur(28px) saturate(190%);
   -webkit-backdrop-filter: blur(28px) saturate(190%);
@@ -192,14 +401,14 @@ body.rx-body {
     0 6px 18px -6px rgba(20, 14, 54, 0.12);
 }
 
-:root[data-theme="dark"] .cr {
+:root[data-theme="dark"] body.rx-body .cr {
   background: color-mix(in srgb, var(--rx-bg-2) 84%, transparent);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.13),
     0 32px 72px -16px rgba(0, 0, 0, 0.68);
 }
 
-.ag-drawer {
+body.rx-body .ag-drawer {
   background: color-mix(in srgb, var(--rx-bg-2) 90%, transparent);
   backdrop-filter: blur(28px) saturate(185%);
   -webkit-backdrop-filter: blur(28px) saturate(185%);
@@ -209,20 +418,19 @@ body.rx-body {
   will-change: transform;
 }
 
-:root[data-theme="dark"] .ag-drawer {
+:root[data-theme="dark"] body.rx-body .ag-drawer {
   background: color-mix(in srgb, var(--rx-bg-2) 88%, transparent);
   box-shadow:
     inset 1px 0 0 rgba(255, 255, 255, 0.12),
     -28px 0 68px -14px rgba(0, 0, 0, 0.72);
 }
 
-.ag-drawer-overlay {
+body.rx-body .ag-drawer-overlay {
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
 }
 
-/* Alça sutil de arraste 1:1 na gaveta lateral */
-.ag-drawer-grip {
+body.rx-body .ag-drawer-grip {
   position: sticky;
   top: 0;
   z-index: 2;
@@ -234,11 +442,11 @@ body.rx-body {
   user-select: none;
 }
 
-.ag-drawer-grip:active {
+body.rx-body .ag-drawer-grip:active {
   cursor: grabbing;
 }
 
-.ag-drawer-handle {
+body.rx-body .ag-drawer-handle {
   width: 4px;
   height: 28px;
   border-radius: 99px;
@@ -247,60 +455,76 @@ body.rx-body {
   transition: background-color 160ms ease, height 160ms ease;
 }
 
-.ag-drawer-grip:hover .ag-drawer-handle {
+body.rx-body .ag-drawer-grip:hover .ag-drawer-handle {
   background: var(--rx-violet);
   height: 34px;
 }
 
-/* Specular hairline nos cards e painéis principais */
-:is(.tr-panel, .tr-card, .rx-glass-card, .pn-card, .ag-card, .rx-dialog) {
+body.rx-body :is(.tr-panel, .tr-card, .rx-glass-card, .pn-card, .ag-card, .es-card, .rf-card, .cm-card, .an-card, .bl-card, .rx-dialog) {
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
     var(--rx-shadow);
 }
 
-:root[data-theme="dark"] :is(.tr-panel, .tr-card, .rx-glass-card, .pn-card, .ag-card, .rx-dialog) {
+:root[data-theme="dark"] body.rx-body :is(.tr-panel, .tr-card, .rx-glass-card, .pn-card, .ag-card, .es-card, .rf-card, .cm-card, .an-card, .bl-card, .rx-dialog) {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.09),
     var(--rx-shadow);
 }
 
-/* Indicador deslizante da barra lateral: curva criticamente amortecida Apple */
-.rx-active-slider {
+body.rx-body .rx-active-slider {
   transition: top 320ms cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
-/* -----------------------------------------------------------------------------
- * §14 Acessibilidade: foco de teclado, reduced-motion, reduced-transparency, contrast
- * -------------------------------------------------------------------------- */
-:is(
-  button,
-  a,
-  [role="button"],
-  [role="switch"],
-  [role="tab"],
-  input,
-  select,
-  textarea,
-  summary
-):focus-visible {
+@media (max-width: 900px) {
+  body.rx-body .rx-main {
+    padding: 20px 16px 88px;
+  }
+
+  body.rx-body :is(.rx-glass-card, .tr-panel, .es-card, .rf-card, .cm-card, .bl-card, .sp-card, .ag-card, .an-card) {
+    padding: 18px;
+  }
+
+  body.rx-body .pn-hero {
+    padding: 22px 20px;
+  }
+
+  body.rx-body .tr-editor-body {
+    padding: 16px 18px 20px;
+  }
+}
+
+@media (max-width: 760px) {
+  body.rx-body .cr {
+    border-radius: 28px 28px 0 0;
+  }
+
+  body.rx-body .ag-drawer {
+    border-radius: 0;
+    padding: 20px 18px 24px;
+  }
+}
+
+/* =============================================================================
+ * 7. ACESSIBILIDADE COMPLETA (§14)
+ * ========================================================================== */
+body.rx-body :is(button, a, [role="button"], [role="switch"], [role="tab"], input, select, textarea, summary):focus-visible {
   outline: none;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--rx-violet) 42%, transparent);
 }
 
-/* §14 Reduced Motion: troca slides/molas/escalas por cross-fade curto */
 @media (prefers-reduced-motion: reduce) {
   body.rx-body,
-  .rx-active-slider,
-  .cr,
-  .ag-drawer,
-  .cr-switch i,
-  .es-switch .knob {
+  body.rx-body .rx-active-slider,
+  body.rx-body .cr,
+  body.rx-body .ag-drawer,
+  body.rx-body .cr-switch i,
+  body.rx-body .es-switch .knob {
     transition: opacity 160ms ease, background-color 160ms ease, color 160ms ease !important;
     animation: none !important;
   }
 
-  :is(
+  body.rx-body :is(
     .rx-btn,
     .rx-chip,
     .rx-check,
@@ -316,47 +540,30 @@ body.rx-body {
   }
 }
 
-/* §14 Reduced Transparency: superfícies sólidas sem blur */
 @media (prefers-reduced-transparency: reduce) {
-  .rx-top,
-  .cr,
-  .ag-drawer,
-  .ag-drawer-overlay,
-  .rx-dialog,
-  .tr-bar,
-  .tr-rest-float,
-  .rx-glass-card,
-  .tr-banner-edit-btn {
+  body.rx-body :is(.rx-top, .cr, .ag-drawer, .ag-drawer-overlay, .rx-dialog, .tr-bar, .tr-rest-float, .rx-glass-card, .tr-banner-edit-btn) {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
 
-  .rx-top,
-  .cr,
-  .ag-drawer,
-  .rx-dialog,
-  .tr-bar,
-  .tr-rest-float {
+  body.rx-body :is(.rx-top, .cr, .ag-drawer, .rx-dialog, .tr-bar, .tr-rest-float) {
     background: var(--rx-bg-2) !important;
   }
 
-  .rx-glass-card {
+  body.rx-body .rx-glass-card {
     background: var(--rx-card) !important;
   }
 }
 
-/* §14 High Contrast: bordas nítidas e superfícies de alto contraste */
 @media (prefers-contrast: more) {
-  :is(.rx-top, .cr, .ag-drawer, .rx-dialog, .tr-panel, .tr-card, .rx-glass-card, .pn-card, .ag-card) {
+  body.rx-body :is(.rx-top, .cr, .ag-drawer, .rx-dialog, .tr-panel, .tr-card, .rx-glass-card, .pn-card, .ag-card, .es-card, .rf-card) {
     border-width: 1.5px !important;
     border-color: var(--rx-ink-2) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
 
-  .rx-btn,
-  .rx-chip,
-  .tr-chip {
+  body.rx-body :is(.rx-btn, .rx-chip, .tr-chip) {
     border-color: var(--rx-ink-2) !important;
   }
 }
