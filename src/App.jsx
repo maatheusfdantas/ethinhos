@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 
 import { DesktopSidebar, MobileBottomNav, BrandMark } from './components/Nav';
+import { EthosDock } from './components/rx/EthosDock';
 import { PainelTab } from './components/PainelTab';
 import { NotesTab } from './components/NotesTab';
 import { HabitosTab } from './components/habitos/HabitosTab';
@@ -187,6 +188,24 @@ export function App() {
   const [showAcoes, setShowAcoes] = useState(false);
   const [aguaPedido, setAguaPedido] = useState(0);
   const [sonoPedido, setSonoPedido] = useState(0);
+  const [humorPedido, setHumorPedido] = useState(0);
+
+  const handleQuickWater = () => {
+    const before = health?.waterGlasses || 0;
+    const target = health?.waterTarget || 10;
+    const next = { ...health, waterGlasses: before + 1 };
+    setHealth(next);
+    if (user) {
+      apiFetch(`/api/user/${user.id}/health`, { method: 'POST', body: JSON.stringify(next) }).catch(() => {});
+    }
+    showToast(`+1 copo de água (${before + 1} de ${target})`, () => {
+      const prev = { ...health, waterGlasses: before };
+      setHealth(prev);
+      if (user) {
+        apiFetch(`/api/user/${user.id}/health`, { method: 'POST', body: JSON.stringify(prev) }).catch(() => {});
+      }
+    });
+  };
 
   const handleOpenAdd = (targetMode = 'event') => {
     setAddModalInitialMode(targetMode);
@@ -770,6 +789,7 @@ export function App() {
                 focoDisponivel={permissions.focus !== false && user?.pagePreferences?.focus !== false}
                 aguaRequest={aguaPedido}
                 sleepRequest={sonoPedido}
+                moodRequest={humorPedido}
                 habits={habits}
                 setHabits={setHabits}
                 events={events}
@@ -960,6 +980,21 @@ export function App() {
             </SpringPageTransition>
             </TabErrorBoundary>
           </main>
+
+          {/* DOCK FLUTUANTE CONTEXTUAL ESTILO MACOS (DESKTOP) */}
+          {!proMode && (
+            <EthosDock
+              activeTab={activeTab}
+              waterGlasses={health?.waterGlasses || 0}
+              focoDisponivel={permissions.focus !== false && user?.pagePreferences?.focus !== false}
+              onAddHabit={() => handleOpenAdd('habit')}
+              onAddEvent={() => handleOpenAdd('event')}
+              onAddWater={handleQuickWater}
+              onOpenSleep={() => requestLeave(() => { setActiveTab('dashboard'); setSonoPedido(Date.now()); })}
+              onOpenMood={() => requestLeave(() => { setActiveTab('dashboard'); setHumorPedido(Date.now()); })}
+              onSwitchTab={(t) => requestLeave(() => setActiveTab(t))}
+            />
+          )}
         </div>
       </div>
 

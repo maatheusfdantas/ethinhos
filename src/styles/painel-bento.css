@@ -1,0 +1,855 @@
+/* =============================================================================
+   Ethos — Painel Principal Bento Liquid Glass + Atmosfera por Horário + macOS Dock
+   Alinhado com a visão aprovada: Liquid Glass puro nos temas claro e escuro,
+   3 anéis de vitalidade estilo Apple Watch/Whoop, gráfico semanal suave e Dock contextual.
+   ============================================================================= */
+
+.pn-bento-root {
+  --atmo-glow-1: rgba(124, 92, 255, 0.2);
+  --atmo-glow-2: rgba(79, 139, 255, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-bottom: 84px; /* respiro para o Dock flutuante inferior */
+  position: relative;
+}
+
+/* Atmosfera sutil por horário do dia (sem perder a identidade Ethos) */
+.pn-bento-root[data-atmo="morning"] {
+  --atmo-glow-1: rgba(251, 191, 36, 0.18);
+  --atmo-glow-2: rgba(124, 92, 255, 0.16);
+}
+
+.pn-bento-root[data-atmo="afternoon"] {
+  --atmo-glow-1: rgba(124, 92, 255, 0.22);
+  --atmo-glow-2: rgba(56, 189, 248, 0.18);
+}
+
+.pn-bento-root[data-atmo="night"] {
+  --atmo-glow-1: rgba(99, 102, 241, 0.26);
+  --atmo-glow-2: rgba(139, 92, 246, 0.22);
+}
+
+/* Barra superior minimalista: Modos + Atmosfera + Personalizar */
+.pn-control-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pn-control-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pn-atmo-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--rx-card) 72%, transparent);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid var(--rx-line);
+}
+
+.pn-atmo-seg button {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--rx-ink-3);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, transform 120ms ease;
+}
+
+.pn-atmo-seg button:hover {
+  color: var(--rx-ink);
+}
+
+.pn-atmo-seg button.active {
+  background: var(--rx-violet-wash);
+  color: var(--rx-violet);
+}
+
+.pn-pers-btn.active {
+  background: var(--rx-violet-wash) !important;
+  border-color: var(--rx-violet) !important;
+  color: var(--rx-violet) !important;
+}
+
+/* Barra de personalização de widgets */
+.pn-pers-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--rx-card) 78%, transparent);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px dashed var(--rx-violet);
+}
+
+.pn-pers-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--rx-line);
+  background: var(--rx-input);
+  color: var(--rx-ink-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.pn-pers-chip.on {
+  background: var(--rx-violet-wash);
+  border-color: var(--rx-violet);
+  color: var(--rx-ink);
+}
+
+/* =============================================================================
+   Hero Liquid Glass com atmosfera adaptativa
+   ============================================================================= */
+.pn-bento-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 24px;
+  padding: 26px 28px 24px;
+  background:
+    radial-gradient(520px circle at 92% -10%, var(--atmo-glow-1), transparent 64%),
+    radial-gradient(460px circle at 10% 110%, var(--atmo-glow-2), transparent 62%),
+    color-mix(in srgb, var(--rx-card) 76%, transparent);
+  backdrop-filter: blur(26px) saturate(190%);
+  -webkit-backdrop-filter: blur(26px) saturate(190%);
+  border: 1px solid color-mix(in srgb, var(--rx-line) 90%, rgba(255, 255, 255, 0.4));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 20px 44px -26px rgba(24, 18, 64, 0.26);
+  transition: background 420ms ease;
+}
+
+:root[data-theme="dark"] .pn-bento-hero {
+  background:
+    radial-gradient(520px circle at 92% -10%, var(--atmo-glow-1), transparent 64%),
+    radial-gradient(460px circle at 10% 110%, var(--atmo-glow-2), transparent 62%),
+    color-mix(in srgb, var(--rx-card) 78%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 24px 54px -24px rgba(0, 0, 0, 0.62);
+}
+
+.pn-hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pn-period-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 640;
+  color: var(--rx-ink-2);
+  background: color-mix(in srgb, var(--rx-input) 82%, transparent);
+  border: 1px solid var(--rx-line);
+  backdrop-filter: blur(10px);
+}
+
+.pn-widget-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.pn-pin-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--rx-ink-3);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.pn-pin-btn:hover {
+  background: var(--rx-wash);
+  color: var(--rx-ink);
+}
+
+.pn-pin-btn.on {
+  background: var(--rx-violet-wash);
+  border-color: var(--rx-violet);
+  color: var(--rx-violet);
+}
+
+/* =============================================================================
+   Bento Grid de 12 Colunas (Liquid Glass puro)
+   ============================================================================= */
+.pn-bento-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
+}
+
+.pn-bento-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px 24px;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--rx-card) 78%, transparent);
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  border: 1px solid color-mix(in srgb, var(--rx-line) 90%, rgba(255, 255, 255, 0.35));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.62),
+    0 16px 38px -24px rgba(24, 18, 64, 0.22);
+  overflow: hidden;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease, box-shadow 200ms ease;
+}
+
+:root[data-theme="dark"] .pn-bento-card {
+  background: color-mix(in srgb, var(--rx-card) 76%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    0 20px 44px -22px rgba(0, 0, 0, 0.56);
+}
+
+.pn-bento-card.editing {
+  border-style: dashed;
+  border-color: var(--rx-violet);
+  cursor: grab;
+}
+
+.pn-bento-card.w-6 { grid-column: span 6; }
+.pn-bento-card.w-7 { grid-column: span 7; }
+.pn-bento-card.w-5 { grid-column: span 5; }
+
+.pn-drag-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  margin-bottom: -6px;
+  border-bottom: 1px solid var(--rx-line);
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--rx-violet);
+}
+
+.pn-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pn-drag-arrows {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.pn-drag-arrows button {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  border: 1px solid var(--rx-line);
+  background: var(--rx-input);
+  color: var(--rx-ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.pn-bento-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pn-bento-head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 680;
+  letter-spacing: -0.015em;
+  color: var(--rx-ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pn-bento-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pn-delta-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 660;
+  font-variant-numeric: tabular-nums;
+}
+
+.pn-delta-pill.up {
+  background: rgba(22, 163, 74, 0.14);
+  color: #16A34A;
+}
+
+.pn-delta-pill.down {
+  background: rgba(245, 158, 11, 0.16);
+  color: #D97706;
+}
+
+.pn-delta-pill.neutral {
+  background: var(--rx-violet-wash);
+  color: var(--rx-violet);
+}
+
+/* =============================================================================
+   Widget 1: 3 Anéis Concêntricos de Vitalidade (Apple Watch + Whoop)
+   ============================================================================= */
+.pn-rings-layout {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin: auto 0;
+}
+
+.pn-rings-wrap {
+  position: relative;
+  width: 136px;
+  height: 136px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.pn-rings-svg {
+  width: 136px;
+  height: 136px;
+  transform: rotate(-90deg);
+  filter: drop-shadow(0 6px 16px rgba(124, 92, 255, 0.22));
+}
+
+.pn-ring-bg {
+  fill: none;
+  stroke: color-mix(in srgb, var(--rx-ink-3) 14%, transparent);
+}
+
+.pn-ring-fg {
+  fill: none;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 560ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pn-rings-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.pn-rings-center strong {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--rx-ink);
+}
+
+.pn-pillars {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pn-pillar-row {
+  display: grid;
+  grid-template-columns: 10px 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--rx-wash) 80%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rx-line) 75%, transparent);
+}
+
+.pn-pillar-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.pn-pillar-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--rx-ink);
+}
+
+.pn-pillar-val {
+  font-size: 14px;
+  font-weight: 740;
+  font-variant-numeric: tabular-nums;
+  color: var(--rx-ink);
+}
+
+.pn-pillar-row small {
+  font-size: 11.5px;
+  color: var(--rx-ink-3);
+  font-variant-numeric: tabular-nums;
+  min-width: 48px;
+  text-align: right;
+}
+
+/* =============================================================================
+   Widget 2: Gráfico de Evolução Semanal (Oura / Whoop)
+   ============================================================================= */
+.pn-chart-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pn-chart-svg {
+  width: 100%;
+  height: 118px;
+  overflow: visible;
+}
+
+.pn-chart-pt {
+  fill: var(--rx-card);
+  stroke: #7C5CFF;
+  stroke-width: 2.2;
+  cursor: pointer;
+  transition: r 150ms ease, fill 150ms ease;
+}
+
+.pn-chart-pt.today {
+  fill: #7C5CFF;
+  stroke: #fff;
+  stroke-width: 2.4;
+  filter: drop-shadow(0 0 8px rgba(124, 92, 255, 0.7));
+}
+
+.pn-chart-axis {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+}
+
+.pn-chart-axis button {
+  border: 0;
+  background: none;
+  padding: 4px 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--rx-ink-3);
+  cursor: pointer;
+}
+
+.pn-chart-axis button.today {
+  color: var(--rx-violet);
+  font-weight: 760;
+}
+
+.pn-weekly-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--rx-ink-3);
+  margin-top: auto;
+}
+
+.pn-weekly-foot b {
+  color: var(--rx-ink);
+}
+
+/* =============================================================================
+   Widget 3: Hábitos de Hoje (Compacto + Check 1 clique)
+   ============================================================================= */
+.pn-hab-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pn-hab-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--rx-wash) 75%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rx-line) 75%, transparent);
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.pn-hab-row:hover {
+  border-color: var(--rx-lavender);
+}
+
+.pn-hab-check {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.8px solid var(--rx-line-2);
+  background: var(--rx-card);
+  color: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 160ms ease;
+}
+
+.pn-hab-check:hover {
+  border-color: #22C55E;
+  color: rgba(34, 197, 94, 0.45);
+}
+
+.pn-hab-check[aria-pressed="true"] {
+  background: linear-gradient(135deg, #22C55E, #16A34A);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 5px 12px rgba(34, 197, 94, 0.42);
+}
+
+.pn-hab-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--hb-c, var(--rx-m-habitos));
+  color: #fff;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.pn-hab-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--rx-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pn-hab-row.done .pn-hab-title {
+  color: var(--rx-ink-3);
+  text-decoration: line-through;
+}
+
+.pn-hab-cat {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--rx-ink-3);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--rx-card);
+}
+
+/* =============================================================================
+   Widget 4: Próximo Compromisso + Treino + Foco + Humor
+   ============================================================================= */
+.pn-next-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin: auto 0;
+}
+
+.pn-next-body h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 720;
+  letter-spacing: -0.02em;
+  color: var(--rx-ink);
+}
+
+.pn-next-meta {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--rx-ink-3);
+}
+
+.pn-countdown-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--rx-violet-wash);
+  color: var(--rx-violet);
+}
+
+.pn-countdown-badge.live {
+  background: rgba(22, 163, 74, 0.16);
+  color: #16A34A;
+}
+
+.pn-bento-empty {
+  margin: auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.pn-bento-empty p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--rx-ink-3);
+}
+
+.pn-mood-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pn-mood-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--rx-line);
+  background: var(--rx-input);
+  color: var(--rx-ink-2);
+  font-size: 13px;
+  font-weight: 620;
+  cursor: pointer;
+  transition: all 160ms ease;
+}
+
+.pn-mood-chip:hover {
+  border-color: var(--mc);
+  color: var(--rx-ink);
+}
+
+.pn-mood-chip.active {
+  background: color-mix(in srgb, var(--mc) 18%, var(--rx-card));
+  border-color: var(--mc);
+  color: var(--rx-ink);
+  box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--mc) 55%, transparent);
+}
+
+.pn-mood-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--mc);
+}
+
+/* =============================================================================
+   Dock Flutuante Contextual estilo macOS (Liquid Glass)
+   ============================================================================= */
+.eth-dock-wrap {
+  position: fixed;
+  left: calc(228px + (100vw - 228px) / 2);
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 45;
+  pointer-events: none;
+}
+
+.rx-app:has(.rx-side.mini) .eth-dock-wrap {
+  left: calc(72px + (100vw - 72px) / 2);
+}
+
+.eth-dock {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--rx-bg-2) 74%, transparent);
+  backdrop-filter: blur(28px) saturate(200%);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 20px 44px -14px rgba(18, 12, 48, 0.34),
+    0 4px 14px -4px rgba(18, 12, 48, 0.14);
+}
+
+:root[data-theme="dark"] .eth-dock {
+  background: rgba(20, 18, 42, 0.76);
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 24px 52px -12px rgba(0, 0, 0, 0.72);
+}
+
+.eth-dock-item {
+  position: relative;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.eth-dock-tile {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--dk-c) 76%, #fff), var(--dk-c));
+  box-shadow:
+    0 8px 18px -6px color-mix(in srgb, var(--dk-c) 65%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
+}
+
+.eth-dock-item:hover .eth-dock-tile {
+  transform: translateY(-6px) scale(1.14);
+  box-shadow:
+    0 14px 26px -6px color-mix(in srgb, var(--dk-c) 75%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.eth-dock-item:active .eth-dock-tile {
+  transform: translateY(-2px) scale(0.96);
+  transition: transform 90ms ease-out;
+}
+
+.eth-dock-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--rx-card);
+  color: var(--rx-ink);
+  border: 1.5px solid var(--dk-c);
+  font-size: 10.5px;
+  font-weight: 760;
+  font-variant-numeric: tabular-nums;
+  display: grid;
+  place-items: center;
+}
+
+.eth-dock-tip {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  padding: 5px 10px;
+  border-radius: 9px;
+  background: rgba(18, 15, 40, 0.9);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 620;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms ease, transform 150ms ease;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+.eth-dock-item:hover .eth-dock-tip,
+.eth-dock-item:focus-visible .eth-dock-tip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* =============================================================================
+   Responsividade & Acessibilidade
+   ============================================================================= */
+@media (max-width: 1060px) {
+  .pn-bento-card.w-6,
+  .pn-bento-card.w-7,
+  .pn-bento-card.w-5 {
+    grid-column: span 12;
+  }
+}
+
+@media (max-width: 900px) {
+  .eth-dock-wrap {
+    display: none;
+  }
+
+  .pn-bento-root {
+    padding-bottom: 16px;
+  }
+
+  .pn-rings-layout {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pn-rings-wrap {
+    margin: 0 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eth-dock-item:hover .eth-dock-tile,
+  .pn-ring-fg {
+    transition: opacity 160ms ease !important;
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .pn-bento-hero,
+  .pn-bento-card,
+  .eth-dock,
+  .pn-atmo-seg,
+  .pn-pers-bar {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--rx-card) !important;
+  }
+}
