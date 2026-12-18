@@ -407,6 +407,8 @@ export function PainelTab({
 
   useEffect(() => {
     if (widgetPaused || widgetSlides.length <= 1) return undefined;
+    const prefersReduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    if (prefersReduced) return undefined;
     const id = window.setInterval(() => {
       setWidgetIdx((prev) => (prev + 1) % widgetSlides.length);
     }, 5000);

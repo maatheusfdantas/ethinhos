@@ -1,6 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from 'framer-motion';
 import { Check, ChevronLeft, ChevronRight, Dumbbell, Edit2, Plus, Repeat, Trash2, Video, X } from 'lucide-react';
 import { useUnsavedGuard } from '../../hooks/useUnsavedGuard';
+import { APPLE_SPRINGS, computeReleaseVelocity, projectMomentum, rubberband } from '../../utils/applePhysics';
 import '../../styles/espacos.css';
 import '../../styles/telas.css';
 
@@ -70,6 +72,71 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
   const [form, setForm] = useState(null);
   const [inicial, setInicial] = useState('');
   const [apagar, setApagar] = useState(null);
+  const reduceMotion = useReducedMotion();
+  const drawerRef = useRef(null);
+  const drawerX = useMotionValue(0);
+  const dragStateRef = useRef({ active: false, pointerId: null, startClientX: 0, startX: 0, samples: [], anim: null });
+
+  useEffect(() => {
+    if (!form) return undefined;
+    drawerX.set(0);
+    const onKey = (e) => {
+      if (e.key === 'Escape') fechar();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [form]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const onDrawerPointerDown = (e) => {
+    if (e.button !== 0 || e.target.closest('button, input, select, textarea, a, label')) return;
+    const st = dragStateRef.current;
+    st.anim?.stop();
+    st.active = true;
+    st.pointerId = e.pointerId;
+    st.startClientX = e.clientX;
+    st.startX = drawerX.get();
+    st.samples = [{ pos: e.clientX, t: performance.now() }];
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+
+  const onDrawerPointerMove = (e) => {
+    const st = dragStateRef.current;
+    if (!st.active || st.pointerId !== e.pointerId) return;
+    const width = drawerRef.current?.offsetWidth || 480;
+    const raw = st.startX + (e.clientX - st.startClientX);
+    const nextX = raw < 0 ? rubberband(raw, width, 0.55) : raw;
+    drawerX.set(nextX);
+    const now = performance.now();
+    st.samples.push({ pos: e.clientX, t: now });
+    if (st.samples.length > 8) st.samples.shift();
+  };
+
+  const onDrawerPointerEnd = (e) => {
+    const st = dragStateRef.current;
+    if (!st.active || st.pointerId !== e.pointerId) return;
+    st.active = false;
+    e.currentTarget.releasePointerCapture?.(e.pointerId);
+    const width = drawerRef.current?.offsetWidth || 480;
+    const current = drawerX.get();
+    const vx = computeReleaseVelocity(st.samples);
+    const projected = current + projectMomentum(vx, 0.992);
+    const shouldClose = projected > width * 0.36 && vx >= -120;
+
+    if (shouldClose) {
+      if (reduceMotion) {
+        fechar();
+        return;
+      }
+      st.anim = animate(drawerX, width, {
+        ...APPLE_SPRINGS.drawer,
+        velocity: vx,
+        onComplete: () => fechar()
+      });
+    } else {
+      const springCfg = Math.abs(vx) > 220 ? APPLE_SPRINGS.momentum : APPLE_SPRINGS.drawer;
+      st.anim = animate(drawerX, 0, reduceMotion ? APPLE_SPRINGS.reduced : { ...springCfg, velocity: vx });
+    }
+  };
 
   const categorias = useMemo(() => (Array.isArray(tags) ? tags : []).filter((t) => t?.name).map((t, i) => ({ name: t.name, color: t.color || CORES[i % CORES.length] })), [tags]);
   const amigos = useMemo(() => (Array.isArray(friends) ? friends.filter((f) => f.status === 'approved') : []), [friends]);
@@ -277,42 +344,73 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
         </article>
       </div>
 
-      {form && (
-        <div className="rx-overlay ag-drawer-overlay" onClick={fechar}>
-          <form className="rx-dialog ag-drawer" role="dialog" aria-modal="true" aria-labelledby="ag-f-t" onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); salvar(); }}>
-            <h2 id="ag-f-t" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>{form.id ? 'Editar evento' : 'Novo evento'}<button type="button" className="rx-link" aria-label="Fechar" onClick={fechar}><X size={16} /></button></h2>
-            {form.repeat && form.repeat !== 'Nunca' && <p>Este evento se repete ({form.repeat}). A alteração vale para todas as datas.</p>}
-            <div className="ag-form" style={{ marginTop: 12 }}>
-              <div className="es-field full"><label htmlFor="ag-t">Título</label><input id="ag-t" className="es-input" required autoFocus placeholder="Ex.: Reunião de planejamento" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
-              <div className="es-field"><label htmlFor="ag-d">Começa</label><div className="ag-dt"><input id="ag-d" type="date" className="es-input" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value, endDate: form.endDate < e.target.value ? e.target.value : form.endDate })} />{!form.allDay && <input type="time" className="es-input" aria-label="Hora de início" value={form.startTime} onChange={(e) => setForm({ ...form, startTime: e.target.value })} />}</div></div>
-              <div className="es-field"><label htmlFor="ag-e">Termina</label><div className="ag-dt"><input id="ag-e" type="date" className="es-input" min={form.date} value={form.endDate} onChange={(e) => setForm({ ...form, endDate: e.target.value })} />{!form.allDay && <input type="time" className="es-input" aria-label="Hora de término" value={form.endTime} onChange={(e) => setForm({ ...form, endTime: e.target.value })} />}</div></div>
-              <div className="es-field full">
-                <button type="button" className="es-switch" role="switch" aria-checked={!form.allDay} aria-label="Atribuir horário" onClick={() => setForm({ ...form, allDay: !form.allDay })}><span className="knob" aria-hidden="true" />Atribuir horário</button>
+      <AnimatePresence>
+        {form && (
+          <motion.div
+            className="rx-overlay ag-drawer-overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduceMotion ? 0.14 : 0.22, ease: 'easeOut' }}
+            onClick={fechar}
+          >
+            <motion.form
+              ref={drawerRef}
+              className="rx-dialog ag-drawer"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="ag-f-t"
+              style={reduceMotion ? undefined : { x: drawerX }}
+              initial={reduceMotion ? { opacity: 0 } : { x: '100%' }}
+              animate={reduceMotion ? { opacity: 1 } : { x: 0 }}
+              exit={reduceMotion ? { opacity: 0 } : { x: '100%' }}
+              transition={reduceMotion ? APPLE_SPRINGS.reduced : APPLE_SPRINGS.drawer}
+              onClick={(e) => e.stopPropagation()}
+              onSubmit={(e) => { e.preventDefault(); salvar(); }}
+            >
+              <div
+                className="ag-drawer-grip"
+                onPointerDown={onDrawerPointerDown}
+                onPointerMove={onDrawerPointerMove}
+                onPointerUp={onDrawerPointerEnd}
+                onPointerCancel={onDrawerPointerEnd}
+              >
+                <span className="ag-drawer-handle" aria-hidden="true" title="Arraste para a direita para fechar" />
+                <h2 id="ag-f-t" style={{ flex: 1, margin: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>{form.id ? 'Editar evento' : 'Novo evento'}<button type="button" className="rx-link" aria-label="Fechar" onClick={fechar}><X size={16} /></button></h2>
               </div>
-              <div className="es-field"><label htmlFor="ag-l">Local <span className="rx-sub">(opcional)</span></label><input id="ag-l" className="es-input" placeholder="Ex.: Sala 204" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} /></div>
-              <div className="es-field"><label htmlFor="ag-r">Lembrete</label><select id="ag-r" className="es-input" value={form.reminder} onChange={(e) => setForm({ ...form, reminder: e.target.value })}>{LEMBRETES.map((l) => <option key={l} value={l}>{l}</option>)}</select></div>
-              <div className="es-field full"><label htmlFor="ag-x">Descrição <span className="rx-sub">(opcional)</span></label><input id="ag-x" className="es-input" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
-              <div className="es-field full"><span className="lbl">Categoria</span>
-                {categorias.length === 0 && <p className="rx-sub" data-testid="cal-sem-categoria" style={{ margin: 0 }}>Você ainda não tem categorias. O evento fica sem categoria; crie uma em “Nova categoria” no menu.</p>}
-                <div className="es-chips">
-                  {categorias.map((c) => <button key={c.name} type="button" className="es-chip" aria-pressed={form.category === c.name && !form.customColor} onClick={() => setForm({ ...form, category: c.name, customColor: '' })}><span className="rx-dot" style={{ '--rx-dot': c.color }} aria-hidden="true" />{c.name}</button>)}
-                  <label className="es-chip" aria-pressed={Boolean(form.customColor)} style={{ cursor: 'pointer' }}><span className="rx-dot" style={{ '--rx-dot': form.customColor || 'var(--rx-ink-3)' }} aria-hidden="true" />Outra cor<input type="color" className="ag-color" value={form.customColor || '#B3C3F3'} onChange={(e) => setForm({ ...form, customColor: e.target.value })} aria-label="Escolher outra cor" /></label>
+              {form.repeat && form.repeat !== 'Nunca' && <p>Este evento se repete ({form.repeat}). A alteração vale para todas as datas.</p>}
+              <div className="ag-form" style={{ marginTop: 12 }}>
+                <div className="es-field full"><label htmlFor="ag-t">Título</label><input id="ag-t" className="es-input" required autoFocus placeholder="Ex.: Reunião de planejamento" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
+                <div className="es-field"><label htmlFor="ag-d">Começa</label><div className="ag-dt"><input id="ag-d" type="date" className="es-input" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value, endDate: form.endDate < e.target.value ? e.target.value : form.endDate })} />{!form.allDay && <input type="time" className="es-input" aria-label="Hora de início" value={form.startTime} onChange={(e) => setForm({ ...form, startTime: e.target.value })} />}</div></div>
+                <div className="es-field"><label htmlFor="ag-e">Termina</label><div className="ag-dt"><input id="ag-e" type="date" className="es-input" min={form.date} value={form.endDate} onChange={(e) => setForm({ ...form, endDate: e.target.value })} />{!form.allDay && <input type="time" className="es-input" aria-label="Hora de término" value={form.endTime} onChange={(e) => setForm({ ...form, endTime: e.target.value })} />}</div></div>
+                <div className="es-field full">
+                  <button type="button" className="es-switch" role="switch" aria-checked={!form.allDay} aria-label="Atribuir horário" onClick={() => setForm({ ...form, allDay: !form.allDay })}><span className="knob" aria-hidden="true" />Atribuir horário</button>
+                </div>
+                <div className="es-field"><label htmlFor="ag-l">Local <span className="rx-sub">(opcional)</span></label><input id="ag-l" className="es-input" placeholder="Ex.: Sala 204" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} /></div>
+                <div className="es-field"><label htmlFor="ag-r">Lembrete</label><select id="ag-r" className="es-input" value={form.reminder} onChange={(e) => setForm({ ...form, reminder: e.target.value })}>{LEMBRETES.map((l) => <option key={l} value={l}>{l}</option>)}</select></div>
+                <div className="es-field full"><label htmlFor="ag-x">Descrição <span className="rx-sub">(opcional)</span></label><input id="ag-x" className="es-input" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
+                <div className="es-field full"><span className="lbl">Categoria</span>
+                  {categorias.length === 0 && <p className="rx-sub" data-testid="cal-sem-categoria" style={{ margin: 0 }}>Você ainda não tem categorias. O evento fica sem categoria; crie uma em “Nova categoria” no menu.</p>}
+                  <div className="es-chips">
+                    {categorias.map((c) => <button key={c.name} type="button" className="es-chip" aria-pressed={form.category === c.name && !form.customColor} onClick={() => setForm({ ...form, category: c.name, customColor: '' })}><span className="rx-dot" style={{ '--rx-dot': c.color }} aria-hidden="true" />{c.name}</button>)}
+                    <label className="es-chip" aria-pressed={Boolean(form.customColor)} style={{ cursor: 'pointer' }}><span className="rx-dot" style={{ '--rx-dot': form.customColor || 'var(--rx-ink-3)' }} aria-hidden="true" />Outra cor<input type="color" className="ag-color" value={form.customColor || '#B3C3F3'} onChange={(e) => setForm({ ...form, customColor: e.target.value })} aria-label="Escolher outra cor" /></label>
+                  </div>
+                </div>
+                <div className="es-field full"><span className="lbl">Participantes <span className="rx-sub">(anotação sua; ninguém recebe convite)</span></span>
+                  {amigos.length === 0 ? <p className="rx-sub" style={{ margin: 0 }}>Nenhum amigo conectado ainda.</p> : (
+                    <div className="es-chips">{amigos.map((f) => <button key={f.id} type="button" className="es-chip" aria-pressed={form.participants.includes(f.id)} onClick={() => setForm({ ...form, participants: form.participants.includes(f.id) ? form.participants.filter((x) => x !== f.id) : [...form.participants, f.id] })}>{f.name || f.username}</button>)}</div>
+                  )}
+                  <input className="es-input" aria-label="Outros participantes ou observação" placeholder="Outros participantes ou observação" value={form.participantsText} onChange={(e) => setForm({ ...form, participantsText: e.target.value })} style={{ marginTop: 8 }} />
                 </div>
               </div>
-              <div className="es-field full"><span className="lbl">Participantes <span className="rx-sub">(anotação sua; ninguém recebe convite)</span></span>
-                {amigos.length === 0 ? <p className="rx-sub" style={{ margin: 0 }}>Nenhum amigo conectado ainda.</p> : (
-                  <div className="es-chips">{amigos.map((f) => <button key={f.id} type="button" className="es-chip" aria-pressed={form.participants.includes(f.id)} onClick={() => setForm({ ...form, participants: form.participants.includes(f.id) ? form.participants.filter((x) => x !== f.id) : [...form.participants, f.id] })}>{f.name || f.username}</button>)}</div>
-                )}
-                <input className="es-input" aria-label="Outros participantes ou observação" placeholder="Outros participantes ou observação" value={form.participantsText} onChange={(e) => setForm({ ...form, participantsText: e.target.value })} style={{ marginTop: 8 }} />
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+                <button type="button" className="rx-btn ghost" onClick={fechar}>Cancelar</button>
+                <button type="submit" className="rx-btn" disabled={!form.title.trim()}>Salvar evento</button>
               </div>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-              <button type="button" className="rx-btn ghost" onClick={fechar}>Cancelar</button>
-              <button type="submit" className="rx-btn" disabled={!form.title.trim()}>Salvar evento</button>
-            </div>
-          </form>
-        </div>
-      )}
+            </motion.form>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {apagar && (
         <div className="rx-overlay" onClick={() => setApagar(null)}>

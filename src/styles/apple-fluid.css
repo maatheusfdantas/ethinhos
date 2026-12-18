@@ -1,0 +1,362 @@
+/* =============================================================================
+   Ethos — Camada Global Apple Design (Fluid Interfaces, Materials & Typography)
+   Baseado em apple-design/SKILL.md (§1 Response, §12 Materials & Depth,
+   §14 Reduced Motion / Transparency / Contrast, §15 Optical Typography).
+   Não altera nenhum token de :root em roxo.css.
+   ============================================================================= */
+
+/* -----------------------------------------------------------------------------
+ * §15 Optical Typography — tracking por tamanho, leading inverso e antialiasing
+ * -------------------------------------------------------------------------- */
+body.rx-body {
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  /* §14: suaviza a transição claro <-> escuro sem salto brusco de brilho */
+  transition: background-color 240ms ease, color 240ms ease;
+}
+
+/* Display e grandes títulos: tracking negativo e leading firme */
+.rx-main h1,
+.pn-hero h1,
+.tr-head h1,
+.pf-top h1 {
+  letter-spacing: -0.028em;
+  line-height: 1.08;
+  font-optical-sizing: auto;
+}
+
+/* Números grandes e telemetria: tabulares + tracking ajustado */
+.tl-big,
+.rx-seg .v,
+.tr-bar .clock,
+.tr-rest .t,
+.tr-kv dd,
+.mh-count b,
+.pn-widget-metric {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.026em;
+  font-optical-sizing: auto;
+}
+
+/* Subtítulos e cabeçalhos de seção */
+.rx-main h2,
+.tr-panel h2,
+.tr-card h3,
+.cr-head h2,
+.tr-inline-title h2 {
+  letter-spacing: -0.016em;
+  line-height: 1.2;
+}
+
+/* Textos pequenos, metadados e badges: leve tracking positivo para nitidez */
+.rx-pill,
+.tr-sub,
+.rx-sub,
+.cr-sub,
+.hb-row .m,
+.ag-row .m,
+.tr-field > label,
+.tr-field > .lbl,
+.cr-l {
+  letter-spacing: 0.008em;
+}
+
+/* -----------------------------------------------------------------------------
+ * §1 Response — kill latency (feedback imediato no pointer-down + sem delay 300ms)
+ * -------------------------------------------------------------------------- */
+:is(
+  button,
+  a,
+  [role="button"],
+  [role="switch"],
+  [role="tab"],
+  input,
+  select,
+  summary
+) {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:is(
+  .rx-btn,
+  .rx-chip,
+  .rx-check,
+  .rx-icon-btn,
+  .rx-top-btn,
+  .rx-nav-item,
+  .pn-qa,
+  .tr-chip,
+  .tr-swatch,
+  .tr-x,
+  .tr-btn-danger,
+  .tr-inline-pencil,
+  .tr-banner-edit-btn,
+  .tl-seg button,
+  .cr-seg button,
+  .cr-wiz-step,
+  .cr-card,
+  .cr-icon-opt,
+  .cr-head-icon-btn,
+  .es-chip,
+  .ag-day,
+  .hb-acts .step,
+  .hb-acts .del
+) {
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    opacity 160ms ease;
+}
+
+:is(
+  .rx-btn,
+  .rx-chip,
+  .rx-check,
+  .rx-icon-btn,
+  .rx-top-btn,
+  .pn-qa,
+  .tr-chip,
+  .tr-swatch,
+  .tr-x,
+  .tr-btn-danger,
+  .tr-inline-pencil,
+  .tr-banner-edit-btn,
+  .tl-seg button,
+  .cr-seg button,
+  .cr-wiz-step,
+  .cr-card,
+  .cr-icon-opt,
+  .cr-head-icon-btn,
+  .es-chip,
+  .hb-acts .step,
+  .hb-acts .del
+):active:not(:disabled) {
+  transform: scale(0.965);
+  transition: transform 90ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.ag-day:active:not(:disabled),
+.rx-nav-item:active {
+  transform: scale(0.98);
+  transition: transform 85ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Stretchy press estilo iOS UISwitch nos toggles do sistema */
+.cr-switch i,
+.es-switch .knob {
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 140ms ease;
+}
+
+.cr-switch:active i {
+  width: 28px;
+}
+
+.cr-switch[aria-checked="true"]:active i {
+  transform: translateX(18px);
+}
+
+/* -----------------------------------------------------------------------------
+ * §12 Materials & Depth — camadas translúcidas com specular edge & sombras graduadas
+ * -------------------------------------------------------------------------- */
+/* Chrome flutuante (barra topo compacta) */
+.rx-top {
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 10px 28px -12px rgba(27, 24, 54, 0.2),
+    0 2px 6px -2px rgba(27, 24, 54, 0.08);
+}
+
+:root[data-theme="dark"] .rx-top {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 14px 32px -12px rgba(0, 0, 0, 0.58);
+}
+
+/* Superfícies flutuantes grandes (popovers, gavetas, diálogos, toasts): material mais espesso */
+.cr {
+  background: color-mix(in srgb, var(--rx-bg-2) 86%, transparent);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.62),
+    0 28px 64px -18px rgba(20, 14, 54, 0.28),
+    0 6px 18px -6px rgba(20, 14, 54, 0.12);
+}
+
+:root[data-theme="dark"] .cr {
+  background: color-mix(in srgb, var(--rx-bg-2) 84%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.13),
+    0 32px 72px -16px rgba(0, 0, 0, 0.68);
+}
+
+.ag-drawer {
+  background: color-mix(in srgb, var(--rx-bg-2) 90%, transparent);
+  backdrop-filter: blur(28px) saturate(185%);
+  -webkit-backdrop-filter: blur(28px) saturate(185%);
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.55),
+    -24px 0 60px -18px rgba(18, 12, 48, 0.26);
+  will-change: transform;
+}
+
+:root[data-theme="dark"] .ag-drawer {
+  background: color-mix(in srgb, var(--rx-bg-2) 88%, transparent);
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.12),
+    -28px 0 68px -14px rgba(0, 0, 0, 0.72);
+}
+
+.ag-drawer-overlay {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* Alça sutil de arraste 1:1 na gaveta lateral */
+.ag-drawer-grip {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.ag-drawer-grip:active {
+  cursor: grabbing;
+}
+
+.ag-drawer-handle {
+  width: 4px;
+  height: 28px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--rx-ink-3) 38%, transparent);
+  flex: none;
+  transition: background-color 160ms ease, height 160ms ease;
+}
+
+.ag-drawer-grip:hover .ag-drawer-handle {
+  background: var(--rx-violet);
+  height: 34px;
+}
+
+/* Specular hairline nos cards e painéis principais */
+:is(.tr-panel, .tr-card, .rx-glass-card, .pn-card, .ag-card, .rx-dialog) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    var(--rx-shadow);
+}
+
+:root[data-theme="dark"] :is(.tr-panel, .tr-card, .rx-glass-card, .pn-card, .ag-card, .rx-dialog) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    var(--rx-shadow);
+}
+
+/* Indicador deslizante da barra lateral: curva criticamente amortecida Apple */
+.rx-active-slider {
+  transition: top 320ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+/* -----------------------------------------------------------------------------
+ * §14 Acessibilidade: foco de teclado, reduced-motion, reduced-transparency, contrast
+ * -------------------------------------------------------------------------- */
+:is(
+  button,
+  a,
+  [role="button"],
+  [role="switch"],
+  [role="tab"],
+  input,
+  select,
+  textarea,
+  summary
+):focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--rx-violet) 42%, transparent);
+}
+
+/* §14 Reduced Motion: troca slides/molas/escalas por cross-fade curto */
+@media (prefers-reduced-motion: reduce) {
+  body.rx-body,
+  .rx-active-slider,
+  .cr,
+  .ag-drawer,
+  .cr-switch i,
+  .es-switch .knob {
+    transition: opacity 160ms ease, background-color 160ms ease, color 160ms ease !important;
+    animation: none !important;
+  }
+
+  :is(
+    .rx-btn,
+    .rx-chip,
+    .rx-check,
+    .rx-icon-btn,
+    .rx-top-btn,
+    .pn-qa,
+    .tr-chip,
+    .tr-swatch,
+    .ag-day,
+    .rx-nav-item
+  ):active {
+    transform: none !important;
+  }
+}
+
+/* §14 Reduced Transparency: superfícies sólidas sem blur */
+@media (prefers-reduced-transparency: reduce) {
+  .rx-top,
+  .cr,
+  .ag-drawer,
+  .ag-drawer-overlay,
+  .rx-dialog,
+  .tr-bar,
+  .tr-rest-float,
+  .rx-glass-card,
+  .tr-banner-edit-btn {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .rx-top,
+  .cr,
+  .ag-drawer,
+  .rx-dialog,
+  .tr-bar,
+  .tr-rest-float {
+    background: var(--rx-bg-2) !important;
+  }
+
+  .rx-glass-card {
+    background: var(--rx-card) !important;
+  }
+}
+
+/* §14 High Contrast: bordas nítidas e superfícies de alto contraste */
+@media (prefers-contrast: more) {
+  :is(.rx-top, .cr, .ag-drawer, .rx-dialog, .tr-panel, .tr-card, .rx-glass-card, .pn-card, .ag-card) {
+    border-width: 1.5px !important;
+    border-color: var(--rx-ink-2) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .rx-btn,
+  .rx-chip,
+  .tr-chip {
+    border-color: var(--rx-ink-2) !important;
+  }
+}

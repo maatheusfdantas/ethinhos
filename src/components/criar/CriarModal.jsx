@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { X, Check, CheckCircle2, Gauge, Calendar as CalendarIcon, Minus, Plus, ChevronDown, Info, Pencil } from 'lucide-react';
 import { HABIT_ICON_OPTIONS, getHabitIcon } from '../../utils/habitIcons';
+import { APPLE_SPRINGS } from '../../utils/applePhysics';
 import '../../styles/criar.css';
 
 function PlusMinusIcon({ size = 20, strokeWidth = 2, ...props }) {
@@ -99,7 +101,9 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
     return () => { clearTimeout(t); document.removeEventListener('keydown', esc); };
   }, [isOpen, modo, onClose]);
 
-  if (!isOpen || typeof document === 'undefined') return null;
+  const reduceMotion = useReducedMotion();
+
+  if (typeof document === 'undefined') return null;
 
   const cats = tags.map((t, i) => ({ ...t, color: t.color || CORES_PADRAO[i % CORES_PADRAO.length], subclasses: t.subclasses || [] }));
   const catAtual = tags.find((t) => t.name === h.categoria) || tags[0];
@@ -231,8 +235,27 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
   const SelectedHabitIcon = getHabitIcon(h.icone);
 
   return createPortal(
-    <div className="cr-bg" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose?.(); }}>
-      <form className="cr" role="dialog" aria-modal="true" aria-labelledby="crTitulo" onSubmit={ehHabito ? criarHabito : criarEvento}>
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          className="cr-bg"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: reduceMotion ? 0.14 : 0.18, ease: 'easeOut' }}
+          onMouseDown={(e) => { if (e.target === e.currentTarget) onClose?.(); }}
+        >
+          <motion.form
+            className="cr"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="crTitulo"
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: -10 }}
+            animate={reduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: -8 }}
+            transition={reduceMotion ? APPLE_SPRINGS.reduced : APPLE_SPRINGS.ui}
+            onSubmit={ehHabito ? criarHabito : criarEvento}
+          >
         <div className="cr-head">
           {ehHabito ? (
             <button
@@ -487,8 +510,10 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
           )}
           <button type="submit" className="rx-btn tiny" disabled={!pode}><Check size={16} />{ehHabito ? 'Criar hábito' : 'Criar evento'}</button>
         </div>
-      </form>
-    </div>,
+          </motion.form>
+        </motion.div>
+      )}
+    </AnimatePresence>,
     document.body
   );
 }
