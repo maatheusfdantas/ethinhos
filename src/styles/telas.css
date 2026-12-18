@@ -599,7 +599,7 @@
 .hb-stage {
   position: relative;
   border-radius: 26px;
-  padding: 20px 22px 24px;
+  padding: 0 22px 24px;
   background: linear-gradient(155deg, #21194F 0%, #17123A 52%, #110D2B 100%);
   border: 1px solid rgba(255, 255, 255, 0.11);
   box-shadow:
@@ -610,21 +610,51 @@
 
 .hb-stage-bar {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
   margin-bottom: 18px;
 }
 
+/* Recorte central no topo do card escuro, fundido no fundo da página (igual à referência) */
 .hb-stage-notch {
+  position: relative;
+  top: -1px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  padding: 5px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 8px 16px 12px;
+  border-radius: 0 0 22px 22px;
+  background-color: var(--rx-bg);
+  background-image: var(--rx-art);
+  background-attachment: fixed;
+  border: 0;
+}
+
+.hb-stage-notch::before,
+.hb-stage-notch::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+  background-color: var(--rx-bg);
+  background-image: var(--rx-art);
+  background-attachment: fixed;
+}
+
+.hb-stage-notch::before {
+  left: -20px;
+  -webkit-mask-image: radial-gradient(circle 20px at 0 100%, transparent 19.75px, #000 20.25px);
+  mask-image: radial-gradient(circle 20px at 0 100%, transparent 19.75px, #000 20.25px);
+}
+
+.hb-stage-notch::after {
+  right: -20px;
+  -webkit-mask-image: radial-gradient(circle 20px at 100% 100%, transparent 19.75px, #000 20.25px);
+  mask-image: radial-gradient(circle 20px at 100% 100%, transparent 19.75px, #000 20.25px);
 }
 
 .hb-notch-tab {
@@ -634,12 +664,17 @@
   height: 34px;
   padding: 0 14px;
   border-radius: 999px;
-  border: 0;
-  background: transparent;
-  color: rgba(235, 232, 255, 0.72);
-  font: 600 13.5px var(--ap-font, var(--rx-font));
+  border: 1px solid var(--rx-line);
+  background: var(--rx-card);
+  color: var(--rx-ink-2);
+  font: 620 13.5px var(--ap-font, var(--rx-font));
   cursor: pointer;
-  transition: background-color 180ms ease, color 180ms ease, transform 120ms ease;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 120ms ease;
+}
+
+.hb-notch-tab:hover {
+  border-color: var(--rx-lavender);
+  color: var(--rx-ink);
 }
 
 .hb-notch-tab span {
@@ -651,14 +686,15 @@
   border-radius: 999px;
   font-size: 11px;
   font-weight: 700;
-  background: rgba(255, 255, 255, 0.12);
-  color: inherit;
+  background: var(--rx-wash);
+  color: var(--rx-ink-2);
 }
 
 .hb-notch-tab.active {
   background: var(--rx-grad);
+  border-color: transparent;
   color: #fff;
-  box-shadow: 0 6px 16px -4px rgba(124, 92, 255, 0.55);
+  box-shadow: 0 6px 16px -4px rgba(124, 92, 255, 0.52);
 }
 
 .hb-notch-tab.active span {
