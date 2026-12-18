@@ -215,10 +215,6 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
               {categorias.map((c) => { const hs = habits.filter((h) => h.category === c); const d = hs.filter((h) => h.completed).length; return <div className="tl-cat" key={c}><span>{c}</span><span className="bar"><i style={{ width: `${(d / hs.length) * 100}%` }} /></span><span>{d}/{hs.length}</span></div>; })}
             </section>
           )}
-          <section>
-            <h2>Tipos</h2>
-            <p className="rx-sub">{['done', 'counter', 'value'].map((k) => `${TYPE_LABEL[k]}: ${habits.filter((h) => trackOf(h) === k).length}`).join(', ')}.</p>
-          </section>
         </aside>
       </div>
 
