@@ -1,18 +1,36 @@
-import React, { useState } from 'react';
-import { Check, ChevronDown, ChevronUp, Minus, Plus, RotateCcw, Trash2, X } from 'lucide-react';
-import { getHabitIcon } from '../../utils/habitIcons';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Calendar, Check, ChevronDown, ChevronUp, Flame, Minus, Pencil, Plus, RotateCcw, Sparkles, Tag, Trash2, TrendingUp, X } from 'lucide-react';
+import { HABIT_ICON_OPTIONS, getHabitIcon } from '../../utils/habitIcons';
 import '../../styles/espacos.css';
 import '../../styles/telas.css';
 
-/**
- * Hábitos e rotinas no visual atual do Ethos (lote 2 de 21/11/2026).
- * Mesmas props e as mesmas ações do HabitsTab antigo (que continua no código): marcar, contar (+1/−1),
- * somar valor (com atalhos), zerar, reabrir, excluir com desfazer, busca, filtros por situação, categoria,
- * tipo e período, seção de feitos recolhível, prioridade, subcategoria e esforço registrado na categoria.
- */
+const HISTORY_KEY = 'ethos_habit_history_v1';
+const HABIT_COLORS = ['#16A34A', '#2563EB', '#7C5CFF', '#EA580C', '#EC4899', '#0EA5E9', '#EAB308', '#EF4444'];
+const WEEK_LABELS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+const MONTH_NAMES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+
 const trackOf = (h) => h.trackingType || (h.completionStyle === 'numeric' || h.completionStyle === 'increment' ? 'counter' : 'done');
-const TYPE_LABEL = { done: 'Marcar', counter: 'Contar', value: 'Valor' };
 const prioClass = (p) => (p === 'Alta' ? 'alta' : p === 'Baixa' ? 'baixa' : 'media');
+
+const toIsoDate = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+function loadHistoryMap() {
+  try {
+    const raw = window.localStorage.getItem(HISTORY_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveHistoryMap(map) {
+  try {
+    window.localStorage.setItem(HISTORY_KEY, JSON.stringify(map));
+  } catch {
+    // Ignora falhas de storage
+  }
+}
 
 export function periodoTexto(habit) {
   const p = habit.periodType || 'day';
@@ -41,12 +59,49 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
   const [verFeitos, setVerFeitos] = useState(true);
   const [valor, setValor] = useState(null);
   const [quanto, setQuanto] = useState('');
+  const [selectedId, setSelectedId] = useState(null);
+  const [slideIdx, setSlideIdx] = useState(0);
+  const [slidePaused, setSlidePaused] = useState(false);
+  const [historyMap, setHistoryMap] = useState(loadHistoryMap);
+  const [editingHabit, setEditingHabit] = useState(null);
+
+  const today = useMemo(() => new Date(), []);
+  const todayIso = toIsoDate(today);
+
+  // Carrossel superior alternando automaticamente a cada 10 segundos
+  useEffect(() => {
+    if (slidePaused) return undefined;
+    const prefersReduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    if (prefersReduced) return undefined;
+    const id = window.setInterval(() => {
+      setSlideIdx((prev) => (prev + 1) % 3);
+    }, 10000);
+    return () => window.clearInterval(id);
+  }, [slidePaused]);
+
+  const recordDayStatus = (habitId, completed) => {
+    setHistoryMap((prev) => {
+      const list = Array.isArray(prev[habitId]) ? prev[habitId] : [];
+      const nextList = completed
+        ? (list.includes(todayIso) ? list : [...list, todayIso])
+        : list.filter((d) => d !== todayIso);
+      const next = { ...prev, [habitId]: nextList };
+      saveHistoryMap(next);
+      return next;
+    });
+  };
 
   const save = async (habitId, patch) => {
     if (!user) return;
     try {
-      await fetch(`/api/user/${user.id}/habit/${habitId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch) });
-    } catch (err) { console.error('Erro ao atualizar hábito:', err); }
+      await fetch(`/api/user/${user.id}/habit/${habitId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(patch)
+      });
+    } catch (err) {
+      console.error('Erro ao atualizar hábito:', err);
+    }
   };
 
   const toggle = async (habitId) => {
@@ -55,9 +110,14 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
     const completed = !h.completed;
     const current = completed ? h.target : 0;
     setHabits((prev) => prev.map((x) => (x.id === habitId ? { ...x, completed, current } : x)));
+    recordDayStatus(habitId, completed);
     if (completed && h.subclassName && onLogSubclassEffort) onLogSubclassEffort(h.category, h.subclassName, 1);
     const antes = { current: h.current || 0, completed: Boolean(h.completed) };
-    const desfazer = () => { setHabits((prev) => prev.map((x) => (x.id === habitId ? { ...x, ...antes } : x))); save(habitId, antes); };
+    const desfazer = () => {
+      setHabits((prev) => prev.map((x) => (x.id === habitId ? { ...x, ...antes } : x)));
+      recordDayStatus(habitId, antes.completed);
+      save(habitId, antes);
+    };
     showToast?.(completed ? `${h.title} concluído.` : `${h.title} reaberto.`, desfazer);
     await save(habitId, { current, completed });
   };
@@ -68,6 +128,7 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
     const current = Math.max(0, (h.current || 0) + delta);
     const completed = current >= h.target;
     setHabits((prev) => prev.map((x) => (x.id === habitId ? { ...x, current, completed } : x)));
+    recordDayStatus(habitId, completed);
     if (completed && !h.completed) {
       showToast?.(`Meta de ${h.title} atingida (${current}/${h.target} ${h.unit}).`);
       if (h.subclassName && onLogSubclassEffort) onLogSubclassEffort(h.category, h.subclassName, 1);
@@ -84,7 +145,9 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
     const current = Number(((h.current || 0) + add).toFixed(2));
     const completed = current >= h.target;
     setHabits((prev) => prev.map((x) => (x.id === h.id ? { ...x, current, completed } : x)));
-    setValor(null); setQuanto('');
+    recordDayStatus(h.id, completed);
+    setValor(null);
+    setQuanto('');
     showToast?.(`+${add} ${h.unit} em ${h.title} (${current}/${h.target}).`);
     await save(h.id, { current, completed });
   };
@@ -93,6 +156,7 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
     const h = habits.find((x) => x.id === habitId);
     if (!h) return;
     setHabits((prev) => prev.map((x) => (x.id === habitId ? { ...x, current: 0, completed: false } : x)));
+    recordDayStatus(habitId, false);
     showToast?.(`Progresso de ${h.title} zerado.`);
     await save(habitId, { current: 0, completed: false });
   };
@@ -101,25 +165,157 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
     const h = habits.find((x) => x.id === habitId);
     if (!h) return;
     setHabits((prev) => prev.filter((x) => x.id !== habitId));
+    if (selectedId === habitId) setSelectedId(null);
     showToast?.(`${h.title} excluído.`, () => setHabits((prev) => [h, ...prev]));
     if (user) {
-      try { await fetch(`/api/user/${user.id}/habit/${habitId}`, { method: 'DELETE' }); } catch (err) { console.error('Erro ao excluir hábito:', err); }
+      try {
+        await fetch(`/api/user/${user.id}/habit/${habitId}`, { method: 'DELETE' });
+      } catch (err) {
+        console.error('Erro ao excluir hábito:', err);
+      }
+    }
+  };
+
+  const salvarEdicao = async (e) => {
+    e.preventDefault();
+    if (!editingHabit || !editingHabit.title.trim()) return;
+    const updated = {
+      ...editingHabit,
+      title: editingHabit.title.trim().slice(0, 40),
+      target: Math.max(1, Number(editingHabit.target) || 1),
+      periodConfig: {
+        ...(editingHabit.periodConfig || {}),
+        color: editingHabit.color || '#16A34A'
+      }
+    };
+    setHabits((prev) => prev.map((x) => (x.id === updated.id ? { ...x, ...updated } : x)));
+    setEditingHabit(null);
+    showToast?.(`Hábito "${updated.title}" atualizado.`);
+    if (user) {
+      try {
+        await fetch(`/api/user/${user.id}/habit`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(updated)
+        });
+      } catch (err) {
+        console.error('Erro ao salvar edição do hábito:', err);
+      }
     }
   };
 
   const total = habits.length;
   const feitos = habits.filter((h) => h.completed).length;
   const pct = total ? Math.round((feitos / total) * 100) : 0;
+
   const filtrados = habits.filter((h) => {
     if (cat !== 'all' && h.category !== cat) return false;
     if (status === 'pending' && h.completed) return false;
     if (status === 'completed' && !h.completed) return false;
     return true;
   });
+
   const pendentes = filtrados.filter((h) => !h.completed);
   const concluidos = filtrados.filter((h) => h.completed);
   const categorias = [...new Set(habits.map((h) => h.category).filter(Boolean))];
   const temFiltro = cat !== 'all' || status !== 'all';
+
+  const activeHabit = useMemo(() => {
+    if (selectedId) {
+      const found = filtrados.find((h) => h.id === selectedId) || habits.find((h) => h.id === selectedId);
+      if (found) return found;
+    }
+    return pendentes[0] || concluidos[0] || habits[0] || null;
+  }, [selectedId, filtrados, pendentes, concluidos, habits]);
+
+  // Semana atual (Seg -> Dom) para o card rotativo superior
+  const weekDays = useMemo(() => {
+    const monday = new Date(today);
+    const diffToMon = (today.getDay() + 6) % 7;
+    monday.setDate(today.getDate() - diffToMon);
+    const allRecordedDates = new Set(Object.values(historyMap).flat());
+    if (feitos > 0) allRecordedDates.add(todayIso);
+    return WEEK_LABELS.map((label, idx) => {
+      const d = new Date(monday);
+      d.setDate(monday.getDate() + idx);
+      const iso = toIsoDate(d);
+      return {
+        label,
+        dayNum: d.getDate(),
+        iso,
+        isToday: iso === todayIso,
+        done: allRecordedDates.has(iso)
+      };
+    });
+  }, [today, todayIso, historyMap, feitos]);
+
+  // Mini calendário do mês + gráfico de consistência para o hábito selecionado
+  const detailData = useMemo(() => {
+    if (!activeHabit) return null;
+    const recorded = new Set(Array.isArray(historyMap[activeHabit.id]) ? historyMap[activeHabit.id] : []);
+    if (activeHabit.completed) recorded.add(todayIso);
+
+    const year = today.getFullYear();
+    const month = today.getMonth();
+    const firstDay = new Date(year, month, 1);
+    const startOffset = (firstDay.getDay() + 6) % 7; // Seg = 0
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    const cells = [];
+    for (let i = 0; i < startOffset; i++) cells.push({ empty: true, key: `e-${i}` });
+    for (let day = 1; day <= daysInMonth; day++) {
+      const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      cells.push({
+        empty: false,
+        key: iso,
+        day,
+        iso,
+        isToday: iso === todayIso,
+        done: recorded.has(iso)
+      });
+    }
+
+    // Últimos 7 dias para gráfico de consistência
+    const last7 = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(today);
+      d.setDate(today.getDate() - i);
+      const iso = toIsoDate(d);
+      const done = recorded.has(iso);
+      last7.push({
+        iso,
+        label: WEEK_LABELS[(d.getDay() + 6) % 7].slice(0, 1),
+        done,
+        isToday: iso === todayIso
+      });
+    }
+    const doneInLast7 = last7.filter((x) => x.done).length;
+    const consistencyPct = Math.round((doneInLast7 / 7) * 100);
+    const doneInMonth = cells.filter((c) => !c.empty && c.done).length;
+
+    // Sequência atual (streak)
+    let streak = 0;
+    for (let i = 0; i < 60; i++) {
+      const d = new Date(today);
+      d.setDate(today.getDate() - i);
+      const iso = toIsoDate(d);
+      if (recorded.has(iso)) streak += 1;
+      else if (i > 0) break;
+    }
+
+    return {
+      monthTitle: `${MONTH_NAMES[month]} ${year}`,
+      cells,
+      last7,
+      consistencyPct,
+      doneInMonth,
+      streak
+    };
+  }, [activeHabit, historyMap, today, todayIso]);
+
+  const ringRadius = 46;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringOffset = ringCircumference * (1 - pct / 100);
 
   const linha = (h) => {
     const t = trackOf(h);
@@ -127,15 +323,34 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
     const iconName = h.iconName || h.icon_name || 'CheckCircle2';
     const habitColor = h.color || h.periodConfig?.color || 'var(--rx-m-habitos)';
     const HabitIcon = getHabitIcon(iconName);
+    const isSelected = activeHabit?.id === h.id;
+
     return (
-      <div className={`hb-row ${h.completed ? 'done' : ''}`} key={h.id} data-testid="habito">
+      <div
+        className={`hb-row hb-master-item ${h.completed ? 'done' : ''} ${isSelected ? 'selected' : ''}`}
+        key={h.id}
+        data-testid="habito"
+        onClick={() => setSelectedId(h.id)}
+      >
         {t === 'done' || h.completed
-          ? <button type="button" className="rx-check" aria-pressed={Boolean(h.completed)} aria-label={`${h.completed ? 'Reabrir' : 'Concluir'} ${h.title}`} onClick={() => toggle(h.id)}><Check strokeWidth={2.6} /></button>
-          : <span className="ring" style={{ '--p': prog }} aria-hidden="true"><span>{prog}%</span></span>}
+          ? (
+            <button
+              type="button"
+              className="rx-check"
+              aria-pressed={Boolean(h.completed)}
+              aria-label={`${h.completed ? 'Reabrir' : 'Concluir'} ${h.title}`}
+              onClick={(ev) => { ev.stopPropagation(); toggle(h.id); }}
+            >
+              <Check strokeWidth={2.6} />
+            </button>
+          )
+          : (
+            <span className="ring" style={{ '--p': prog }} aria-hidden="true"><span>{prog}%</span></span>
+          )}
         <span className="hb-icon-badge" style={{ '--hb-c': habitColor }} aria-hidden="true">
           <HabitIcon size={18} strokeWidth={2.1} />
         </span>
-        <div>
+        <div className="hb-master-tx">
           <div className="t">{h.title}</div>
           <div className="m">
             {h.category && <span>{h.category}{h.subclassName ? `, ${h.subclassName}` : ''}</span>}
@@ -144,87 +359,439 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
             {t !== 'done' && <span>{h.current || 0} de {h.target} {h.unit}</span>}
           </div>
         </div>
-        <div className="hb-acts">
+        <div className="hb-acts" onClick={(ev) => ev.stopPropagation()}>
           {!h.completed && t === 'counter' && (
             <>
-              <button type="button" className="step" aria-label={`Menos 1 em ${h.title}`} onClick={() => step(h.id, -1)}><Minus size={16} /></button>
-              <span className="val">{h.current || 0}<small>de {h.target}</small></span>
-              <button type="button" className="step" aria-label={`Mais 1 em ${h.title}`} onClick={() => step(h.id, 1)}><Plus size={16} /></button>
+              <button type="button" className="step" aria-label={`Menos 1 em ${h.title}`} onClick={() => step(h.id, -1)}><Minus size={15} /></button>
+              <span className="val">{h.current || 0}<small>/{h.target}</small></span>
+              <button type="button" className="step" aria-label={`Mais 1 em ${h.title}`} onClick={() => step(h.id, 1)}><Plus size={15} /></button>
             </>
           )}
-          {!h.completed && t === 'value' && <button type="button" className="rx-btn ghost tiny" onClick={() => { setValor(h); setQuanto(''); }}><Plus size={14} />Somar {h.unit}</button>}
-          {h.completed && t !== 'done' && <button type="button" className="del" aria-label={`Zerar ${h.title}`} title="Zerar progresso" onClick={() => zerar(h.id)}><RotateCcw size={16} /></button>}
-          <button type="button" className="del" aria-label={`Excluir ${h.title}`} title="Excluir" onClick={() => excluir(h.id)}><Trash2 size={16} /></button>
+          {!h.completed && t === 'value' && (
+            <button type="button" className="rx-btn ghost tiny" onClick={() => { setValor(h); setQuanto(''); }}><Plus size={14} />Somar {h.unit}</button>
+          )}
+          {h.completed && t !== 'done' && (
+            <button type="button" className="del" aria-label={`Zerar ${h.title}`} title="Zerar progresso" onClick={() => zerar(h.id)}><RotateCcw size={15} /></button>
+          )}
+          <button type="button" className="del" aria-label={`Excluir ${h.title}`} title="Excluir" onClick={() => excluir(h.id)}><Trash2 size={15} /></button>
         </div>
       </div>
     );
   };
 
+  const ActiveIcon = activeHabit ? getHabitIcon(activeHabit.iconName || activeHabit.icon_name || 'CheckCircle2') : Check;
+  const activeColor = activeHabit?.color || activeHabit?.periodConfig?.color || 'var(--rx-m-habitos)';
+
   return (
-    <div className="es">
-      <div className="es-grid">
-        <article className="es-card">
-          <div className="tl-tools">
-            <div className="tl-seg" role="group" aria-label="Situação">
-              {[['all', 'Todos'], ['pending', 'Pendentes'], ['completed', 'Feitos']].map(([k, l]) => <button key={k} type="button" aria-pressed={status === k} onClick={() => setStatus(k)}>{l}</button>)}
+    <div className="es hb-page">
+      {/* Faixa superior: Card rotativo 10s à esquerda + Círculo % à direita */}
+      <div className="hb-top-grid">
+        <section
+          className="es-card hb-carousel-card"
+          onMouseEnter={() => setSlidePaused(true)}
+          onMouseLeave={() => setSlidePaused(false)}
+          aria-label="Resumo rotativo de hábitos"
+        >
+          <div className="hb-carousel-head">
+            <span className="hb-carousel-kicker">
+              {slideIdx === 0 && <><Calendar size={14} /> Semana em foco</>}
+              {slideIdx === 1 && <><Tag size={14} /> Por categoria</>}
+              {slideIdx === 2 && <><Sparkles size={14} /> Ritmo de hoje</>}
+            </span>
+            <div className="hb-carousel-dots" role="tablist" aria-label="Slides do resumo">
+              {['Semana', 'Categorias', 'Resumo'].map((lbl, idx) => (
+                <button
+                  key={lbl}
+                  type="button"
+                  role="tab"
+                  aria-selected={slideIdx === idx}
+                  aria-label={lbl}
+                  className={`hb-carousel-dot ${slideIdx === idx ? 'active' : ''}`}
+                  onClick={() => setSlideIdx(idx)}
+                />
+              ))}
             </div>
           </div>
+
+          {slideIdx === 0 && (
+            <div className="hb-slide" key="s-week">
+              <div className="hb-week-strip">
+                {weekDays.map((d) => (
+                  <div key={d.iso} className={`hb-week-day ${d.done ? 'done' : ''} ${d.isToday ? 'today' : ''}`}>
+                    <span className="hb-week-lbl">{d.label}</span>
+                    <span className="hb-week-dot">
+                      {d.done ? <Check size={14} strokeWidth={2.8} /> : d.dayNum}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <p className="hb-slide-foot">
+                {feitos > 0
+                  ? `${feitos} de ${total} hábito${total === 1 ? '' : 's'} registrado${feitos === 1 ? '' : 's'} hoje.`
+                  : total > 0
+                    ? `${total} hábito${total === 1 ? '' : 's'} pronto${total === 1 ? '' : 's'} para marcar hoje.`
+                    : 'Crie seu primeiro hábito no botão + para começar sua sequência.'}
+              </p>
+            </div>
+          )}
+
+          {slideIdx === 1 && (
+            <div className="hb-slide" key="s-cat">
+              {categorias.length > 0 ? (
+                <div className="hb-cat-bars">
+                  {categorias.slice(0, 4).map((c) => {
+                    const hs = habits.filter((h) => h.category === c);
+                    const done = hs.filter((h) => h.completed).length;
+                    return (
+                      <div className="tl-cat" key={c}>
+                        <span>{c}</span>
+                        <span className="bar"><i style={{ width: `${(done / hs.length) * 100}%` }} /></span>
+                        <span>{done}/{hs.length}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="hb-slide-foot">Adicione categorias aos seus hábitos para acompanhar o equilíbrio por área.</p>
+              )}
+            </div>
+          )}
+
+          {slideIdx === 2 && (
+            <div className="hb-slide" key="s-today">
+              <div className="hb-kpi-row">
+                <div className="hb-kpi">
+                  <b>{feitos}</b>
+                  <span>Feitos hoje</span>
+                </div>
+                <div className="hb-kpi">
+                  <b>{Math.max(0, total - feitos)}</b>
+                  <span>Pendentes</span>
+                </div>
+                <div className="hb-kpi">
+                  <b>{total}</b>
+                  <span>Total ativos</span>
+                </div>
+              </div>
+              <p className="hb-slide-foot">
+                {pendentes[0] ? `Próximo pendente: ${pendentes[0].title}` : total > 0 ? 'Todos os hábitos de hoje foram concluídos!' : 'Comece adicionando seu primeiro hábito.'}
+              </p>
+            </div>
+          )}
+        </section>
+
+        <section className="es-card hb-ring-card" aria-label="Progresso diário de hábitos">
+          <div className="hb-ring-wrap">
+            <svg viewBox="0 0 112 112" className="hb-ring-svg" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Hábitos feitos hoje">
+              <defs>
+                <linearGradient id="hbRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#7C5CFF" />
+                  <stop offset="100%" stopColor="#4F8BFF" />
+                </linearGradient>
+              </defs>
+              <circle cx="56" cy="56" r={ringRadius} className="hb-ring-track" />
+              <circle
+                cx="56"
+                cy="56"
+                r={ringRadius}
+                className="hb-ring-fill"
+                stroke="url(#hbRingGrad)"
+                strokeDasharray={ringCircumference}
+                strokeDashoffset={ringOffset}
+              />
+            </svg>
+            <div className="hb-ring-center">
+              <strong>{pct}%</strong>
+              <span>feito</span>
+            </div>
+          </div>
+          <p className="hb-ring-caption">{feitos} de {total} hoje</p>
+        </section>
+      </div>
+
+      {/* Painel inferior em destaque índigo profundo: Master (esquerda) + Detalhes (direita) */}
+      <section className="hb-stage" aria-label="Lista e detalhes de hábitos">
+        <div className="hb-stage-bar">
+          <div className="hb-stage-notch" role="group" aria-label="Situação">
+            {[
+              ['all', 'Todos', total],
+              ['pending', 'Pendentes', habits.filter((h) => !h.completed).length],
+              ['completed', 'Feitos', feitos]
+            ].map(([k, l, count]) => (
+              <button
+                key={k}
+                type="button"
+                className={`hb-notch-tab ${status === k ? 'active' : ''}`}
+                aria-pressed={status === k}
+                onClick={() => setStatus(k)}
+              >
+                {l}
+                <span aria-hidden="true">{count}</span>
+              </button>
+            ))}
+          </div>
+
           {categorias.length > 0 && (
-            <div className="es-chips" role="group" aria-label="Categoria" style={{ marginBottom: 8 }}>
-              <button type="button" className="es-chip" aria-pressed={cat === 'all'} onClick={() => setCat('all')}>Todas</button>
+            <div className="hb-stage-cats" role="group" aria-label="Categoria">
+              <button type="button" className={`hb-cat-pill ${cat === 'all' ? 'active' : ''}`} aria-pressed={cat === 'all'} onClick={() => setCat('all')}>Todas</button>
               {categorias.map((c) => {
                 const tag = tags.find((t) => t.name === c);
-                return <button key={c} type="button" className="es-chip" aria-pressed={cat === c} onClick={() => setCat(c)}>{tag?.color && <span className="rx-dot" style={{ '--rx-dot': tag.color }} aria-hidden="true" />}{c}</button>;
+                return (
+                  <button key={c} type="button" className={`hb-cat-pill ${cat === c ? 'active' : ''}`} aria-pressed={cat === c} onClick={() => setCat(c)}>
+                    {tag?.color && <span className="rx-dot" style={{ '--rx-dot': tag.color }} aria-hidden="true" />}
+                    {c}
+                  </button>
+                );
               })}
             </div>
           )}
+        </div>
 
-          {total === 0 ? (
-            <div className="es-empty"><h3>Nenhum hábito ainda</h3><p>Use o botão “+” no canto inferior direito para criar o primeiro — dá para marcar, contar ou registrar um valor.</p></div>
-          ) : filtrados.length === 0 ? (
-            <div className="es-empty"><p>Nada com esses filtros.</p>{temFiltro && <button type="button" className="rx-btn ghost tiny" onClick={() => { setCat('all'); setStatus('all'); }}>Limpar filtros</button>}</div>
-          ) : (
-            <>
-              {pendentes.map(linha)}
-              {pendentes.length === 0 && status !== 'completed' && <p className="es-sub">Tudo feito por aqui.</p>}
-              {concluidos.length > 0 && (
-                <>
-                  <button type="button" className="hb-fold" aria-expanded={verFeitos} onClick={() => setVerFeitos((v) => !v)}>
-                    <span>Feitos hoje ({concluidos.length})</span>{verFeitos ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+        <div className="hb-master-detail">
+          {/* Coluna esquerda: cards dos hábitos */}
+          <div className="hb-master-col">
+            {total === 0 ? (
+              <div className="hb-stage-empty">
+                <h3>Nenhum hábito ainda</h3>
+                <p>Use o botão “+” no canto inferior direito para criar o primeiro — dá para marcar, contar ou registrar um valor.</p>
+              </div>
+            ) : filtrados.length === 0 ? (
+              <div className="hb-stage-empty">
+                <p>Nada com esses filtros.</p>
+                {temFiltro && (
+                  <button type="button" className="rx-btn ghost tiny" onClick={() => { setCat('all'); setStatus('all'); }}>
+                    Limpar filtros
                   </button>
-                  {verFeitos && concluidos.map(linha)}
-                </>
-              )}
-            </>
-          )}
-        </article>
+                )}
+              </div>
+            ) : (
+              <>
+                <div className="hb-master-list">
+                  {pendentes.map(linha)}
+                  {pendentes.length === 0 && status !== 'completed' && (
+                    <p className="hb-stage-sub">Tudo feito por aqui.</p>
+                  )}
+                </div>
+                {concluidos.length > 0 && (
+                  <>
+                    <button type="button" className="hb-fold hb-stage-fold" aria-expanded={verFeitos} onClick={() => setVerFeitos((v) => !v)}>
+                      <span>Feitos hoje ({concluidos.length})</span>
+                      {verFeitos ? <ChevronUp size={17} /> : <ChevronDown size={17} />}
+                    </button>
+                    {verFeitos && <div className="hb-master-list">{concluidos.map(linha)}</div>}
+                  </>
+                )}
+              </>
+            )}
+          </div>
 
-        <aside className="rx-rail">
-          <section className="summary">
-            <h2>Hoje</h2>
-            <div className="tl-big" style={{ marginTop: 12 }}>{pct}%<small> feito</small></div>
-            <div className="rx-meter" style={{ marginTop: 12, maxWidth: 'none' }} role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={feitos} aria-label="Hábitos feitos hoje"><div className={`rx-fill ${feitos ? '' : 'zero'}`} style={{ width: `${pct}%` }} /></div>
-          </section>
-          {categorias.length > 0 && (
-            <section>
-              <h2>Por categoria</h2>
-              {categorias.map((c) => { const hs = habits.filter((h) => h.category === c); const d = hs.filter((h) => h.completed).length; return <div className="tl-cat" key={c}><span>{c}</span><span className="bar"><i style={{ width: `${(d / hs.length) * 100}%` }} /></span><span>{d}/{hs.length}</span></div>; })}
-            </section>
-          )}
-        </aside>
-      </div>
+          {/* Coluna direita: detalhes do hábito selecionado */}
+          <div className="hb-detail-card" style={{ '--hb-c': activeColor }}>
+            {activeHabit && detailData ? (
+              <>
+                <div className="hb-detail-head">
+                  <span className="hb-detail-icon" style={{ '--hb-c': activeColor }} aria-hidden="true">
+                    <ActiveIcon size={28} strokeWidth={2} />
+                  </span>
+                  <div className="hb-detail-title">
+                    <h3>{activeHabit.title}</h3>
+                    <div className="hb-detail-meta">
+                      {activeHabit.category && (
+                        <span className="hb-detail-cat">
+                          <Tag size={12} />
+                          {activeHabit.category}{activeHabit.subclassName ? ` · ${activeHabit.subclassName}` : ''}
+                        </span>
+                      )}
+                      <span className="hb-detail-freq">{periodoTexto(activeHabit)}</span>
+                    </div>
+                  </div>
+                </div>
 
+                <div className="hb-detail-grid">
+                  {/* Mini calendário do mês */}
+                  <div className="hb-detail-box">
+                    <div className="hb-detail-box-head">
+                      <span><Calendar size={13} /> {detailData.monthTitle}</span>
+                      <small>{detailData.doneInMonth} {detailData.doneInMonth === 1 ? 'dia' : 'dias'}</small>
+                    </div>
+                    <div className="hb-mini-cal-wd">
+                      {['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map((w, i) => <span key={i}>{w}</span>)}
+                    </div>
+                    <div className="hb-mini-cal-grid">
+                      {detailData.cells.map((c) => (
+                        c.empty
+                          ? <span key={c.key} className="hb-cal-cell empty" />
+                          : (
+                            <span
+                              key={c.key}
+                              className={`hb-cal-cell ${c.done ? 'done' : ''} ${c.isToday ? 'today' : ''}`}
+                              title={`${c.day} — ${c.done ? 'Registrado' : 'Sem registro'}`}
+                            >
+                              {c.day}
+                            </span>
+                          )
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Gráfico de consistência */}
+                  <div className="hb-detail-box">
+                    <div className="hb-detail-box-head">
+                      <span><TrendingUp size={13} /> Consistência</span>
+                      <small>{detailData.consistencyPct}%</small>
+                    </div>
+                    <div className="hb-cons-stats">
+                      <div>
+                        <b>{detailData.consistencyPct}%</b>
+                        <span>Últimos 7 dias</span>
+                      </div>
+                      <div>
+                        <b><Flame size={15} style={{ display: 'inline', verticalAlign: '-2px', marginRight: 2 }} />{detailData.streak}</b>
+                        <span>Sequência</span>
+                      </div>
+                    </div>
+                    <div className="hb-cons-bars" aria-label="Gráfico de consistência dos últimos 7 dias">
+                      {detailData.last7.map((d) => (
+                        <div key={d.iso} className="hb-cons-col">
+                          <div className="hb-cons-track">
+                            <div
+                              className={`hb-cons-fill ${d.done ? 'done' : ''}`}
+                              style={{ height: d.done ? '100%' : '18%' }}
+                            />
+                          </div>
+                          <span className={d.isToday ? 'today' : ''}>{d.label}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Lápis no cantinho inferior direito para editar o hábito */}
+                <button
+                  type="button"
+                  className="hb-detail-edit-btn"
+                  aria-label={`Editar ${activeHabit.title}`}
+                  title="Editar hábito"
+                  onClick={() => setEditingHabit({
+                    ...activeHabit,
+                    iconName: activeHabit.iconName || activeHabit.icon_name || 'CheckCircle2',
+                    color: activeColor
+                  })}
+                >
+                  <Pencil size={16} />
+                </button>
+              </>
+            ) : (
+              <div className="hb-detail-empty">
+                <Sparkles size={24} />
+                <p>Selecione um hábito ao lado para ver o calendário do mês e a consistência.</p>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Modal de somar valor */}
       {valor && (
         <div className="rx-overlay" onClick={() => setValor(null)}>
           <form className="rx-dialog" role="dialog" aria-modal="true" aria-labelledby="hb-v-t" onClick={(e) => e.stopPropagation()} onSubmit={somar}>
-            <h2 id="hb-v-t" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>Somar em {valor.title}<button type="button" className="es-x" aria-label="Fechar" onClick={() => setValor(null)}><X size={18} /></button></h2>
+            <h2 id="hb-v-t" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              Somar em {valor.title}
+              <button type="button" className="es-x" aria-label="Fechar" onClick={() => setValor(null)}><X size={18} /></button>
+            </h2>
             <p>Agora: {valor.current || 0} de {valor.target} {valor.unit}.</p>
-            <div className="es-field"><label htmlFor="hb-v">Quanto ({valor.unit})</label><input id="hb-v" className="es-input" inputMode="decimal" autoFocus value={quanto} onChange={(e) => setQuanto(e.target.value)} /></div>
-            <div className="es-chips" style={{ marginBottom: 14 }}>{[5, 10, 15, 25].map((v) => <button key={v} type="button" className="es-chip" onClick={() => setQuanto(String(v))}>+{v}</button>)}</div>
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}><button type="button" className="rx-btn ghost" onClick={() => setValor(null)}>Cancelar</button><button type="submit" className="rx-btn" disabled={!quanto}>Somar</button></div>
+            <div className="es-field">
+              <label htmlFor="hb-v">Quanto ({valor.unit})</label>
+              <input id="hb-v" className="es-input" inputMode="decimal" autoFocus value={quanto} onChange={(e) => setQuanto(e.target.value)} />
+            </div>
+            <div className="es-chips" style={{ marginBottom: 14 }}>
+              {[5, 10, 15, 25].map((v) => <button key={v} type="button" className="es-chip" onClick={() => setQuanto(String(v))}>+{v}</button>)}
+            </div>
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+              <button type="button" className="rx-btn ghost" onClick={() => setValor(null)}>Cancelar</button>
+              <button type="submit" className="rx-btn" disabled={!quanto}>Somar</button>
+            </div>
           </form>
         </div>
       )}
+
+      {/* Modal rápido de edição ao clicar no lápis do card de detalhes */}
+      {editingHabit && (
+        <div className="rx-overlay" onClick={() => setEditingHabit(null)}>
+          <form className="rx-dialog" role="dialog" aria-modal="true" aria-labelledby="hb-ed-t" onClick={(e) => e.stopPropagation()} onSubmit={salvarEdicao} style={{ maxWidth: 460 }}>
+            <h2 id="hb-ed-t" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+              Editar hábito
+              <button type="button" className="es-x" aria-label="Fechar" onClick={() => setEditingHabit(null)}><X size={18} /></button>
+            </h2>
+            <div className="es-field">
+              <label htmlFor="hb-ed-name">Nome do hábito</label>
+              <input
+                id="hb-ed-name"
+                className="es-input"
+                maxLength={40}
+                value={editingHabit.title}
+                onChange={(e) => setEditingHabit({ ...editingHabit, title: e.target.value.slice(0, 40) })}
+                required
+              />
+            </div>
+            <div className="es-field">
+              <span className="lbl">Cor</span>
+              <div className="cr-colors">
+                {HABIT_COLORS.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    className="cr-color-dot"
+                    style={{ '--c': c }}
+                    aria-pressed={editingHabit.color === c}
+                    onClick={() => setEditingHabit({ ...editingHabit, color: c })}
+                  />
+                ))}
+              </div>
+            </div>
+            <div className="es-field">
+              <span className="lbl">Ícone</span>
+              <div className="cr-icons">
+                {HABIT_ICON_OPTIONS.map((opt) => {
+                  const Ic = opt.icon;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      className="cr-icon-opt"
+                      style={{ '--c': editingHabit.color }}
+                      aria-pressed={editingHabit.iconName === opt.id}
+                      title={opt.label}
+                      onClick={() => setEditingHabit({ ...editingHabit, iconName: opt.id })}
+                    >
+                      <Ic size={16} />
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            {tags.length > 0 && (
+              <div className="es-field">
+                <label htmlFor="hb-ed-cat">Categoria</label>
+                <select
+                  id="hb-ed-cat"
+                  className="es-input"
+                  value={editingHabit.category || ''}
+                  onChange={(e) => setEditingHabit({ ...editingHabit, category: e.target.value })}
+                >
+                  <option value="">Sem categoria</option>
+                  {tags.map((t) => <option key={t.id || t.name} value={t.name}>{t.name}</option>)}
+                </select>
+              </div>
+            )}
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 14 }}>
+              <button type="button" className="rx-btn ghost" onClick={() => setEditingHabit(null)}>Cancelar</button>
+              <button type="submit" className="rx-btn">Salvar alterações</button>
+            </div>
+          </form>
+        </div>
+      )}
+
       <button
         type="button"
         className="hb-fab"
