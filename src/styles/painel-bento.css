@@ -217,6 +217,8 @@
 
 .pn-bento-card {
   position: relative;
+  width: 100%;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -246,9 +248,9 @@
   cursor: grab;
 }
 
-.pn-bento-card.w-6 { grid-column: span 6; }
-.pn-bento-card.w-7 { grid-column: span 7; }
-.pn-bento-card.w-5 { grid-column: span 5; }
+.pn-bento-card.pn-span-6 { grid-column: span 6; }
+.pn-bento-card.pn-span-7 { grid-column: span 7; }
+.pn-bento-card.pn-span-5 { grid-column: span 5; }
 
 .pn-drag-bar {
   display: flex;
@@ -808,9 +810,9 @@
    Responsividade & Acessibilidade
    ============================================================================= */
 @media (max-width: 1060px) {
-  .pn-bento-card.w-6,
-  .pn-bento-card.w-7,
-  .pn-bento-card.w-5 {
+  .pn-bento-card.pn-span-6,
+  .pn-bento-card.pn-span-7,
+  .pn-bento-card.pn-span-5 {
     grid-column: span 12;
   }
 }

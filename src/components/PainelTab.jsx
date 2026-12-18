@@ -84,13 +84,13 @@ const MODE_PRESETS = {
 };
 
 const ALL_WIDGETS = [
-  { id: 'vitality', label: '3 Anéis de Vitalidade', span: 'w-6' },
-  { id: 'weekly', label: 'Evolução semanal', span: 'w-6' },
-  { id: 'habits', label: 'Hábitos de hoje', span: 'w-7' },
-  { id: 'next_event', label: 'Próximo compromisso', span: 'w-5' },
-  { id: 'workout', label: 'Treino do dia', span: 'w-5' },
-  { id: 'focus_mini', label: 'Foco & Cultivo', span: 'w-5' },
-  { id: 'mood', label: 'Humor & Energia', span: 'w-5' }
+  { id: 'vitality', label: '3 Anéis de Vitalidade', span: 'pn-span-6' },
+  { id: 'weekly', label: 'Evolução semanal', span: 'pn-span-6' },
+  { id: 'habits', label: 'Hábitos de hoje', span: 'pn-span-7' },
+  { id: 'next_event', label: 'Próximo compromisso', span: 'pn-span-5' },
+  { id: 'workout', label: 'Treino do dia', span: 'pn-span-5' },
+  { id: 'focus_mini', label: 'Foco & Cultivo', span: 'pn-span-5' },
+  { id: 'mood', label: 'Humor & Energia', span: 'pn-span-5' }
 ];
 
 const MOOD_OPTIONS = [
@@ -588,7 +588,7 @@ export function PainelTab({
 
   const renderWidget = (id) => {
     const meta = ALL_WIDGETS.find((w) => w.id === id);
-    const spanClass = meta?.span || 'w-6';
+    const spanClass = meta?.span || 'pn-span-6';
     const dragProps = personalizing
       ? {
           draggable: true,
