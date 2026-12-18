@@ -167,9 +167,8 @@ export function MausHabitosTab({ user, showToast }) {
   return (
     <div className="es mh">
       <div className="es-head">
-        <div><h1>Maus hábitos</h1><p>Tempo sem recaída, contado a partir do início que você marcou.</p></div>
+        <div><h1>Maus hábitos</h1></div>
         <div className="acts">
-          <button type="button" className="rx-btn ghost" onClick={() => setSos('resp')}>Preciso de ajuda agora</button>
           <button type="button" className="rx-btn" onClick={() => setNovo(formVazio())}><Plus size={16} />Novo acompanhamento</button>
         </div>
       </div>
