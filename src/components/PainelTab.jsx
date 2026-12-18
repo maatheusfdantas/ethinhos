@@ -480,161 +480,6 @@ export function PainelTab({
             <div className="pn-ring big" style={{ '--p': taskPct, '--c': 'var(--rx-m-habitos)' }} role="img" aria-label={`${taskPct}% dos hábitos de hoje`}><b>{taskPct}%</b></div>
           )}
         </section>
-
-        <section className="pn-quick" aria-label="Ações rápidas">
-          {acoes.map((a) => (
-            <button
-              key={a.id}
-              type="button"
-              className="pn-qa"
-              style={{ '--c': a.cor }}
-              onClick={a.go}
-              title={`${a.label} — ${a.sub}`}
-              aria-label={`${a.label} (${a.sub})`}
-              data-testid={`pn-acao-${a.id}`}
-            >
-              <span className="pn-qa-badge" aria-hidden="true">{a.badge}</span>
-              <a.Icon className="pn-qa-icon" strokeWidth={1.85} aria-hidden="true" />
-              <b>{a.label}</b>
-            </button>
-          ))}
-        </section>
-
-        <section className="pn-stats" aria-label="Seu dia em números">
-          <div className="pn-stat rx-glass-card" style={{ '--c': 'var(--rx-m-habitos)' }}>
-            <h3><span className="rx-tile sm"><CheckCircle2 size={17} /></span>Hábitos</h3>
-            <div className="v">{doneCount}<small> de {total}</small></div>
-            <ProgressMeter size="mini" pct={taskPct} label="Progresso dos hábitos de hoje" />
-          </div>
-          <div className="pn-stat rx-glass-card" style={{ '--c': 'var(--rx-m-agua)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-              <h3 style={{ margin: 0 }}><span className="rx-tile sm"><Droplets size={17} /></span>Água</h3>
-              <button
-                type="button"
-                className="rx-icon-btn sm"
-                onClick={() => {
-                  setCustomTarget(waterTarget);
-                  setCustomGlassMl(glassMl);
-                  setWaterEditOpen(true);
-                }}
-                title="Editar meta de água"
-                aria-label="Editar meta de água"
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  color: 'var(--rx-ink-3)',
-                  cursor: 'pointer',
-                  padding: '4px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  borderRadius: '8px'
-                }}
-              >
-                <Sliders size={14} />
-              </button>
-            </div>
-            <div className="v">{waterGlasses}<small> de {waterTarget} copos</small></div>
-            <div style={{ fontSize: '11px', color: 'var(--rx-ink-3)', margin: '-2px 0 6px' }}>
-              {((waterGlasses * glassMl) / 1000).toFixed(1).replace('.', ',')} L de {((waterTarget * glassMl) / 1000).toFixed(1).replace('.', ',')} L ({glassMl} ml/copo)
-            </div>
-            <div className="ft">
-              <div className="pn-cups" aria-hidden="true">{Array.from({ length: Math.min(waterTarget, 12) }, (_, k) => <i key={k} className={k < Math.round((waterGlasses / waterTarget) * Math.min(waterTarget, 12)) ? 'on' : ''} />)}</div>
-              <div className="rx-stepper sm">
-                <button type="button" onClick={removeWater} disabled={waterGlasses <= 0} aria-label="Remover último copo"><Minus size={16} /></button>
-                <button type="button" className="plus" onClick={addWater} aria-label="Adicionar um copo"><Plus size={16} /></button>
-              </div>
-            </div>
-          </div>
-          <div className="pn-stat rx-glass-card" style={{ '--c': 'var(--rx-m-sono)' }}>
-            <h3><span className="rx-tile sm"><Moon size={17} /></span>Sono</h3>
-            {!sleepEdit && sleepLogged && (<>
-              <div className="v">{String(hours).replace('.', ',')}<small> h</small></div>
-              <p>Dormiu {health.sleep.bedTime}, acordou {health.sleep.wakeTime}</p>
-              <div className="ft"><button type="button" className="rx-btn ghost tiny" onClick={abrirSono}>Editar</button></div>
-            </>)}
-            {sleepEdit && (
-              <form className="rx-form-inline" onSubmit={saveSleep}>
-                <label>Dormiu <input id="pnSleepBed" type="time" value={bedIn} onChange={(e) => setBedIn(e.target.value)} required /></label>
-                <label>Acordou <input type="time" value={wakeIn} onChange={(e) => setWakeIn(e.target.value)} required /></label>
-                <button type="submit" className="rx-btn tiny">Salvar</button>
-                <button type="button" className="rx-btn ghost tiny" onClick={() => setSleepEdit(false)}>Cancelar</button>
-              </form>
-            )}
-            {!sleepEdit && !sleepLogged && (<>
-              <div className="v muted">–</div>
-              <div className="ft"><button type="button" className="rx-btn ghost tiny" onClick={abrirSono}>Registrar sono</button></div>
-            </>)}
-          </div>
-          {focoDisponivel ? (
-            <div className="pn-stat rx-glass-card" style={{ '--c': 'var(--rx-m-foco)' }}>
-              <h3><span className="rx-tile sm"><Timer size={17} /></span>Foco</h3>
-              <div className="v">{focoMin}<small> min hoje</small></div>
-              <div className="ft"><button type="button" className="rx-btn ghost tiny" onClick={() => onSwitchTab?.('focus')}><Play size={14} />Abrir foco</button></div>
-            </div>
-          ) : (
-            <div className="pn-stat rx-glass-card" style={{ '--c': 'var(--rx-m-treino)' }}>
-              <h3><span className="rx-tile sm"><Dumbbell size={17} /></span>Treino</h3>
-              <div className="v">{todayWorkouts.length}<small> {todayWorkouts.length === 1 ? 'ficha hoje' : 'fichas hoje'}</small></div>
-              <div className="ft"><button type="button" className="rx-btn ghost tiny" onClick={() => onSwitchTab?.('workouts')}>Abrir treino</button></div>
-            </div>
-          )}
-        </section>
-
-        <section className="pn-today rx-glass-card">
-          <div className="pn-today-head">
-            <h2>Hoje</h2>
-            {!isEmpty && (
-              <div className="tl-seg" role="group" aria-label="O que mostrar">
-                <button type="button" aria-pressed={abaHoje === 'habitos'} onClick={() => setAba('habitos')}>Hábitos <span>{pending.length}</span></button>
-                <button type="button" aria-pressed={abaHoje === 'agenda'} onClick={() => setAba('agenda')}>Agenda <span>{todayEvents.length + todayWorkouts.length}</span></button>
-              </div>
-            )}
-          </div>
-          {isEmpty ? (
-            <div className="rx-empty">
-              <h2>Seu dia está livre</h2>
-              <p>Você ainda não tem hábitos nem compromissos para hoje. Comece criando o primeiro.</p>
-              <button type="button" className="rx-btn" onClick={() => onOpenAdd?.('habit')}><Plus size={18} />Criar hábito</button>
-            </div>
-          ) : abaHoje === 'habitos' ? (
-            <section className="rx-loose">
-              <ul>{pending.map(habitRow)}</ul>
-              {habits.length === 0 && <p className="rx-sub">Nenhum hábito ainda. <button type="button" className="rx-link" onClick={() => onOpenAdd?.('habit')}>Criar hábito</button></p>}
-              {pending.length === 0 && habits.length > 0 && <p className="rx-sub">Todos os hábitos de hoje foram concluídos.</p>}
-              {completed.length > 0 && (
-                <details className="rx-done-box" open={doneOpen} onToggle={(e) => setDoneOpen(e.currentTarget.open)}>
-                  <summary><ChevronDown size={18} /><span>Concluídos ({completed.length})</span></summary>
-                  <ul>{completed.map(habitRow)}</ul>
-                </details>
-              )}
-            </section>
-          ) : (
-            <>
-              {spineItems.length > 0 && (
-                <ol className="rx-spine" ref={spineRef} style={{ '--lived': `${lived}px` }}>
-                  {spineItems.map((it, i) => it.now ? (
-                    <li key={`now-${i}`} className="rx-row now-line"><span className="time">{hhmm(now)}</span><span className="node" /><div className="rule">agora</div></li>
-                  ) : eventRow(it))}
-                </ol>
-              )}
-              {(allDay.length > 0 || todayWorkouts.length > 0) && (
-                <section className="rx-loose">
-                  <h2>Ao longo do dia <small>Compromissos de dia inteiro e treinos</small></h2>
-                  <ul>
-                    {allDay.map((e) => eventRow({ ...e, startTime: '' }))}
-                    {todayWorkouts.map((w) => (
-                      <li key={`w${w.id}`} className="rx-row">
-                        <div className="body"><div className="title"><span className="t">Treino: {w.name}</span></div><div className="rx-meta"><span>Ficha agendada para hoje</span></div></div>
-                        <div className="rx-act"><button type="button" className="rx-btn ghost tiny" onClick={() => onSwitchTab?.('workouts')}>Abrir treino</button></div>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
-              {todayEvents.length === 0 && todayWorkouts.length === 0 && <p className="rx-sub">Sem compromissos hoje. <button type="button" className="rx-link" onClick={() => onOpenAdd?.('event')}>Novo evento</button></p>}
-            </>
-          )}
-        </section>
       </div>
 
       <aside className="pn-col pn-side" aria-label="Resumo do dia">
@@ -672,19 +517,28 @@ export function PainelTab({
         <section className="pn-card rx-glass-card">
           <h2>Agenda de hoje <button type="button" className="rx-link" onClick={() => onSwitchTab?.('calendar')}>Abrir agenda</button></h2>
           <ul className="rx-list">
-            <li><span className="ic"><CalendarClock size={18} /></span><div><b>{todayEvents.length ? `${todayEvents.length} compromisso${todayEvents.length > 1 ? 's' : ''}` : 'Sem compromissos'}</b><p>{next ? `Próximo: ${next.title}, às ${next.startTime}.` : todayEvents.length ? 'Nenhum outro compromisso mais tarde.' : 'Use o botão Novo para agendar.'}</p></div></li>
+            <li><span className="ic"><CalendarClock size={18} /></span><div><b>{todayEvents.length ? `${todayEvents.length} compromisso${todayEvents.length > 1 ? 's' : ''}` : 'Sem compromissos'}</b><p>{next ? `Próximo: ${next.title}, às ${next.startTime}.` : todayEvents.length ? 'Nenhum outro compromisso mais tarde.' : 'Use o menu superior para agendar.'}</p></div></li>
             {todayWorkouts.length > 0 && <li><span className="ic violet"><Dumbbell size={18} /></span><div><b>Treino: {todayWorkouts[0].name}</b><p>Ficha agendada para hoje.</p></div></li>}
           </ul>
         </section>
-
-        <section className="pn-card rx-glass-card">
-          <h2>Histórico</h2>
-          <ul className="rx-list">
-            <li><span className="ic violet"><History size={18} /></span><div><b>Consistência ao longo das semanas</b><p>Sequências, semanas e insights entram na próxima atualização, calculados a partir dos seus registros.</p></div></li>
-            <li><span className="ic"><Sparkles size={18} /></span><div><b>Hoje</b><p>{anyActivity ? `Você já registrou atividade hoje: ${doneCount} hábito${doneCount === 1 ? '' : 's'}, ${waterGlasses} copo${waterGlasses === 1 ? '' : 's'} de água.` : 'Assim que você registrar algo, o resumo do dia aparece aqui.'}</p></div></li>
-          </ul>
-        </section>
       </aside>
+
+      {sleepEdit && (
+        <div className="rx-overlay" onClick={() => setSleepEdit(false)}>
+          <div className="rx-dialog" role="dialog" aria-modal="true" aria-labelledby="pn-sleep-title" onClick={(e) => e.stopPropagation()}>
+            <h2 id="pn-sleep-title" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: '0 0 12px' }}>
+              Registrar sono
+              <button type="button" className="rx-icon-btn" onClick={() => setSleepEdit(false)} aria-label="Fechar"><X size={18} /></button>
+            </h2>
+            <form className="rx-form-inline" onSubmit={saveSleep}>
+              <label>Dormiu <input id="pnSleepBed" type="time" value={bedIn} onChange={(e) => setBedIn(e.target.value)} required /></label>
+              <label>Acordou <input type="time" value={wakeIn} onChange={(e) => setWakeIn(e.target.value)} required /></label>
+              <button type="submit" className="rx-btn tiny">Salvar</button>
+              <button type="button" className="rx-btn ghost tiny" onClick={() => setSleepEdit(false)}>Cancelar</button>
+            </form>
+          </div>
+        </div>
+      )}
 
       {waterEditOpen && (
         <div className="rx-overlay hlp-overlay" onClick={() => setWaterEditOpen(false)}>
