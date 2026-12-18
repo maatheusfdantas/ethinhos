@@ -483,23 +483,6 @@ export function PainelTab({
       </div>
 
       <aside className="pn-col pn-side" aria-label="Resumo do dia">
-        <section className="pn-card rx-glass-card" data-testid="painel-notificacoes">
-          <h2><span className="rx-tile sm solid" style={{ '--c': 'var(--rx-alert)' }}><Bell size={16} /></span>Notificações{notifs.length > 0 && <span className="pn-new">{notifs.length} {notifs.length === 1 ? 'nova' : 'novas'}</span>}</h2>
-          {notifs.length === 0 ? (
-            <p className="rx-sub">Tudo em dia. Convites e avisos dos seus espaços aparecem aqui.</p>
-          ) : (
-            <ul className="pn-nts">
-              {notifs.slice(0, 3).map((n) => (
-                <li key={n.key} style={{ '--c': n.cor }}>
-                  <span className="rx-tile"><n.Icon size={18} /></span>
-                  <div><b>{n.t}</b><small>{n.d}</small></div>
-                </li>
-              ))}
-            </ul>
-          )}
-          {notifs.length > 0 && <button type="button" className="rx-btn ghost tiny pn-full" onClick={onOpenPendencias}>{notifs.length > 3 ? `Ver todas (${notifs.length})` : 'Abrir notificações'}</button>}
-        </section>
-
         <section className="pn-card rx-glass-card summary">
           <DustCanvas variant="score" count={18} />
           <h2>Vitalidade de hoje</h2>
