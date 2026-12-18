@@ -47,6 +47,8 @@ describe('Painel Principal Bento Liquid Glass', () => {
 
   it('permite fixar um slide no widget rotativo e alternar atmosfera por horário', () => {
     const { container } = render(<PainelTab {...base} />);
+    // Painel v4 (18/12/2026): a atmosfera fica dentro de Personalizar, para o topo ficar limpo
+    fireEvent.click(screen.getByRole('button', { name: /Personalizar/i }));
     fireEvent.click(screen.getByRole('button', { name: 'Atmosfera Noite' }));
     expect(container.querySelector('.pn-bento-root').getAttribute('data-atmo')).toBe('night');
 
