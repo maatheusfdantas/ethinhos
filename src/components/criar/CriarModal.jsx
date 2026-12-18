@@ -278,10 +278,6 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
           <h2 id="crTitulo" title={ehHabito ? (h.titulo.trim() || 'Novo hábito') : 'Novo evento'}>
             {ehHabito ? (h.titulo.trim() || 'Novo hábito') : 'Novo evento'}
           </h2>
-          <div className="cr-seg" role="group" aria-label="O que criar">
-            <button type="button" aria-pressed={ehHabito} onClick={() => { setModo('habit'); setPassoHabito(1); }}>Hábito</button>
-            <button type="button" aria-pressed={!ehHabito} onClick={() => setModo('event')}>Evento</button>
-          </div>
           <button type="button" className="rx-icon-btn" onClick={onClose} aria-label="Fechar"><X size={18} /></button>
         </div>
 

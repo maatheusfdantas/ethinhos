@@ -110,11 +110,10 @@ describe('Criar evento', () => {
     expect(onAddEvent.mock.calls[0][0]).toMatchObject({ location: 'Sala 2', participantsText: 'Ana', startTime: '09:00', endTime: '10:00', allDay: false, repeat: 'Diário', repeatConfig: { blackoutDates: ['2026-12-25'] } });
   });
 
-  it('não mostra lembretes, e-mail, visibilidade nem conflitos; Esc fecha; troca para hábito', () => {
+  it('não mostra lembretes, e-mail, visibilidade, conflitos nem seletor Hábito/Evento; Esc fecha', () => {
     const { onClose } = abrir({ initialMode: 'event' });
     expect(document.body.textContent).not.toMatch(/Resend|Lembrete|Visibilidade|Conflito|Buffer|Energia/i);
-    fireEvent.click(screen.getByRole('button', { name: 'Hábito' }));
-    expect(screen.getByRole('heading', { name: 'Novo hábito' })).toBeTruthy();
+    expect(screen.queryByRole('group', { name: 'O que criar' })).toBeNull();
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(onClose).toHaveBeenCalled();
   });
