@@ -523,15 +523,19 @@ body.rx-body .rx-active-slider {
       inset 0 1px 0 rgba(255, 255, 255, 0.1);
   }
 
-  /* Pílula flutuante do topo direito alinhada dentro da moldura */
+  /* Remove a pílula flutuante superior no desktop e alinha a lateral do Painel ao topo */
   body.rx-body .rx-top {
-    top: 26px;
-    right: 30px;
+    display: none;
   }
 
-  /* Popover "Novo hábito" alinhado logo abaixo da pílula dentro da moldura */
+  body.rx-body .pn-side {
+    margin-top: 0;
+    top: 32px;
+  }
+
+  /* Popover "Novo hábito" alinhado no topo direito dentro da moldura */
   body.rx-body .cr-bg {
-    padding: 78px 30px 24px;
+    padding: 28px 30px 24px;
   }
 }
 
