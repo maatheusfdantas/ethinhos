@@ -39,7 +39,7 @@
   .rv{--s:44px;position:relative;display:inline-grid;place-items:center;flex:none;width:var(--s);height:var(--s);border-radius:calc(var(--s) * .3);
     background:linear-gradient(165deg,color-mix(in oklab,var(--c),#fff 14%) 0%,var(--c) 52%,color-mix(in oklab,var(--c),#000 10%) 100%);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.22),0 6px 14px -8px color-mix(in oklab,var(--c),#000 60%)}
-  .rv svg{width:60%;height:60%;overflow:visible;fill:none;stroke:color-mix(in oklab,var(--c),#fff 12%);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  .rv svg{width:60%;height:60%;overflow:visible;fill:none;stroke:var(--sc,color-mix(in oklab,var(--c),#fff 12%));stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
   .rv.sm svg{stroke-width:3.1}
   [data-tema="claro"] .rv{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.12),0 6px 12px -8px color-mix(in oklab,var(--c),#000 45%)}
 
@@ -73,6 +73,9 @@
   .sw button,.sw label{position:relative;width:34px;height:34px;border-radius:50%;background:var(--c);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(0,0,0,.12);transition:transform .15s var(--ease-out)}
   .sw [aria-checked="true"]::after,.sw label.on::after{content:"";position:absolute;inset:-4px;border-radius:50%;box-shadow:0 0 0 2px var(--label)}
   .sw label{display:grid;place-items:center;cursor:pointer;background:conic-gradient(#FF375F,#FFB800,#30D158,#40C8F5,#5B8CFF,#BF5AF2,#FF375F)}
+  .sw .auto{width:auto;padding:0 14px;border-radius:999px;background:var(--fill-2);box-shadow:none;font-size:.8125rem;font-weight:600;color:var(--label-2)}
+  .sw .auto[aria-checked="true"]{color:var(--label)}
+  .sw .auto::after{border-radius:999px!important}
   .sw label svg{width:16px;height:16px;stroke:#fff;stroke-width:2.6;fill:none;stroke-linecap:round;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
   .sw input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
   .search{display:block;width:100%;padding:10px 14px;border:0;border-radius:12px;background:var(--fill-2);font-size:1rem;outline:none}
@@ -220,6 +223,9 @@
     <div class="lbl" id="cor-l">Cor do fundo</div>
     <div class="sw" id="sw" role="radiogroup" aria-labelledby="cor-l"></div>
 
+    <div class="lbl" id="cs-l">Cor do símbolo</div>
+    <div class="sw" id="swS" role="radiogroup" aria-labelledby="cs-l"></div>
+
     <div class="lbl" id="sim-l">Símbolo <b id="count">81</b></div>
     <input class="search" id="busca" type="search" placeholder="Buscar: água, leitura, treino…" aria-label="Buscar símbolo" autocomplete="off">
     <div class="chips" id="chips" role="group" aria-label="Grupos de símbolos"></div>
@@ -255,13 +261,14 @@
   const q = new URLSearchParams(location.search);
   const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>';
 
-  const rv = (name, c, cls = '') => `<span class="rv ${cls}"${c ? ` style="--c:${c}"` : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><g filter="url(#relevo)">${(BY[name] || BY.CheckCircle2).svg}</g></svg></span>`;
+  const rv = (name, c, cls = '', sc) => `<span class="rv ${cls}"${c || sc ? ` style="${c ? `--c:${c};` : ''}${sc ? `--sc:${sc}` : ''}"` : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><g filter="url(#relevo)">${(BY[name] || BY.CheckCircle2).svg}</g></svg></span>`;
 
   const SW = [
     ['Roxo Ethos', '#8B6CFF'], ['Azul Ethos', '#5B8CFF'], ['Água', '#40C8F5'], ['Verde', '#30D158'],
     ['Laranja', '#FF7A1A'], ['Rosa', '#FF375F'], ['Amarelo', '#FFB800'], ['Lilás', '#BF5AF2'],
     ['Areia', '#C69C6D'], ['Grafite', '#3A3A42'], ['Branco', '#EEEEF2'],
   ];
+  const SWS = [['Branco', '#FFFFFF'], ['Preto', '#1C1C22'], ...SW.filter(([n]) => ['Roxo Ethos', 'Azul Ethos', 'Água', 'Verde', 'Laranja', 'Rosa'].includes(n))];
 
   /* hábitos fictícios: cada um guarda cor e símbolo, como o Ethos já salva hoje */
   const habits = [
@@ -270,18 +277,19 @@
     { name: 'Bloco de foco', icon: 'Timer', c: '#8B6CFF', meta: '50 min · 3 dias seguidos', done: false },
     { name: 'Treinar', icon: 'Dumbbell', c: '#FF7A1A', meta: '3 de 4 na semana', done: false },
     { name: 'Ler 20 páginas', icon: 'BookOpen', c: '#C69C6D', meta: '8 dias seguidos', done: false },
-    { name: 'Dormir antes das 23h', icon: 'Moon', c: '#5B8CFF', meta: '2 dias seguidos', done: false },
+    { name: 'Dormir antes das 23h', icon: 'Moon', c: '#5B8CFF', s: '#FFFFFF', meta: '2 dias seguidos', done: false },
   ];
   let sel = Math.min(habits.length - 1, Math.max(0, +(q.get('sel') ?? 4)));
   if (q.get('cor')) habits[sel].c = q.get('cor');
   if (q.get('icone') && BY[q.get('icone')]) habits[sel].icon = q.get('icone');
+  if (q.get('simbolo')) habits[sel].s = q.get('simbolo');
   let grupo = q.get('grupo') || 'Todos';
 
   const GRUPOS = ['Todos', ...new Set(ICONS.map((i) => i.group))];
 
   function renderEditor() {
     const h = habits[sel];
-    $('#edPrev').innerHTML = rv(h.icon, h.c);
+    $('#edPrev').innerHTML = rv(h.icon, h.c, '', h.s);
     $('#ed-t').textContent = h.name;
     $('#pick').style.setProperty('--c', h.c);
     const custom = !SW.some(([, hex]) => hex.toLowerCase() === h.c.toLowerCase());
@@ -290,12 +298,18 @@
     lab.classList.toggle('on', custom);
     lab.style.setProperty('--c', h.c);
     $('#livre').value = h.c.length === 7 ? h.c : '#8B6CFF';
+    if (h.s) $('#pick').style.setProperty('--sc', h.s); else $('#pick').style.removeProperty('--sc');
+    $('#swS').querySelectorAll('button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.auto ? !h.s : !!h.s && b.dataset.c.toLowerCase() === h.s.toLowerCase())));
+    $('#swS label').classList.toggle('on', !!h.s && !SWS.some(([, hex]) => hex.toLowerCase() === h.s.toLowerCase()));
+    $('#livreS').value = h.s && h.s.length === 7 ? h.s : '#FFFFFF';
     $('#pick').querySelectorAll('button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.n === h.icon)));
   }
 
+  const sws = (list, id, nome) => list.map(([n, hex]) => `<button type="button" role="radio" aria-checked="false" aria-label="${n}" data-c="${hex}" style="--c:${hex}"></button>`).join('') +
+    `<label title="Outra cor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg><input id="${id}" type="color" aria-label="${nome}"></label>`;
   function renderSwatches() {
-    $('#sw').innerHTML = SW.map(([n, hex]) => `<button type="button" role="radio" aria-checked="false" aria-label="${n}" data-c="${hex}" style="--c:${hex}"></button>`).join('') +
-      `<label title="Outra cor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg><input id="livre" type="color" aria-label="Outra cor"></label>`;
+    $('#sw').innerHTML = sws(SW, 'livre', 'Outra cor do fundo');
+    $('#swS').innerHTML = `<button type="button" class="auto" role="radio" aria-checked="true" data-auto="1">Igual ao fundo</button>` + sws(SWS, 'livreS', 'Outra cor do símbolo');
   }
 
   function renderPicker() {
@@ -312,7 +326,7 @@
 
   function renderList() {
     $('#list').innerHTML = habits.map((h, i) => `<button type="button" class="row" data-i="${i}" aria-current="${i === sel}">
-      ${rv(h.icon, h.c)}<span class="t"><b>${h.name}</b><span>${h.meta.replace(/(\d) (?=(min|dias|de)\b)/g, '$1\u00a0')}</span></span>
+      ${rv(h.icon, h.c, '', h.s)}<span class="t"><b>${h.name}</b><span>${h.meta.replace(/(\d) (?=(min|dias|de)\b)/g, '$1\u00a0')}</span></span>
       <span class="ed">Editando</span><span class="ck${h.done ? ' on' : ''}" role="img" aria-label="${h.done ? 'Feito' : 'Pendente'}">${h.done ? CHECK : ''}</span></button>`).join('');
   }
 
@@ -326,6 +340,7 @@
   }
 
   function setColor(c) { habits[sel].c = c; renderList(); renderEditor(); }
+  function setSym(c) { habits[sel].s = c; renderList(); renderEditor(); }
 
   document.addEventListener('click', (e) => {
     const t = e.target.closest('button');
@@ -334,12 +349,15 @@
       document.documentElement.dataset.tema = t.dataset.setTema;
       document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(b === t)));
     } else if (t.dataset.c && t.closest('#sw')) setColor(t.dataset.c);
+    else if (t.dataset.auto) setSym(null);
+    else if (t.dataset.c && t.closest('#swS')) setSym(t.dataset.c);
     else if (t.dataset.n) { habits[sel].icon = t.dataset.n; renderList(); renderEditor(); }
     else if (t.dataset.g) { grupo = t.dataset.g; renderPicker(); }
     else if (t.dataset.i) { sel = +t.dataset.i; renderList(); renderEditor(); }
   });
   document.addEventListener('input', (e) => {
     if (e.target.id === 'livre') setColor(e.target.value);
+    if (e.target.id === 'livreS') setSym(e.target.value);
     if (e.target.id === 'busca') renderPicker();
   });
 
