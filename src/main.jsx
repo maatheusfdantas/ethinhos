@@ -6,6 +6,7 @@ import './styles/cursor-micro.css'
 import App from './App.jsx'
 import './styles/painel-bento.css'
 import './styles/apple-fluid.css'
+import './styles/icone-relevo.css'
 import { aplicarTema, lerTema } from './components/rx/tema'
 import { initCursorSpotlight } from './utils/cursorSpotlight'
 

@@ -1,6 +1,7 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { lerMenuRecolhido, salvarMenuRecolhido } from './rx/tema';
 import { corModulo } from './rx/modulos';
+import { IconeRelevo } from './rx/IconeRelevo';
 import '../styles/espacos.css';
 import {
   User, LayoutGrid, Calendar, TrendingUp, Plus, Settings, LogOut, ShieldAlert, Timer,
@@ -178,7 +179,7 @@ export function DesktopSidebar({
                   title={mini ? m.label : undefined}
                   style={{ '--c': corModulo(m.id) }}
                 >
-                  <span className="rx-tile"><Icon className="rx-i" strokeWidth={1.9} /></span>
+                  <IconeRelevo icon={Icon} cor={corModulo(m.id)} tamanho={30} />
                   <span className="lbl">{m.label}</span>
                 </button>
               );

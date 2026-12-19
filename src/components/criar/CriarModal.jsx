@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { X, Check, CheckCircle2, Gauge, Calendar as CalendarIcon, Minus, Plus, ChevronDown, Info, Pencil } from 'lucide-react';
 import { HABIT_ICON_OPTIONS, getHabitIcon } from '../../utils/habitIcons';
+import { IconeRelevo, SeletorCorSimbolo } from '../rx/IconeRelevo';
 import { APPLE_SPRINGS } from '../../utils/applePhysics';
 import '../../styles/criar.css';
 
@@ -65,7 +66,7 @@ const HABIT_COLORS = [
 
 function estadoHabito(tags) {
   return {
-    titulo: '', icone: 'CheckCircle2', cor: '#16A34A', tipo: 'done', meta: 1, unidade: 'vez', periodo: 'day', quando: 'daily', dias: [1, 2, 3, 4, 5], vezesSemana: 3,
+    titulo: '', icone: 'CheckCircle2', cor: '#16A34A', corSimbolo: null, tipo: 'done', meta: 1, unidade: 'vez', periodo: 'day', quando: 'daily', dias: [1, 2, 3, 4, 5], vezesSemana: 3,
     diasMes: [1, 10, 20], vezesMes: 10, intervalo: 'every_x_days', aCada: 2, categoria: tags[0]?.name || 'Geral', sub: '',
     esforco: 'Médio', prioridade: 'Média'
   };
@@ -137,6 +138,7 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
       subclassName: sub?.name || (h.sub || null),
       iconName: h.icone || 'CheckCircle2',
       color: h.cor || '#16A34A',
+      symbolColor: h.corSimbolo || null,
       target: h.tipo === 'value'
         ? Math.max(0.1, Number(String(h.meta).replace(',', '.')) || 1)
         : Math.max(1, Number(h.meta) || 1),
@@ -158,7 +160,8 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
         timesPerMonth: Number(h.vezesMes) || 10,
         customIntervalType: h.intervalo,
         customIntervalDays: Number(h.aCada) || 2,
-        color: h.cor || '#16A34A'
+        color: h.cor || '#16A34A',
+        symbolColor: h.corSimbolo || null
       }
     });
     onClose?.();
@@ -260,14 +263,13 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
           {ehHabito ? (
             <button
               type="button"
-              className="rx-tile solid cr-head-icon-btn"
-              style={{ '--c': h.cor || 'var(--rx-m-habitos)' }}
+              className="cr-head-icon-btn relevo"
               onClick={() => setPickerAberto((v) => !v)}
               aria-expanded={pickerAberto}
               aria-label="Escolher ícone e cor do hábito"
               title="Clique para trocar ícone e cor"
             >
-              <SelectedHabitIcon size={19} />
+              <IconeRelevo icon={SelectedHabitIcon} cor={h.cor || 'var(--rx-m-habitos)'} corSimbolo={h.corSimbolo || undefined} tamanho={36} />
               <span className="cr-head-icon-edit" aria-hidden="true">
                 <Pencil size={9} strokeWidth={2.4} />
               </span>
@@ -313,7 +315,8 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
                   <span className="cr-l" style={{ margin: 0 }}>Cor e ícone do hábito</span>
                   <button type="button" className="rx-btn ghost tiny" style={{ height: 28, padding: '0 10px', fontSize: 12 }} onClick={() => setPickerAberto(false)}>Pronto</button>
                 </div>
-                <div className="cr-colors" role="group" aria-label="Cor do hábito">
+                <span className="cr-l" style={{ margin: '4px 0 0' }}>Cor do fundo</span>
+                <div className="cr-colors" role="group" aria-label="Cor do fundo">
                   {HABIT_COLORS.map((c) => (
                     <button
                       key={c.hex}
@@ -327,19 +330,20 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
                     />
                   ))}
                 </div>
+                <span className="cr-l" style={{ margin: '4px 0 0' }}>Cor do símbolo</span>
+                <SeletorCorSimbolo valor={h.corSimbolo} onChange={(c) => setHab({ corSimbolo: c })} />
                 <div className="cr-icons" role="group" aria-label="Ícone do hábito">
                   {HABIT_ICON_OPTIONS.map(({ name, label, Icon }) => (
                     <button
                       key={name}
                       type="button"
-                      className="cr-icon-opt"
-                      style={{ '--c': h.cor || '#16A34A' }}
+                      className="cr-icon-opt relevo"
                       aria-label={`Ícone ${label}`}
                       aria-pressed={h.icone === name}
                       title={label}
                       onClick={() => setHab({ icone: name })}
                     >
-                      <Icon size={17} strokeWidth={1.9} />
+                      <IconeRelevo icon={Icon} cor={h.cor || '#16A34A'} corSimbolo={h.corSimbolo || undefined} tamanho={32} />
                     </button>
                   ))}
                 </div>

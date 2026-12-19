@@ -1,0 +1,72 @@
+/* Ícones em alto relevo (aprovado pelo usuário em 19/12/2026; protótipo em prototipos/icones-relevo).
+   --c = cor do fundo, --sc = cor do símbolo (opcional, sem ela o símbolo segue o fundo), --s = tamanho. */
+.ic-relevo {
+  --s: 40px;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--s);
+  height: var(--s);
+  border-radius: calc(var(--s) * .3);
+  background: linear-gradient(165deg, color-mix(in oklab, var(--c), #fff 14%) 0%, var(--c) 52%, color-mix(in oklab, var(--c), #000 10%) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .28),
+    inset 0 -1px 0 rgba(0, 0, 0, .12),
+    0 1px 2px rgba(0, 0, 0, .22),
+    0 6px 14px -8px color-mix(in oklab, var(--c), #000 60%);
+}
+.ic-relevo-svg { display: block; width: 60%; height: 60%; overflow: visible; }
+.ic-relevo-svg svg { overflow: visible; }
+
+/* Lista da aba Hábitos: hábito feito fica mais apagado, como antes */
+.hb-row.done .ic-relevo { opacity: .55; filter: saturate(.7); }
+
+/* Painel: o quadrado branco do hábito recebe o ícone em relevo */
+.pv4-tile .ic-relevo { --s: 40px; }
+
+/* Menu lateral: cada módulo com a sua cor de apoio */
+.rx-nav-btn .ic-relevo { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 -1px 0 rgba(0, 0, 0, .12), 0 1px 2px rgba(0, 0, 0, .25); transition: transform .18s cubic-bezier(0.16, 1, 0.3, 1); }
+@media (hover: hover) and (pointer: fine) {
+  .rx-nav-btn:hover .ic-relevo { transform: scale(1.06); }
+}
+
+/* Dock: mantém o movimento de hover existente, troca só o desenho do quadrado */
+.eth-dock-tile.ic-relevo {
+  background: linear-gradient(165deg, color-mix(in oklab, var(--c), #fff 14%) 0%, var(--c) 52%, color-mix(in oklab, var(--c), #000 10%) 100%);
+}
+
+/* Seletores de ícone (criar e editar hábito) */
+.cr-icon-opt.relevo { width: auto; height: auto; padding: 3px; border: 0; border-radius: 12px; background: transparent; }
+.cr-icon-opt.relevo[aria-pressed="true"] { background: transparent; box-shadow: 0 0 0 2px var(--rx-ink); }
+@media (hover: hover) and (pointer: fine) {
+  .cr-icon-opt.relevo:hover { background: color-mix(in srgb, var(--rx-ink) 8%, transparent); }
+}
+.cr-head-icon-btn.relevo { padding: 0; background: transparent; border-radius: 12px; }
+
+/* Cor do símbolo */
+.ic-relevo-cores { align-items: center; }
+.ic-relevo-cores .cr-color-dot { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rx-ink) 28%, transparent); }
+.ic-relevo-cores .cr-color-dot[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 2px var(--rx-violet); }
+.ic-relevo-auto {
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--rx-ink) 9%, transparent);
+  color: var(--rx-ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ic-relevo-auto[aria-pressed="true"] { background: var(--rx-ink); color: var(--rx-bg, #fff); }
+
+/* Celular: a pílula ocupa a própria linha e os 7 pontos ficam juntos, sem sobrar um sozinho */
+@media (max-width: 520px) {
+  .ic-relevo-cores { display: grid; grid-template-columns: repeat(7, 24px); gap: 8px; }
+  .ic-relevo-cores .ic-relevo-auto { grid-column: 1 / -1; justify-self: start; }
+}
+
+@media (prefers-contrast: more) {
+  .ic-relevo { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .4); }
+}

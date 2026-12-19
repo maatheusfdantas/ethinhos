@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Calendar, Check, ChevronDown, ChevronUp, Flame, Minus, Pencil, Plus, RotateCcw, Sparkles, Tag, Trash2, TrendingUp, X } from 'lucide-react';
 import { HABIT_ICON_OPTIONS, getHabitIcon } from '../../utils/habitIcons';
+import { IconeRelevo, coresDoHabito, SeletorCorSimbolo } from '../rx/IconeRelevo';
 import '../../styles/espacos.css';
 import '../../styles/telas.css';
 
@@ -185,7 +186,8 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
       target: Math.max(1, Number(editingHabit.target) || 1),
       periodConfig: {
         ...(editingHabit.periodConfig || {}),
-        color: editingHabit.color || '#16A34A'
+        color: editingHabit.color || '#16A34A',
+        symbolColor: editingHabit.symbolColor || null
       }
     };
     setHabits((prev) => prev.map((x) => (x.id === updated.id ? { ...x, ...updated } : x)));
@@ -347,9 +349,7 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
           : (
             <span className="ring" style={{ '--p': prog }} aria-hidden="true"><span>{prog}%</span></span>
           )}
-        <span className="hb-icon-badge" style={{ '--hb-c': habitColor }} aria-hidden="true">
-          <HabitIcon size={18} strokeWidth={2.1} />
-        </span>
+        <IconeRelevo icon={HabitIcon} cor={habitColor} corSimbolo={coresDoHabito(h).corSimbolo} tamanho={38} />
         <div className="hb-master-tx">
           <div className="t">{h.title}</div>
           <div className="m">
@@ -590,9 +590,7 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
             {activeHabit && detailData ? (
               <>
                 <div className="hb-detail-head">
-                  <span className="hb-detail-icon" style={{ '--hb-c': activeColor }} aria-hidden="true">
-                    <ActiveIcon size={28} strokeWidth={2} />
-                  </span>
+                  <IconeRelevo icon={ActiveIcon} cor={activeColor} corSimbolo={coresDoHabito(activeHabit).corSimbolo} tamanho={52} />
                   <div className="hb-detail-title">
                     <h3>{activeHabit.title}</h3>
                     <div className="hb-detail-meta">
@@ -675,7 +673,8 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
                   onClick={() => setEditingHabit({
                     ...activeHabit,
                     iconName: activeHabit.iconName || activeHabit.icon_name || 'CheckCircle2',
-                    color: activeColor
+                    color: activeColor,
+                    symbolColor: coresDoHabito(activeHabit).corSimbolo || null
                   })}
                 >
                   <Pencil size={16} />
@@ -735,7 +734,7 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
               />
             </div>
             <div className="es-field">
-              <span className="lbl">Cor</span>
+              <span className="lbl">Cor do fundo</span>
               <div className="cr-colors">
                 {HABIT_COLORS.map((c) => (
                   <button
@@ -750,6 +749,13 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
               </div>
             </div>
             <div className="es-field">
+              <span className="lbl">Cor do símbolo</span>
+              <SeletorCorSimbolo
+                valor={editingHabit.symbolColor}
+                onChange={(c) => setEditingHabit({ ...editingHabit, symbolColor: c })}
+              />
+            </div>
+            <div className="es-field">
               <span className="lbl">Ícone ({HABIT_ICON_OPTIONS.length})</span>
               <div className="cr-icons">
                 {HABIT_ICON_OPTIONS.map((opt) => {
@@ -758,13 +764,13 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
                     <button
                       key={opt.name}
                       type="button"
-                      className="cr-icon-opt"
-                      style={{ '--c': editingHabit.color }}
+                      className="cr-icon-opt relevo"
                       aria-pressed={editingHabit.iconName === opt.name}
+                      aria-label={`Ícone ${opt.label}`}
                       title={opt.label}
                       onClick={() => setEditingHabit({ ...editingHabit, iconName: opt.name })}
                     >
-                      <Ic size={16} />
+                      <IconeRelevo icon={Ic} cor={editingHabit.color} corSimbolo={editingHabit.symbolColor || undefined} tamanho={32} />
                     </button>
                   );
                 })}

@@ -14,6 +14,7 @@ import {
   TrendingUp
 } from 'lucide-react';
 import { APPLE_SPRINGS } from '../../utils/applePhysics';
+import { IconeRelevo } from './IconeRelevo';
 
 /**
  * Dock flutuante contextual estilo macOS (Liquid Glass).
@@ -170,9 +171,7 @@ export function EthosDock({
                 transition={reduceMotion ? APPLE_SPRINGS.reduced : APPLE_SPRINGS.ui}
               >
                 <span className="eth-dock-tip" role="tooltip">{item.label}</span>
-                <span className="eth-dock-tile" aria-hidden="true">
-                  <Icon size={20} strokeWidth={2.1} />
-                </span>
+                <IconeRelevo icon={Icon} cor={item.cor} tamanho={44} className="eth-dock-tile" />
                 {item.badge && <span className="eth-dock-badge" aria-hidden="true">{item.badge}</span>}
               </motion.button>
             );

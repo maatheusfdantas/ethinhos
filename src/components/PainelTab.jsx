@@ -34,6 +34,7 @@ import { withWaterToday } from '../utils/healthDay';
 import { loadState as loadFoco } from './rx/focoStore';
 import { calculateDailyWaterTarget } from '../utils/biometricsAndAnalytics';
 import { getHabitIcon } from '../utils/habitIcons';
+import { IconeRelevo, coresDoHabito } from './rx/IconeRelevo';
 import '../styles/painel-v4.css';
 
 const PRIORITY = { Alta: 3, 'Média': 2, Baixa: 1 };
@@ -1065,7 +1066,7 @@ export function PainelTab({
                       aria-label={`${h.completed ? 'Desmarcar' : 'Concluir'} ${h.title}`}
                       onClick={() => toggleHabit(h.id)}
                     >
-                      <HIcon size={26} strokeWidth={2} aria-hidden="true" />
+                      <IconeRelevo icon={HIcon} {...coresDoHabito(h)} tamanho={40} />
                       <span className="t">{h.title}</span>
                     </button>
                   );
