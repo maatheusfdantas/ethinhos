@@ -1036,3 +1036,10 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Fase 5 (decisão do usuário em 20/12/2026): CVV em uma linha discreta, sem bloco vermelho */
+.mh-help-mini { display: flex; align-items: flex-start; gap: 8px; margin: 12px 0 0; font-size: 13px; line-height: 1.45; color: var(--rx-ink-2); }
+.mh-help-mini svg { flex: none; margin-top: 2px; color: var(--rx-ink-3); }
+.mh-help-mini a { color: var(--rx-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.mh-sos-pe { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+.mh-sos-pe .mh-help-mini { margin: 0; flex: 1 1 220px; }

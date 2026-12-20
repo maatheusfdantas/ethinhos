@@ -45,3 +45,30 @@ export function passwordProblem(password) {
   const miss = PASSWORD_RULES.find((r) => !r.test(p));
   return miss ? `A senha precisa de: ${miss.label.toLowerCase()}.` : null;
 }
+
+/**
+ * Fase 5 (decisão do usuário em 20/12/2026): o @ é opcional no cadastro. Quem deixa em branco
+ * recebe um @ montado a partir do nome ("Ana Souza" vira "ana.souza"); o servidor acrescenta
+ * números se ele já estiver em uso. Dá para trocar depois no Perfil.
+ */
+export function usernameDoNome(nome) {
+  const partes = String(nome || '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9\s]/g, ' ')
+    .trim().split(/\s+/).filter(Boolean);
+  let base = partes.length > 1 ? `${partes[0]}.${partes[partes.length - 1]}` : (partes[0] || '');
+  base = base.slice(0, USERNAME_MAX - 4).replace(/[._]+$/, '');
+  if (usernameProblem(base)) base = 'pessoa';
+  return base;
+}
+
+/** Candidatos em ordem: a base e depois a base com 2 a 4 números. */
+export function candidatosDeUsername(base, tentativas = 8, aleatorio = Math.random) {
+  const lista = [base];
+  for (let i = 1; i < tentativas; i += 1) {
+    const digitos = i < 4 ? 2 : i < 6 ? 3 : 4;
+    const n = Math.floor(aleatorio() * 10 ** digitos).toString().padStart(digitos, '0');
+    lista.push(`${base}${n}`);
+  }
+  return lista;
+}

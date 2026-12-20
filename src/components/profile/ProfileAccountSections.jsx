@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import ProfileBiometricsCard from './ProfileBiometricsCard';
+import { normalizeUsername, usernameProblem } from '../../domain/credentials';
 import { SpotifyConnectCard } from './SpotifyConnectCard';
 
 const GOALS = [
@@ -161,6 +162,29 @@ export function ProfileAccountSections({ user, setUser, health, setHealth, showT
     } catch { setAccErr('Não foi possível desconectar agora.'); }
   };
 
+  /* ---------- Seu @ (Fase 5: o @ do cadastro é opcional e pode ser trocado aqui) ---------- */
+  const [arroba, setArroba] = useState(null); // null | { valor, erro, salvando }
+  const salvarArroba = async (e) => {
+    e.preventDefault();
+    const wanted = normalizeUsername(arroba?.valor);
+    const problema = usernameProblem(wanted);
+    if (problema) { setArroba((a) => ({ ...a, erro: problema })); return; }
+    if (wanted === String(user?.username || '').toLowerCase()) { setArroba(null); return; }
+    setArroba((a) => ({ ...a, erro: '', salvando: true }));
+    try {
+      const r = await fetch('/api/auth/username', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: wanted }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { setArroba((a) => ({ ...a, erro: d.error || 'Não foi possível trocar o @ agora.', salvando: false })); return; }
+      if (d.auth?.accessToken) localStorage.setItem('ethos_access_token', d.auth.accessToken);
+      if (d.auth?.refreshToken) localStorage.setItem('ethos_refresh_token', d.auth.refreshToken);
+      setUser?.((u) => ({ ...u, username: d.username || wanted }));
+      setArroba(null);
+      showToast?.(`Seu @ agora é @${d.username || wanted}.`);
+    } catch {
+      setArroba((a) => ({ ...a, erro: 'Não foi possível trocar o @ agora.', salvando: false }));
+    }
+  };
+
   /* ---------- Dados e privacidade ---------- */
   const [exporting, setExporting] = useState(false);
   const exportData = async () => {
@@ -266,6 +290,27 @@ export function ProfileAccountSections({ user, setUser, health, setHealth, showT
         )}
         {accErr && <p className="ps-error" role="alert">{accErr}</p>}
         <SpotifyConnectCard showToast={showToast} />
+      </section>
+
+      <section id="ps-arroba" className="ps-card" aria-labelledby="psArroba">
+        <h3 id="psArroba">Seu @</h3>
+        <p className="ps-muted">É como outras pessoas te encontram na Comunidade.</p>
+        {!arroba ? (
+          <div className="ps-account">
+            <div><b>@{user?.username}</b></div>
+            <button type="button" className="ps-btn ghost" onClick={() => setArroba({ valor: user?.username || '', erro: '', salvando: false })}>Trocar @</button>
+          </div>
+        ) : (
+          <form className="ps-account" onSubmit={salvarArroba} noValidate>
+            <div className="rx-at"><span aria-hidden="true">@</span>
+              <input id="psArrobaIn" aria-label="Novo @" type="text" autoComplete="username" autoCapitalize="none" spellCheck="false" maxLength={21} autoFocus value={arroba.valor}
+                onChange={(e) => setArroba({ ...arroba, valor: e.target.value.replace(/^@+/, ''), erro: '' })} aria-invalid={!!arroba.erro} aria-describedby={arroba.erro ? 'psArrobaErr' : undefined} />
+            </div>
+            <button type="submit" className="ps-btn" disabled={arroba.salvando}>{arroba.salvando ? 'Salvando…' : 'Salvar'}</button>
+            <button type="button" className="ps-btn ghost" onClick={() => setArroba(null)}>Cancelar</button>
+            {arroba.erro && <p id="psArrobaErr" className="ps-error" role="alert" style={{ flexBasis: '100%', margin: 0 }}>{arroba.erro}</p>}
+          </form>
+        )}
       </section>
 
       <section id="ps-seguranca" className="ps-card" aria-labelledby="psSeg">

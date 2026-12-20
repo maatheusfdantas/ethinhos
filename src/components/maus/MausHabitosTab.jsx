@@ -164,12 +164,13 @@ export function MausHabitosTab({ user, showToast }) {
 
   const maior = lista.reduce((m, h) => Math.max(m, tempoLimpo(h.started_at, agora).dias), 0);
   const economia = lista.reduce((s, h) => s + tempoLimpo(h.started_at, agora).dias * (Number(h.cost_per_day) || 0), 0);
+  // Fase 5 (decisão do usuário em 20/12/2026): o CVV vira uma linha discreta, uma vez por tela,
+  // em vez do bloco grande repetido em cima da respiração. O telefone continua a um toque.
   const apoio = (
-    <div className="mh-help">
-      <h3>Se estiver difícil agora</h3>
-      <p>CVV: apoio emocional gratuito e sigiloso, 24 horas, de qualquer telefone.</p>
-      <a className="rx-btn tiny" href="tel:188"><Phone size={14} />Ligar 188</a>
-    </div>
+    <p className="mh-help-mini">
+      <Phone size={14} aria-hidden="true" />
+      <span>Precisa conversar com alguém? <a href="tel:188">Ligar 188 (CVV)</a>, gratuito e sigiloso, 24 horas.</span>
+    </p>
   );
 
   return (
@@ -255,8 +256,9 @@ export function MausHabitosTab({ user, showToast }) {
             {economia > 0 && <p className="rx-sub" style={{ marginTop: 10 }}>{reais(economia)} que deixaram de ser gastos, pelo custo que você informou.</p>}
           </section>
           <section>
+            <h2>Se estiver difícil agora</h2>
+            <button type="button" className="rx-link" style={{ marginTop: 8, paddingLeft: 0 }} onClick={() => setSos('resp')}>Exercícios para passar o impulso</button>
             {apoio}
-            <button type="button" className="rx-link" style={{ marginTop: 12, paddingLeft: 0 }} onClick={() => setSos('resp')}>Exercícios para passar o impulso</button>
           </section>
           <section><h2>Lembrete</h2><p className="rx-sub">“A vitória sobre si mesmo é a maior de todas as conquistas.” Platão</p></section>
         </aside>
@@ -266,7 +268,6 @@ export function MausHabitosTab({ user, showToast }) {
         <div className="rx-overlay" onClick={() => setSos(null)}>
           <div className="rx-dialog" role="dialog" aria-modal="true" aria-labelledby="mh-sos-t" style={{ maxWidth: 520, maxHeight: '90vh', overflowY: 'auto' }} onClick={(e) => e.stopPropagation()}>
             <h2 id="mh-sos-t" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>Para passar o impulso<button type="button" className="rx-link" aria-label="Fechar" onClick={() => setSos(null)}><X size={16} /></button></h2>
-            <div style={{ margin: '10px 0 14px' }}>{apoio}</div>
             <div className="tl-seg" role="group" aria-label="Exercício" style={{ marginBottom: 12 }}>
               {[['resp', 'Respiração'], ['ater', '5-4-3-2-1'], ['onda', 'Onda de 15 min'], ['frio', 'Água fria']].map(([k, l]) => <button key={k} type="button" aria-pressed={sos === k} onClick={() => setSos(k)}>{l}</button>)}
             </div>
@@ -308,7 +309,7 @@ export function MausHabitosTab({ user, showToast }) {
                 <button type="button" className="rx-btn ghost" onClick={() => setFrio({ on: false, s: 30 })}>Recomeçar</button>
               </div>
             </>)}
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 16 }}><button type="button" className="rx-btn ghost" onClick={() => { setSos(null); setResp((r) => ({ ...r, on: false })); }}>Estou melhor, fechar</button></div>
+            <div className="mh-sos-pe">{apoio}<button type="button" className="rx-btn ghost" onClick={() => { setSos(null); setResp((r) => ({ ...r, on: false })); }}>Estou melhor, fechar</button></div>
           </div>
         </div>
       )}

@@ -10,7 +10,7 @@ import { ALL_PERMS } from '../_lib/constants.js';
 import { verifyEmailExistsViaAPI } from '../_lib/email-verify.js';
 import { maskEmailEdge, sendPasswordResetEmailEdge, sendVerificationEmailEdge, sha256Hex } from '../_lib/email.js';
 import { jsonResponse } from '../_lib/http.js';
-import { normalizeUsername, passwordProblem, usernameProblem } from '../../../src/domain/credentials.js';
+import { normalizeUsername, passwordProblem, usernameProblem, usernameDoNome, candidatosDeUsername } from '../../../src/domain/credentials.js';
 import { validateEmail, validatePersonName } from '../../../src/domain/validation.js';
 
 /** Devolve a Response da rota correspondente, ou null se nenhuma rota deste domínio casar. */
@@ -193,14 +193,29 @@ export async function handleAuthRoutes(ctx) {
 
   if (pathname === '/api/auth/register' && method === 'POST') {
     let { name, email } = body;
-    const { username, password } = body;
-    if (!name || !email || !password || !username) {
-      return jsonResponse({ error: 'Preencha nome, e-mail, @ e senha.' }, 400, correlationId, request);
+    const { password } = body;
+    let { username } = body;
+    if (!name || !email || !password) {
+      return jsonResponse({ error: 'Preencha nome, e-mail e senha.' }, 400, correlationId, request);
     }
     // Correção C: nome só com letras; e-mail com formato válido e sem espaços (validação no servidor).
     { const c = validatePersonName(name); if (c.error) return jsonResponse({ error: c.error, field: 'name' }, 400, correlationId, request); name = c.value; }
     { const c = validateEmail(email); if (c.error) return jsonResponse({ error: c.error, field: 'email' }, 400, correlationId, request); email = c.value; }
 
+    // Fase 5: @ opcional. Em branco, monta um @ livre a partir do nome (pode trocar depois no Perfil).
+    const usernameAutomatico = !normalizeUsername(username);
+    if (usernameAutomatico) {
+      const emUso = async (u) => {
+        if (storage.mode === 'd1') return Boolean(await storage.db.prepare('SELECT id FROM users WHERE LOWER(username) = ?').bind(u).first());
+        for (const x of storage.store.users.values()) if (String(x.username).toLowerCase() === u) return true;
+        return false;
+      };
+      username = null;
+      for (const c of candidatosDeUsername(usernameDoNome(name))) {
+        if (!(await emUso(c))) { username = c; break; }
+      }
+      if (!username) return jsonResponse({ error: 'Não conseguimos criar um @ automático. Escolha um @ para a sua conta.', field: 'username' }, 409, correlationId, request);
+    }
     const usernameIssue = usernameProblem(username);
     if (usernameIssue) {
       return jsonResponse({ error: usernameIssue, field: 'username' }, 400, correlationId, request);

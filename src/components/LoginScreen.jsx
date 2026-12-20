@@ -230,7 +230,8 @@ export function LoginScreen({ onLoginSuccess }) {
     if (nameCheck.error) errs.name = nameCheck.error;
     const emailCheckLocal = validateEmail(regEmail);
     if (emailCheckLocal.error) errs.email = emailCheckLocal.error;
-    const uProblem = usernameProblem(regUsername);
+    // Fase 5: o @ é opcional; só valida se a pessoa preencheu.
+    const uProblem = normalizeUsername(regUsername) ? usernameProblem(regUsername) : null;
     if (uProblem) errs.username = uProblem;
     else if (usernameCheck.status === 'invalid') errs.username = usernameCheck.message;
     const pProblem = passwordProblem(regPassword);
@@ -565,12 +566,12 @@ export function LoginScreen({ onLoginSuccess }) {
                 )}
               </div>
               <div className="rx-field">
-                <label htmlFor="rxUser">Seu @ no Ethos</label>
+                <label htmlFor="rxUser">Seu @ no Ethos <span className="rx-opt">(opcional)</span></label>
                 <div className="rx-at"><span aria-hidden="true">@</span>
                   <input id="rxUser" type="text" autoComplete="username" autoCapitalize="none" spellCheck="false" maxLength={21} value={regUsername}
-                    onChange={(e) => { setRegUsername(e.target.value.replace(/^@+/, '')); clearErr('username'); }} placeholder="seu.nome" required aria-invalid={!!fieldErrors.username} aria-describedby="rxUserHint" />
+                    onChange={(e) => { setRegUsername(e.target.value.replace(/^@+/, '')); clearErr('username'); }} placeholder="seu.nome" aria-invalid={!!fieldErrors.username} aria-describedby="rxUserHint" />
                 </div>
-                <span className="hint" id="rxUserHint">Esse será o @ da sua conta. Letras minúsculas, números, ponto e sublinhado.</span>
+                <span className="hint" id="rxUserHint">Se deixar em branco, criamos um a partir do seu nome. Dá para trocar depois no Perfil.</span>
                 {fieldError('username')}
                 {usernameStatus}
               </div>
@@ -600,7 +601,7 @@ export function LoginScreen({ onLoginSuccess }) {
                 <label htmlFor="rxChoose">Seu @ no Ethos</label>
                 <div className="rx-at"><span aria-hidden="true">@</span>
                   <input id="rxChoose" type="text" autoComplete="username" autoCapitalize="none" spellCheck="false" maxLength={21} autoFocus value={chosenUsername}
-                    onChange={(e) => { setChosenUsername(e.target.value.replace(/^@+/, '')); setFieldErrors({}); }} placeholder="seu.nome" required aria-invalid={!!fieldErrors.username} />
+                    onChange={(e) => { setChosenUsername(e.target.value.replace(/^@+/, '')); setFieldErrors({}); }} placeholder="seu.nome" aria-invalid={!!fieldErrors.username} />
                 </div>
                 <span className="hint">Letras minúsculas, números, ponto e sublinhado. De 3 a 20 caracteres.</span>
                 {fieldError('username')}

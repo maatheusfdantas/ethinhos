@@ -86,6 +86,8 @@ describe('Maus hábitos (tela nova)', () => {
     // o apoio continua no cartão "Se estiver difícil agora": CVV visível e exercícios a um toque.
     render(<MausHabitosTab user={user} />);
     expect(screen.getByRole('link', { name: /Ligar 188/ }).getAttribute('href')).toBe('tel:188');
+    // Fase 5: o CVV é uma linha discreta, sem o bloco grande
+    expect(document.querySelector('.mh-help')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Exercícios para passar o impulso' }));
     const d = screen.getByRole('dialog');
     for (const n of ['Respiração', '5-4-3-2-1', 'Onda de 15 min', 'Água fria']) expect(within(d).getByRole('button', { name: n })).toBeTruthy();

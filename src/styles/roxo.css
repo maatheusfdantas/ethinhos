@@ -861,3 +861,9 @@ body.rx-body {
   .es-drawer > div { border-radius: 24px 24px 0 0; }
 }
 @media (prefers-reduced-motion: reduce) { .rx-acts-bg, .rx-acts, .pn-now.live .pn-live::before { animation: none; } }
+
+/* Fase 5 (decisão do usuário em 20/12/2026): @ opcional no cadastro e troca do @ no Perfil */
+.rx-opt { font-weight: 450; color: var(--rx-ink-3); }
+.ps-account .rx-at { flex: 1 1 200px; min-width: 0; }
+.ps-account .rx-at input { flex: 1; min-width: 0; height: 42px; border: 0; background: transparent; color: var(--rx-ink); font: 500 15px var(--rx-font); outline: none; padding: 0 12px 0 2px; }
+.ps-account .rx-at:focus-within { border-color: var(--rx-violet); box-shadow: 0 0 0 3px var(--rx-violet-wash); }

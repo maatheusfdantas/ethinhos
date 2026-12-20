@@ -37,14 +37,23 @@ beforeAll(async () => {
 });
 
 describe('cadastro', () => {
-  it('exige @ válido, disponível e não reservado', async () => {
-    expect((await register({ username: '' })).status).toBe(400);
+  it('@ preenchido precisa ser válido, disponível e não reservado', async () => {
+    // Fase 5 (decisão do usuário em 20/12/2026): @ em branco não é mais erro; ver o teste do @ automático.
     const bad = await register({ username: 'A' });
     expect(bad.status).toBe(400); expect(bad.json.field).toBe('username');
     expect((await register({ username: 'admin' })).json.error).toMatch(/reservado/);
     expect((await register({ username: 'novo_abc' })).json.error).toMatch(/reservado/);
     const taken = await register({ username: 'BIA', email: 'outra@exemplo.com' });
     expect(taken.status).toBe(409); expect(taken.json.error).toMatch(/@ já está em uso/);
+  });
+
+  it('Fase 5: @ em branco vira um @ livre montado a partir do nome', async () => {
+    const r1 = await register({ name: 'Bia Lima', email: 'bia.lima@exemplo.com', username: '' });
+    expect(r1.status).toBe(201);
+    expect(r1.json.username).toBe('bia.lima');
+    const r2 = await register({ name: 'Bia Lima', email: 'bia.lima2@exemplo.com', username: undefined });
+    expect(r2.status).toBe(201);
+    expect(r2.json.username).toMatch(/^bia\.lima\d{2,4}$/);
   });
 
   it('exige senha com 8+ caracteres, maiúscula e especial, e confirmação igual', async () => {
