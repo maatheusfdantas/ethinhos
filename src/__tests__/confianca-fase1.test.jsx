@@ -7,7 +7,7 @@ import { render, screen, fireEvent, act, within } from '@testing-library/react';
 import { porHabito, montarAnalise } from '../components/analise/analiseCalc';
 import { MausHabitosTab, marcos, textoMarco } from '../components/maus/MausHabitosTab';
 import { resumoSemanaTreino } from '../components/treino/TreinoTab';
-import { sleepMinutes } from '../components/PainelTab';
+import { sleepMinutes, toMin } from '../components/PainelTab';
 import { AgendaTab } from '../components/agenda/AgendaTab';
 import { Toast } from '../components/Toast';
 import { TabErrorBoundary } from '../components/TabErrorBoundary';
@@ -80,6 +80,13 @@ describe('Números que não batem (J02, J05, J06)', () => {
     expect(resumoSemanaTreino(4, 1)).toBe('dias treinados (1 agendado)');
     expect(resumoSemanaTreino(0, 2)).toBe('de 2 dias agendados');
     expect(resumoSemanaTreino(1, 1)).toBe('de 1 dia agendado');
+  });
+  it('horário vazio é "sem horário", não meia-noite', () => {
+    expect(toMin(null)).toBeNull();
+    expect(toMin('')).toBeNull();
+    expect(toMin(undefined)).toBeNull();
+    expect(toMin('00:00')).toBe(0);
+    expect(toMin('18:30')).toBe(1110);
   });
   it('J02: 23:15 às 06:30 dá 7 h 15 min exatos', () => {
     const m = sleepMinutes('23:15', '06:30');
@@ -169,9 +176,43 @@ describe('J05 no Painel: o cartão A seguir conta o treino de hoje', () => {
     expect(within(cartao).getByRole('button', { name: 'Abrir na agenda' })).toBeTruthy();
   });
 
+  it('linha do céu mostra o treino, com rótulo de compromisso e treino', async () => {
+    const { PainelTab } = await import('../components/PainelTab');
+    const p = props({
+      events: [{ id: 'e1', title: 'Dentista', date: '2026-12-20', startTime: '14:00', endTime: '15:00' }],
+      workouts: [{ id: 'w1', name: 'Treino A', scheduledDays: [0], scheduledTime: '18:00', exercises: [] }]
+    });
+    // A linha só é desenhada depois de medir a caixa; no jsdom a medida é 0, então simulamos uma tela.
+    const w = Object.getOwnPropertyDescriptor(Element.prototype, 'clientWidth');
+    const h = Object.getOwnPropertyDescriptor(Element.prototype, 'clientHeight');
+    Object.defineProperty(Element.prototype, 'clientWidth', { configurable: true, get: () => 1000 });
+    Object.defineProperty(Element.prototype, 'clientHeight', { configurable: true, get: () => 200 });
+    try {
+      render(<PainelTab {...p} />);
+      expect(screen.getByRole('img', { name: 'Linha do dia com 1 compromisso e 1 treino' })).toBeTruthy();
+      // Às 9h o próximo é o Dentista; o treino aparece sem "feito" (horário vazio não vira meia-noite).
+      expect(screen.getByRole('button', { name: 'Dentista, 14:00, a seguir' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Treino A, 18:00' })).toBeTruthy();
+      expect(screen.queryByText(/Sem compromissos com horário hoje/)).toBeNull();
+    } finally {
+      Object.defineProperty(Element.prototype, 'clientWidth', w);
+      Object.defineProperty(Element.prototype, 'clientHeight', h);
+    }
+  });
+
+  it('aba Agenda de "Hoje" lista o treino em vez de "Agenda livre hoje"', async () => {
+    const { PainelTab } = await import('../components/PainelTab');
+    render(<PainelTab {...props({ workouts: [{ id: 'w1', name: 'Treino A', scheduledDays: [0], scheduledTime: '18:00', exercises: [{}] }] })} />);
+    const cartao = screen.getByTestId('widget-habits');
+    fireEvent.click(within(cartao).getByRole('radio', { name: /^Agenda · 1/ }));
+    expect(within(cartao).queryByText('Agenda livre hoje')).toBeNull();
+    expect(cartao.querySelector('.rx-spine').textContent).toMatch(/18:00Treino ATreino · 1\u00a0exercício/);
+  });
+
   it('treino em outro dia da semana não aparece hoje', async () => {
     const { PainelTab } = await import('../components/PainelTab');
     render(<PainelTab {...props({ workouts: [{ id: 'w1', name: 'Treino B', scheduledDays: [1], scheduledTime: '18:00', exercises: [] }] })} />);
     expect(within(screen.getByTestId('widget-next-event')).getByText('Agenda livre')).toBeTruthy();
+    expect(screen.getByText(/Sem compromissos com horário hoje/)).toBeTruthy();
   });
 });

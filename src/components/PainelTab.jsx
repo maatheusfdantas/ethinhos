@@ -42,8 +42,11 @@ const MOOD_LOG_KEY = 'ethos_mood_log_v1';
 
 const pad = (n) => String(n).padStart(2, '0');
 const localDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const toMin = (t) => {
-  const [h, m] = String(t || '').split(':').map(Number);
+// Horário vazio é "sem horário" (null). Antes virava 0 (meia-noite): item sem término aparecia
+// como feito na linha do céu e nunca como "acontecendo agora".
+export const toMin = (t) => {
+  if (t === null || t === undefined || String(t).trim() === '') return null;
+  const [h, m] = String(t).split(':').map(Number);
   return Number.isFinite(h) ? h * 60 + (m || 0) : null;
 };
 
@@ -282,15 +285,14 @@ export function PainelTab({
     .filter((e) => !e.allDay && toMin(e.startTime) !== null)
     .sort((a, b) => toMin(a.startTime) - toMin(b.startTime));
   const todayWorkouts = (workouts || []).filter((w) => (w.scheduledDays || []).includes(now.getDay()));
-  // J05 no Painel: o treino agendado para hoje também conta no "A seguir" (antes dizia "Agenda livre"
-  // com treino às 18h). A linha do céu continua só com os compromissos da agenda.
+  // J05 no Painel: o treino agendado para hoje também conta no "A seguir", na linha do céu e na aba
+  // Agenda de "Hoje" (antes tudo dizia "Agenda livre" com treino às 18h).
   const treinosHoje = todayWorkouts
     .filter((w) => toMin(w.scheduledTime) !== null)
     .map((w) => ({ id: `treino_${w.id}`, title: w.name, startTime: w.scheduledTime, endTime: null, isWorkout: true, exercicios: (w.exercises || []).length }));
   const timedComTreino = [...timed, ...treinosHoje].sort((a, b) => toMin(a.startTime) - toMin(b.startTime));
   const live = timedComTreino.find((e) => toMin(e.startTime) <= nowMin && nowMin < (toMin(e.endTime) ?? toMin(e.startTime) + 60) && !e.completed);
   const next = timedComTreino.find((e) => toMin(e.startTime) > nowMin && !e.completed);
-  const nextEvento = timed.find((e) => toMin(e.startTime) > nowMin && !e.completed);
   const nextOrLive = live || next || todayEvents.find((e) => !e.completed) || null;
 
   const pending = habits.filter((h) => !h.completed).sort((a, b) => (PRIORITY[b.priority] || 0) - (PRIORITY[a.priority] || 0));
@@ -626,20 +628,26 @@ export function PainelTab({
   const temaClaro = useTemaClaro();
   const periodoCeu = periodoDaAtmosfera(atmoOverride, hr);
 
-  // Linha do agora: só compromissos de hoje com horário (hábitos não têm hora marcada)
-  const eventosLinha = timed.map((e) => {
+  // Linha do agora: compromissos e treinos de hoje com horário (hábitos não têm hora marcada)
+  const eventosLinha = timedComTreino.map((e) => {
     const ini = toMin(e.startTime);
     const fim = toMin(e.endTime) ?? ini + 60;
     return {
       id: e.id || `${e.title}-${e.startTime}`,
       t: ini / 60,
-      titulo: e.title || 'Compromisso',
-      curto: String(e.title || 'Compromisso').split(' ').slice(0, 2).join(' '),
-      cor: 'var(--v6-c-agenda)',
+      titulo: e.title || (e.isWorkout ? 'Treino' : 'Compromisso'),
+      curto: String(e.title || (e.isWorkout ? 'Treino' : 'Compromisso')).split(' ').slice(0, 2).join(' '),
+      cor: e.isWorkout ? 'var(--v6-c-treino)' : 'var(--v6-c-agenda)',
       feito: Boolean(e.completed) || fim <= nowMin
     };
   });
-  const proximoLinhaId = nextEvento ? nextEvento.id || `${nextEvento.title}-${nextEvento.startTime}` : null;
+  const proximoLinhaId = next ? next.id || `${next.title}-${next.startTime}` : null;
+  // Aba Agenda de "Hoje": compromissos do dia e os treinos agendados, em ordem de horário.
+  const agendaHoje = [...todayEvents, ...treinosHoje].sort((a, b) => (toMin(a.startTime) ?? -1) - (toMin(b.startTime) ?? -1));
+  const qtdTreinosLinha = eventosLinha.length - timed.length;
+  const rotuloLinha = eventosLinha.length
+    ? `Linha do dia com ${[timed.length && `${timed.length} ${timed.length === 1 ? 'compromisso' : 'compromissos'}`, qtdTreinosLinha && `${qtdTreinosLinha} ${qtdTreinosLinha === 1 ? 'treino' : 'treinos'}`].filter(Boolean).join(' e ')}`
+    : 'Linha do dia, sem compromissos com horário hoje';
   const depoisDoProximo = next ? timedComTreino.filter((e) => toMin(e.startTime) > toMin(next.startTime) && !e.completed).slice(0, 2) : [];
 
   // Resumo do herói: o que foi feito e o que falta, com dados reais
@@ -904,7 +912,7 @@ export function PainelTab({
           eventos={eventosLinha}
           proximoId={proximoLinhaId}
           onAbrir={() => onSwitchTab?.('calendar')}
-          rotulo={eventosLinha.length ? `Linha do dia com ${eventosLinha.length} compromissos` : 'Linha do dia, sem compromissos com horário hoje'}
+          rotulo={rotuloLinha}
         />
         {eventosLinha.length === 0 && <p className="v6-sp-vazio">Sem compromissos com horário hoje. O que você marcar na agenda aparece nesta linha.</p>}
       </div>
@@ -954,7 +962,7 @@ export function PainelTab({
         <article className="v6-glass v6-card v6-lit v6-in" style={{ '--d': '330ms' }} data-testid="widget-habits" aria-labelledby="v6-hab-t">
           <div className="v6-c-h wrap">
             <h2 className="v6-c-t" id="v6-hab-t">{hojeView === 'habitos' ? 'Hábitos de hoje' : 'Agenda de hoje'}</h2>
-            <span className="v6-sub num">{hojeView === 'habitos' ? (total ? `${doneCount} de ${total}` : '') : todayEvents.length ? `${todayEvents.length}` : ''}</span>
+            <span className="v6-sub num">{hojeView === 'habitos' ? (total ? `${doneCount} de ${total}` : '') : agendaHoje.length ? `${agendaHoje.length}` : ''}</span>
             <span className="v6-end">
               <GlassTabs
                 aria-label="Hoje"
@@ -963,7 +971,7 @@ export function PainelTab({
                 onValueChange={setHojeView}
                 options={[
                   { value: 'habitos', label: 'Hábitos' },
-                  { value: 'agenda', label: `Agenda${todayEvents.length ? ` · ${todayEvents.length}` : ''}` }
+                  { value: 'agenda', label: `Agenda${agendaHoje.length ? ` · ${agendaHoje.length}` : ''}` }
                 ]}
               />
               <button
@@ -1020,14 +1028,13 @@ export function PainelTab({
                 <GlassButton material="tinted" className="bg-[var(--v6-tint)] text-white" iconPosition="start" icon={<Plus aria-hidden="true" />} onClick={() => onOpenAdd?.('habit')}>Criar hábito</GlassButton>
               </div>
             )
-          ) : todayEvents.length ? (
+          ) : agendaHoje.length ? (
             <ol className="rx-spine v6-spine">
-              {[...todayEvents]
-                .sort((a, b) => (toMin(a.startTime) ?? -1) - (toMin(b.startTime) ?? -1))
-                .map((e) => (
+              {agendaHoje.map((e) => (
                   <li key={e.id || `${e.title}-${e.startTime}`} className={e.completed ? 'done' : ''}>
                     <span className="hr num">{e.allDay || !e.startTime ? 'Dia todo' : e.startTime}</span>
                     <span className="tt">{e.title}</span>
+                    {e.isWorkout && <span className="lc">Treino · {e.exercicios}{nbsp}{e.exercicios === 1 ? 'exercício' : 'exercícios'}</span>}
                     {e.location && <span className="lc">{e.location}</span>}
                   </li>
                 ))}
