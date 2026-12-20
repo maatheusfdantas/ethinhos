@@ -1976,3 +1976,636 @@
 :root[data-ui="v6"] body.rx-body .rx-tile:not(.rx-collapse .rx-tile) svg {
   color: #fff;
 }
+
+/* =================== Hábitos v6 (19/12/2026: "siga para a tela de Hábitos no mesmo estilo") ===================
+   Só desenho: a estrutura, os filtros, a lista e o detalhe continuam os mesmos de HabitosTab.jsx. */
+:root[data-ui="v6"] body.rx-body .hb-page {
+  gap: 22px;
+  padding-bottom: 110px;
+  color: var(--v6-label);
+  letter-spacing: -0.006em;
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page :focus-visible {
+  outline: 2px solid var(--v6-tint-text);
+  outline-offset: 2px;
+}
+
+/* cabeçalho */
+.hb-v6-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding-top: 18px;
+}
+
+.hb-v6-h1 {
+  margin: 4px 0 0;
+  font-size: 2.75rem;
+  line-height: 1.04;
+  font-weight: 700;
+  letter-spacing: -0.034em;
+  color: var(--v6-label);
+}
+
+.hb-v6-head .v6-lede {
+  margin-top: 10px;
+}
+
+.hb-v6-novo {
+  flex: none;
+}
+
+/* o "+" flutuante dá lugar ao botão do cabeçalho (fica no código) */
+:root[data-ui="v6"] body.rx-body .hb-fab {
+  display: none;
+}
+
+/* cartões de cima e o detalhe: vidro da v6 */
+:root[data-ui="v6"] body.rx-body .hb-page :is(.hb-carousel-card, .hb-ring-card, .hb-detail-card, .hb-master-col) {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--v6-sep);
+  border-radius: 24px;
+  color: var(--v6-label);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.02)), var(--v6-mat);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
+  box-shadow: var(--v6-shadow-card);
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page :is(.hb-carousel-card, .hb-ring-card) {
+  padding: 18px 20px 20px;
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-carousel-kicker {
+  font-size: 0.9375rem;
+  font-weight: 650;
+  text-transform: none;
+  letter-spacing: -0.01em;
+  color: var(--v6-label);
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-carousel-kicker svg {
+  color: var(--v6-c-habitos);
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-carousel-dot {
+  background: var(--v6-fill);
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-carousel-dot.active {
+  background: var(--v6-label-2);
+}
+
+/* semana: dias soltos, sem caixa em volta; hoje em destaque */
+:root[data-ui="v6"] body.rx-body .hb-page .hb-week-strip {
+  gap: 4px;
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-week-day {
+  padding: 8px 2px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-week-day.today {
+  background: var(--v6-fill-2);
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-week-lbl {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--v6-label-3);
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-week-day.today .hb-week-lbl {
+  color: var(--v6-label);
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-week-dot {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  background: transparent;
+  box-shadow: inset 0 0 0 1.75px var(--v6-label-4);
+  color: var(--v6-label-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-week-day.done .hb-week-dot {
+  background: var(--v6-c-habitos);
+  box-shadow: none;
+  color: #fff;
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page :is(.hb-slide-foot, .hb-kpi span) {
+  font-size: 0.8125rem;
+  color: var(--v6-label-2);
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-kpi {
+  border: 0;
+  border-radius: 14px;
+  background: var(--v6-fill-2);
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-kpi b {
+  font-weight: 650;
+  color: var(--v6-label);
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .tl-cat {
+  color: var(--v6-label);
+}
+
+/* anel do dia */
+:root[data-ui="v6"] body.rx-body .hb-page .hb-ring-wrap {
+  width: 124px;
+  height: 124px;
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-ring-center strong {
+  font-size: 1.625rem;
+  font-weight: 650;
+  color: var(--v6-label);
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-ring-center span,
+:root[data-ui="v6"] body.rx-body .hb-page .hb-ring-caption {
+  color: var(--v6-label-2);
+}
+
+/* área da lista: sem o bloco índigo; filtros soltos e a lista num cartão agrupado */
+:root[data-ui="v6"] body.rx-body .hb-page .hb-stage {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--v6-label);
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-stage-bar {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0 14px;
+}
+
+/* Todos / Pendentes / Feitos como controle segmentado */
+:root[data-ui="v6"] body.rx-body .hb-page .hb-stage-notch {
+  top: 0;
+  gap: 0;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--v6-fill);
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-stage-notch::before,
+:root[data-ui="v6"] body.rx-body .hb-page .hb-stage-notch::after {
+  display: none;
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-notch-tab {
+  height: 30px;
+  padding: 0 12px;
+  gap: 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--v6-label-2);
+  font: 600 0.8125rem var(--rx-font);
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-notch-tab.active {
+  background: var(--v6-thumb);
+  color: var(--v6-label);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14), inset 0 0.5px 0 rgba(255, 255, 255, 0.12);
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-notch-tab span,
+:root[data-ui="v6"] body.rx-body .hb-page .hb-notch-tab.active span {
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  background: none;
+  color: var(--v6-label-3);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-cat-pill {
+  height: 30px;
+  border: 0;
+  background: var(--v6-fill-2);
+  color: var(--v6-label-2);
+  font: 600 0.8125rem var(--rx-font);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-cat-pill.active {
+  background: color-mix(in srgb, var(--v6-tint) 28%, transparent);
+  color: var(--v6-label);
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-master-detail {
+  grid-template-columns: minmax(300px, 1fr) minmax(0, 1.2fr);
+  gap: 20px;
+}
+
+/* lista agrupada, como no Painel */
+:root[data-ui="v6"] body.rx-body .hb-page .hb-master-col {
+  gap: 0;
+  padding: 8px 10px 10px;
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-master-list {
+  gap: 0;
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-master-item {
+  position: relative;
+  grid-template-columns: 28px 36px minmax(0, 1fr) auto;
+  column-gap: 13px;
+  min-height: 64px;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  box-shadow: none;
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-master-item + .hb-master-item {
+  border-top: 0;
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-master-item + .hb-master-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 94px;
+  right: 8px;
+  height: 0.5px;
+  background: var(--v6-sep);
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-master-item.selected {
+  background: var(--v6-fill-2);
+  border: 0;
+  box-shadow: none;
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-master-item.selected::before,
+:root[data-ui="v6"] body.rx-body .hb-page .hb-master-item.selected + .hb-master-item::before {
+  opacity: 0;
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-master-item .t {
+  font-size: 0.9375rem;
+  font-weight: 560;
+  letter-spacing: -0.01em;
+  color: var(--v6-label);
+  text-decoration: none;
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-master-item.done .t {
+  color: var(--v6-label-2);
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-master-item .m {
+  font-size: 0.8125rem;
+  color: var(--v6-label-2);
+}
+
+/* círculo de concluir: aro vazio que se enche de verde */
+:root[data-ui="v6"] body.rx-body .hb-page .hb-master-item .rx-check {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: inset 0 0 0 1.75px var(--v6-label-4);
+  color: transparent;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease, transform 0.15s var(--v6-ease-out);
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-master-item .rx-check svg {
+  width: 15px;
+  height: 15px;
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-master-item .rx-check[aria-pressed="true"],
+:root[data-ui="v6"] body.rx-body .hb-page .hb-master-item.done .rx-check {
+  background: var(--v6-c-habitos);
+  box-shadow: none;
+  color: #fff;
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-master-item .rx-check:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+/* progresso parcial (contador ou valor) */
+:root[data-ui="v6"] body.rx-body .hb-page .hb-master-item .ring {
+  width: 28px;
+  height: 28px;
+  font-size: 0;
+  background: conic-gradient(var(--v6-c-habitos) calc(var(--p) * 1%), var(--v6-fill) 0);
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-master-item .ring::before {
+  inset: 3.5px;
+  background: var(--v6-bg);
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-master-item.done .ic-relevo {
+  opacity: 0.6;
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-acts .step {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--v6-fill-2);
+  color: var(--v6-label);
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-acts .val {
+  min-width: 44px;
+  color: var(--v6-label);
+  font-weight: 600;
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-acts .val small {
+  display: inline;
+  color: var(--v6-label-3);
+}
+
+/* lixeira discreta: só aparece forte ao passar o mouse ou na linha escolhida */
+:root[data-ui="v6"] body.rx-body .hb-page .hb-acts .del {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--v6-label-3);
+  background: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root[data-ui="v6"] body.rx-body .hb-page .hb-master-item:not(.selected):hover {
+    background: color-mix(in srgb, var(--v6-fill-2) 60%, transparent);
+  }
+
+  :root[data-ui="v6"] body.rx-body .hb-page .hb-master-item .hb-acts .del {
+    opacity: 0;
+    transition: opacity 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  }
+
+  :root[data-ui="v6"] body.rx-body .hb-page .hb-master-item:is(:hover, .selected, :focus-within) .hb-acts .del {
+    opacity: 1;
+  }
+
+  :root[data-ui="v6"] body.rx-body .hb-page .hb-acts .del:hover {
+    background: rgba(255, 69, 58, 0.14);
+    color: #FF453A;
+  }
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-stage-fold {
+  margin-top: 6px;
+  padding: 12px 8px 4px;
+  border-top: 0.5px solid var(--v6-sep);
+  color: var(--v6-label-2);
+  font: 600 0.875rem var(--rx-font);
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-stage-empty {
+  border: 0;
+  background: transparent;
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-stage-empty h3 {
+  color: var(--v6-label);
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page :is(.hb-stage-empty p, .hb-stage-sub) {
+  padding: 10px 8px;
+  color: var(--v6-label-2);
+}
+
+/* detalhe do hábito escolhido */
+:root[data-ui="v6"] body.rx-body .hb-page .hb-detail-card {
+  padding: 22px 22px 60px;
+  gap: 18px;
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-detail-title h3 {
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.022em;
+  color: var(--v6-label);
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-detail-cat {
+  background: var(--v6-fill-2);
+  color: var(--v6-label);
+  font-weight: 600;
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-detail-freq {
+  color: var(--v6-label-2);
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-detail-box {
+  border: 0;
+  border-radius: 18px;
+  background: var(--v6-fill-2);
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-detail-box-head {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--v6-label);
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-detail-box-head small,
+:root[data-ui="v6"] body.rx-body .hb-page .hb-mini-cal-wd,
+:root[data-ui="v6"] body.rx-body .hb-page .hb-cons-stats span,
+:root[data-ui="v6"] body.rx-body .hb-page .hb-cons-col span {
+  color: var(--v6-label-3);
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-cal-cell {
+  border-radius: 50%;
+  background: transparent;
+  color: var(--v6-label-2);
+  font-weight: 500;
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-cal-cell.today {
+  border: 0;
+  box-shadow: inset 0 0 0 1.5px var(--v6-label-2);
+  color: var(--v6-label);
+  font-weight: 650;
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-cal-cell.done {
+  background: var(--hb-c, var(--v6-c-habitos));
+  box-shadow: none;
+  color: #fff;
+  font-weight: 650;
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-cons-stats div {
+  background: transparent;
+  padding: 2px 0;
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-cons-stats b {
+  font-size: 1.5rem;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  color: var(--v6-label);
+}
+
+/* barras finas com ponta arredondada, como nos Destaques */
+:root[data-ui="v6"] body.rx-body .hb-page .hb-cons-track {
+  max-width: 8px;
+  height: 64px;
+  padding: 0;
+  background: var(--v6-fill);
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-cons-fill {
+  background: transparent;
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-cons-fill.done {
+  background: var(--hb-c, var(--v6-c-habitos));
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-cons-col span.today {
+  color: var(--v6-label);
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-detail-edit-btn {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--v6-fill);
+  color: var(--v6-label);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root[data-ui="v6"] body.rx-body .hb-page .hb-detail-edit-btn:hover {
+    background: var(--v6-tint);
+    color: #fff;
+    transform: none;
+  }
+}
+
+:root[data-ui="v6"] body.rx-body .hb-page .hb-detail-empty {
+  color: var(--v6-label-2);
+}
+
+@media (max-width: 980px) {
+  :root[data-ui="v6"] body.rx-body .hb-page .hb-master-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  /* botão compacto ao lado do título: o "+" da barra de baixo continua sendo o atalho principal */
+  .hb-v6-head {
+    padding-top: 4px;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .hb-v6-h1 {
+    font-size: 2.125rem;
+  }
+
+  .hb-v6-novo {
+    height: 36px;
+    margin-top: 30px;
+    padding: 0 14px;
+    font-size: 0.875rem;
+  }
+
+  /* anel do dia em linha, sem ocupar uma tela inteira */
+  :root[data-ui="v6"] body.rx-body .hb-page .hb-ring-card {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 18px;
+    padding: 14px 18px;
+  }
+
+  :root[data-ui="v6"] body.rx-body .hb-page .hb-ring-wrap {
+    flex: none;
+    width: 76px;
+    height: 76px;
+  }
+
+  :root[data-ui="v6"] body.rx-body .hb-page .hb-ring-wrap .v6-rings {
+    width: 76px !important;
+    height: 76px !important;
+  }
+
+  :root[data-ui="v6"] body.rx-body .hb-page .hb-ring-wrap .v6-rb {
+    --w: 10px !important;
+  }
+
+  :root[data-ui="v6"] body.rx-body .hb-page .hb-ring-center strong {
+    font-size: 1.125rem;
+  }
+
+  :root[data-ui="v6"] body.rx-body .hb-page .hb-ring-center span {
+    display: none;
+  }
+
+  :root[data-ui="v6"] body.rx-body .hb-page .hb-ring-caption {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--v6-label);
+  }
+
+  :root[data-ui="v6"] body.rx-body .hb-page .hb-stage-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  :root[data-ui="v6"] body.rx-body .hb-page .hb-stage-notch {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  :root[data-ui="v6"] body.rx-body .hb-page .hb-master-item {
+    grid-template-columns: 28px 36px minmax(0, 1fr) auto;
+  }
+
+  :root[data-ui="v6"] body.rx-body .hb-page .hb-master-item .hb-acts {
+    grid-column: auto;
+  }
+
+  :root[data-ui="v6"] body.rx-body .hb-page .hb-week-dot {
+    width: 30px;
+    height: 30px;
+  }
+}

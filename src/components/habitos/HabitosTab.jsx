@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Calendar, Check, ChevronDown, ChevronUp, Flame, Minus, Pencil, Plus, RotateCcw, Sparkles, Tag, Trash2, TrendingUp, X } from 'lucide-react';
 import { HABIT_ICON_OPTIONS, getHabitIcon } from '../../utils/habitIcons';
 import { IconeRelevo, coresDoHabito, SeletorCorSimbolo } from '../rx/IconeRelevo';
+import { AnelUnico } from '../painel/Aneis';
 import '../../styles/espacos.css';
 import '../../styles/telas.css';
 
@@ -315,9 +316,8 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
     };
   }, [activeHabit, historyMap, today, todayIso]);
 
-  const ringRadius = 46;
-  const ringCircumference = 2 * Math.PI * ringRadius;
-  const ringOffset = ringCircumference * (1 - pct / 100);
+  // Cabeçalho da base v6 (aprovada em 19/12/2026): data e resumo real do dia
+  const dataHoje = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()).replace(/^./, (c) => c.toUpperCase());
 
   const linha = (h) => {
     const t = trackOf(h);
@@ -384,6 +384,23 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
 
   return (
     <div className="es hb-page">
+      <header className="hb-v6-head">
+        <div>
+          <div className="v6-date">{dataHoje}</div>
+          <h1 className="hb-v6-h1">Hábitos</h1>
+          <p className="v6-lede">
+            {total > 0 ? (
+              <><b>{feitos} de {total}</b> feitos hoje.{pendentes[0] ? ` Próximo: ${pendentes[0].title}.` : ' Tudo feito por hoje.'}</>
+            ) : 'Crie o primeiro hábito e acompanhe a sequência dia a dia.'}
+          </p>
+        </div>
+        {onOpenAddHabit && (
+          <button type="button" className="v6-btn v6-btn-fill hb-v6-novo" onClick={onOpenAddHabit}>
+            <Plus size={16} strokeWidth={2.4} aria-hidden="true" />Novo hábito
+          </button>
+        )}
+      </header>
+
       {/* Faixa superior: Card rotativo 10s à esquerda + Círculo % à direita */}
       <div className="hb-top-grid">
         <section
@@ -481,29 +498,13 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
         </section>
 
         <section className="es-card hb-ring-card" aria-label="Progresso diário de hábitos">
-          <div className="hb-ring-wrap">
-            <svg viewBox="0 0 112 112" className="hb-ring-svg" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Hábitos feitos hoje">
-              <defs>
-                <linearGradient id="hbRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#7C5CFF" />
-                  <stop offset="100%" stopColor="#4F8BFF" />
-                </linearGradient>
-              </defs>
-              <circle cx="56" cy="56" r={ringRadius} className="hb-ring-track" />
-              <circle
-                cx="56"
-                cy="56"
-                r={ringRadius}
-                className="hb-ring-fill"
-                stroke="url(#hbRingGrad)"
-                strokeDasharray={ringCircumference}
-                strokeDashoffset={ringOffset}
-              />
-            </svg>
-            <div className="hb-ring-center">
-              <strong>{pct}%</strong>
-              <span>feito</span>
-            </div>
+          <div className="hb-ring-wrap" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Hábitos feitos hoje">
+            <AnelUnico valor={pct} tamanho={124} espessura={15} a="var(--v6-rg-hab-a)" b="var(--v6-rg-hab-b)">
+              <div className="hb-ring-center">
+                <strong>{pct}%</strong>
+                <span>feito</span>
+              </div>
+            </AnelUnico>
           </div>
           <p className="hb-ring-caption">{feitos} de {total} hoje</p>
         </section>
