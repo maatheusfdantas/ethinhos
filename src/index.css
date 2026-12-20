@@ -200,9 +200,13 @@ body {
   user-select: none;
 }
 
-button, input, select, textarea {
-  font-family: inherit;
-  color: inherit;
+/* Na camada base: fora dela, esta regra vencia as classes de cor do Tailwind (text-white) e o texto
+   dos botões de vidro herdava a cor do card, escuro sobre roxo no tema claro (avaliações, 20/12/2026). */
+@layer base {
+  button, input, select, textarea {
+    font-family: inherit;
+    color: inherit;
+  }
 }
 
 /* Custom scrollbars */

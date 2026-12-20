@@ -400,7 +400,7 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
           </p>
         </div>
         {onOpenAddHabit && (
-          <GlassButton material="tinted" className="hb-v6-novo bg-[var(--v6-tint)] text-white" iconPosition="start" icon={<Plus strokeWidth={2.4} aria-hidden="true" />} onClick={onOpenAddHabit}>
+          <GlassButton material="tinted" className="hb-v6-novo bg-[var(--v6-tint-btn)] text-white" iconPosition="start" icon={<Plus strokeWidth={2.4} aria-hidden="true" />} onClick={onOpenAddHabit}>
             Novo hábito
           </GlassButton>
         )}
@@ -707,7 +707,7 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
             </div>
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
               <button type="button" className="rx-btn ghost" onClick={() => setValor(null)}>Cancelar</button>
-              <GlassButton type="submit" material="tinted" className="bg-[var(--v6-tint)] text-white" disabled={!quanto}>Somar</GlassButton>
+              <GlassButton type="submit" material="tinted" className="bg-[var(--v6-tint-btn)] text-white" disabled={!quanto}>Somar</GlassButton>
             </div>
           </form>
         </div>
@@ -788,7 +788,7 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
             )}
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 14 }}>
               <button type="button" className="rx-btn ghost" onClick={() => setEditingHabit(null)}>Cancelar</button>
-              <GlassButton type="submit" material="tinted" className="bg-[var(--v6-tint)] text-white">Salvar alterações</GlassButton>
+              <GlassButton type="submit" material="tinted" className="bg-[var(--v6-tint-btn)] text-white">Salvar alterações</GlassButton>
             </div>
           </form>
         </div>

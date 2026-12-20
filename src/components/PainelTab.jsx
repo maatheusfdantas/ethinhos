@@ -885,8 +885,8 @@ export function PainelTab({
               </div>
               <div className="v6-next-acts">
                 {nextOrLive.isWorkout
-                  ? <GlassButton material="tinted" className="bg-[var(--v6-tint)] text-white" onClick={() => onSwitchTab?.('workouts')}>Abrir treino</GlassButton>
-                  : <GlassButton material="tinted" className="bg-[var(--v6-tint)] text-white" onClick={() => onSwitchTab?.('calendar')}>Abrir na agenda</GlassButton>}
+                  ? <GlassButton material="tinted" className="bg-[var(--v6-tint-btn)] text-white" onClick={() => onSwitchTab?.('workouts')}>Abrir treino</GlassButton>
+                  : <GlassButton material="tinted" className="bg-[var(--v6-tint-btn)] text-white" onClick={() => onSwitchTab?.('calendar')}>Abrir na agenda</GlassButton>}
                 <GlassButton material="tinted" className="bg-[var(--v6-fill-2)] text-[var(--v6-label)]" iconPosition="start" icon={<Plus aria-hidden="true" />} onClick={() => onOpenAdd?.('event')}>Novo evento</GlassButton>
               </div>
               {depoisDoProximo.length > 0 && (
@@ -907,7 +907,7 @@ export function PainelTab({
                 </div>
               </div>
               <div className="v6-next-acts">
-                <GlassButton material="tinted" className="bg-[var(--v6-tint)] text-white" iconPosition="start" icon={<Plus aria-hidden="true" />} onClick={() => onOpenAdd?.('event')}>Novo evento</GlassButton>
+                <GlassButton material="tinted" className="bg-[var(--v6-tint-btn)] text-white" iconPosition="start" icon={<Plus aria-hidden="true" />} onClick={() => onOpenAdd?.('event')}>Novo evento</GlassButton>
                 <GlassButton material="tinted" className="bg-[var(--v6-fill-2)] text-[var(--v6-label)]" onClick={() => onSwitchTab?.('calendar')}>Ver semana</GlassButton>
               </div>
             </>
@@ -1034,7 +1034,7 @@ export function PainelTab({
                   <b>Criar o primeiro hábito</b>
                   <small>Comece por algo pequeno, como beber um copo de água ao acordar.</small>
                 </div>
-                <GlassButton material="tinted" className="bg-[var(--v6-tint)] text-white" iconPosition="start" icon={<Plus aria-hidden="true" />} onClick={() => onOpenAdd?.('habit')}>Criar hábito</GlassButton>
+                <GlassButton material="tinted" className="bg-[var(--v6-tint-btn)] text-white" iconPosition="start" icon={<Plus aria-hidden="true" />} onClick={() => onOpenAdd?.('habit')}>Criar hábito</GlassButton>
               </div>
             )
           ) : agendaHoje.length ? (
@@ -1055,7 +1055,7 @@ export function PainelTab({
                 <b>Agenda livre hoje</b>
                 <small>Marque um compromisso e ele entra na linha do agora.</small>
               </div>
-              <GlassButton material="tinted" className="bg-[var(--v6-tint)] text-white" iconPosition="start" icon={<Plus aria-hidden="true" />} onClick={() => onOpenAdd?.('event')}>Novo evento</GlassButton>
+              <GlassButton material="tinted" className="bg-[var(--v6-tint-btn)] text-white" iconPosition="start" icon={<Plus aria-hidden="true" />} onClick={() => onOpenAdd?.('event')}>Novo evento</GlassButton>
             </div>
           )}
         </article>
