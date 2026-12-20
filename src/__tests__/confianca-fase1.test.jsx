@@ -131,3 +131,47 @@ describe('J04: cronômetro do Foco não some ao começar no celular', () => {
     }
   });
 });
+
+describe('J05 no Painel: o cartão A seguir conta o treino de hoje', () => {
+  const props = (extra = {}) => ({
+    habits: [], events: [], workouts: [], tags: [], user: { id: 'u_painel', name: 'Teste' },
+    health: { waterGlasses: 0, waterTarget: 8, sleep: { logged: false } },
+    setHealth: vi.fn(), setHabits: vi.fn(), showToast: vi.fn(), onSwitchTab: vi.fn(), onOpenAdd: vi.fn(), ...extra
+  });
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 20, 9, 0)); // domingo, 9h
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it('mostra o treino das 18h em vez de "Agenda livre" e abre o Treino', async () => {
+    const { PainelTab } = await import('../components/PainelTab');
+    const p = props({ workouts: [{ id: 'w1', name: 'Treino A', scheduledDays: [0], scheduledTime: '18:00', exercises: [{}, {}] }] });
+    render(<PainelTab {...p} />);
+    const cartao = screen.getByTestId('widget-next-event');
+    expect(within(cartao).getByText('Treino A')).toBeTruthy();
+    expect(within(cartao).queryByText('Agenda livre')).toBeNull();
+    expect(cartao.textContent).toMatch(/18:00 · Treino · 2\u00a0exercícios/);
+    fireEvent.click(within(cartao).getByRole('button', { name: 'Abrir treino' }));
+    expect(p.onSwitchTab).toHaveBeenCalledWith('workouts');
+  });
+
+  it('compromisso antes do treino continua sendo o próximo; o treino aparece depois', async () => {
+    const { PainelTab } = await import('../components/PainelTab');
+    const p = props({
+      events: [{ id: 'e1', title: 'Dentista', date: '2026-12-20', startTime: '14:00', endTime: '15:00' }],
+      workouts: [{ id: 'w1', name: 'Treino A', scheduledDays: [0], scheduledTime: '18:00', exercises: [] }]
+    });
+    render(<PainelTab {...p} />);
+    const cartao = screen.getByTestId('widget-next-event');
+    expect(within(cartao).getByText('Dentista')).toBeTruthy();
+    expect(within(cartao).getByText('Treino A')).toBeTruthy();
+    expect(within(cartao).getByRole('button', { name: 'Abrir na agenda' })).toBeTruthy();
+  });
+
+  it('treino em outro dia da semana não aparece hoje', async () => {
+    const { PainelTab } = await import('../components/PainelTab');
+    render(<PainelTab {...props({ workouts: [{ id: 'w1', name: 'Treino B', scheduledDays: [1], scheduledTime: '18:00', exercises: [] }] })} />);
+    expect(within(screen.getByTestId('widget-next-event')).getByText('Agenda livre')).toBeTruthy();
+  });
+});

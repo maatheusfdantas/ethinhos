@@ -281,10 +281,17 @@ export function PainelTab({
   const timed = todayEvents
     .filter((e) => !e.allDay && toMin(e.startTime) !== null)
     .sort((a, b) => toMin(a.startTime) - toMin(b.startTime));
-  const live = timed.find((e) => toMin(e.startTime) <= nowMin && nowMin < (toMin(e.endTime) ?? toMin(e.startTime) + 60) && !e.completed);
-  const next = timed.find((e) => toMin(e.startTime) > nowMin && !e.completed);
-  const nextOrLive = live || next || todayEvents.find((e) => !e.completed) || null;
   const todayWorkouts = (workouts || []).filter((w) => (w.scheduledDays || []).includes(now.getDay()));
+  // J05 no Painel: o treino agendado para hoje também conta no "A seguir" (antes dizia "Agenda livre"
+  // com treino às 18h). A linha do céu continua só com os compromissos da agenda.
+  const treinosHoje = todayWorkouts
+    .filter((w) => toMin(w.scheduledTime) !== null)
+    .map((w) => ({ id: `treino_${w.id}`, title: w.name, startTime: w.scheduledTime, endTime: null, isWorkout: true, exercicios: (w.exercises || []).length }));
+  const timedComTreino = [...timed, ...treinosHoje].sort((a, b) => toMin(a.startTime) - toMin(b.startTime));
+  const live = timedComTreino.find((e) => toMin(e.startTime) <= nowMin && nowMin < (toMin(e.endTime) ?? toMin(e.startTime) + 60) && !e.completed);
+  const next = timedComTreino.find((e) => toMin(e.startTime) > nowMin && !e.completed);
+  const nextEvento = timed.find((e) => toMin(e.startTime) > nowMin && !e.completed);
+  const nextOrLive = live || next || todayEvents.find((e) => !e.completed) || null;
 
   const pending = habits.filter((h) => !h.completed).sort((a, b) => (PRIORITY[b.priority] || 0) - (PRIORITY[a.priority] || 0));
   const completed = habits.filter((h) => h.completed);
@@ -540,11 +547,11 @@ export function PainelTab({
     const slides = [
       nextOrLive && {
         id: 'evento',
-        tag: live ? 'Acontecendo agora' : 'Próximo compromisso',
+        tag: live ? 'Acontecendo agora' : nextOrLive.isWorkout ? 'Próximo treino' : 'Próximo compromisso',
         title: nextOrLive.title,
         detail: `${nextOrLive.startTime || 'Dia inteiro'} · ${countdownText}`,
-        cor: 'var(--rx-m-agenda)',
-        Icon: CalendarClock
+        cor: nextOrLive.isWorkout ? 'var(--rx-m-treino)' : 'var(--rx-m-agenda)',
+        Icon: nextOrLive.isWorkout ? Dumbbell : CalendarClock
       },
       {
         id: 'habitos',
@@ -632,8 +639,8 @@ export function PainelTab({
       feito: Boolean(e.completed) || fim <= nowMin
     };
   });
-  const proximoLinhaId = next ? next.id || `${next.title}-${next.startTime}` : null;
-  const depoisDoProximo = next ? timed.filter((e) => toMin(e.startTime) > toMin(next.startTime) && !e.completed).slice(0, 2) : [];
+  const proximoLinhaId = nextEvento ? nextEvento.id || `${nextEvento.title}-${nextEvento.startTime}` : null;
+  const depoisDoProximo = next ? timedComTreino.filter((e) => toMin(e.startTime) > toMin(next.startTime) && !e.completed).slice(0, 2) : [];
 
   // Resumo do herói: o que foi feito e o que falta, com dados reais
   const faltam = pending.slice(0, 2).map((h) => h.title);
@@ -847,17 +854,22 @@ export function PainelTab({
           {nextOrLive ? (
             <>
               <div className="v6-next-row">
-                <span className="v6-tile lg" style={{ '--c': 'var(--v6-c-agenda)' }}><CalendarDays size={22} aria-hidden="true" /></span>
+                {nextOrLive.isWorkout
+                  ? <span className="v6-tile lg" style={{ '--c': 'var(--v6-c-treino)' }}><Dumbbell size={22} aria-hidden="true" /></span>
+                  : <span className="v6-tile lg" style={{ '--c': 'var(--v6-c-agenda)' }}><CalendarDays size={22} aria-hidden="true" /></span>}
                 <div>
                   <div className="v6-next-t">{nextOrLive.title}</div>
                   <div className="v6-next-s num">
                     {nextOrLive.allDay || !nextOrLive.startTime ? 'Dia inteiro' : `${nextOrLive.startTime}${nextOrLive.endTime ? ` às ${nextOrLive.endTime}` : ''}`}
+                    {nextOrLive.isWorkout ? ` · Treino · ${nextOrLive.exercicios}${nbsp}${nextOrLive.exercicios === 1 ? 'exercício' : 'exercícios'}` : ''}
                     {nextOrLive.location ? ` · ${nextOrLive.location}` : ''}
                   </div>
                 </div>
               </div>
               <div className="v6-next-acts">
-                <GlassButton material="tinted" className="bg-[var(--v6-tint)] text-white" onClick={() => onSwitchTab?.('calendar')}>Abrir na agenda</GlassButton>
+                {nextOrLive.isWorkout
+                  ? <GlassButton material="tinted" className="bg-[var(--v6-tint)] text-white" onClick={() => onSwitchTab?.('workouts')}>Abrir treino</GlassButton>
+                  : <GlassButton material="tinted" className="bg-[var(--v6-tint)] text-white" onClick={() => onSwitchTab?.('calendar')}>Abrir na agenda</GlassButton>}
                 <GlassButton material="tinted" className="bg-[var(--v6-fill-2)] text-[var(--v6-label)]" iconPosition="start" icon={<Plus aria-hidden="true" />} onClick={() => onOpenAdd?.('event')}>Novo evento</GlassButton>
               </div>
               {depoisDoProximo.length > 0 && (
