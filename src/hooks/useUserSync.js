@@ -22,8 +22,9 @@ import { normalizeHabitsForToday, stampProgressDates } from '../utils/habitDay';
  * - Pendências (J02/J12, 20/12/2026): o que mudou e o servidor ainda não confirmou fica listado em
  *   `ethos_sync_pending_<id>`. Na próxima carga esses itens são mantidos (versão do aparelho) e
  *   reenviados, em vez de sumirem da tela. Item só local que NÃO está pendente segue a regra F1.
- * - Falha ao salvar (503, sem internet) não é mais silenciosa: `syncError` fica verdadeiro, a tela
- *   avisa e há nova tentativa automática em 15 s.
+ * - Falha ao salvar (503, sem internet) não é mais silenciosa: `syncError` fica verdadeiro e
+ *   `syncFailSeq` sobe a cada envio feito por uma ação que falhou (a tela avisa a cada vez). Há nova
+ *   tentativa automática em 15 s, sem novo aviso.
  * - Hábitos por dia (proposta 15): num dia novo o progresso de outro dia começa zerado, e toda mudança
  *   de progresso carimba o dia de hoje em `doneDate` (utils/habitDay.js).
  */
@@ -124,6 +125,7 @@ export function useUserSync({
   const [isHydrated, setIsHydrated] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncError, setSyncError] = useState(false);
+  const [syncFailSeq, setSyncFailSeq] = useState(0);
   const syncRetryRef = useRef(null);
   const carriedPendingRef = useRef(null);
   const isHydratedRef = useRef(false);
@@ -268,7 +270,7 @@ export function useUserSync({
   };
 
   /** Envia o que mudou. Chama apiFetch de forma síncrona (o token é lido no momento da chamada). */
-  const flushNow = () => {
+  const flushNow = (isRetry = false) => {
     const { user: u, habits: h, events: e, tags: t, health: hl, workouts: w } = latestRef.current;
     if (!u?.id || !hasLoadedFromServerRef.current) return Promise.resolve();
     const uid = u.id;
@@ -297,12 +299,15 @@ export function useUserSync({
     );
 
     const falhou = () => {
+      console.warn('[Ethos Sync] Não foi possível salvar agora; nova tentativa em 15 s.');
       setSyncError(true);
+      // Cada ação da pessoa que não foi salva gera um aviso; as novas tentativas automáticas, não.
+      if (!isRetry) setSyncFailSeq((n) => n + 1);
       // Nova tentativa sozinha: o que não foi confirmado continua diferente do snapshot.
       if (!syncRetryRef.current) {
         syncRetryRef.current = setTimeout(() => {
           syncRetryRef.current = null;
-          if (latestRef.current.user?.id === uid && hasLoadedFromServerRef.current) chainRef.current = chainRef.current.then(flushNow, flushNow);
+          if (latestRef.current.user?.id === uid && hasLoadedFromServerRef.current) chainRef.current = chainRef.current.then(() => flushNow(true), () => flushNow(true));
         }, 15000);
       }
     };
@@ -399,7 +404,7 @@ export function useUserSync({
     if (syncTimeoutRef.current) clearTimeout(syncTimeoutRef.current);
     syncTimeoutRef.current = setTimeout(() => {
       syncTimeoutRef.current = null;
-      chainRef.current = chainRef.current.then(flushNow, flushNow);
+      chainRef.current = chainRef.current.then(() => flushNow(), () => flushNow());
     }, 400);
 
     return () => {
@@ -428,6 +433,7 @@ export function useUserSync({
     isHydrated,
     isSyncing,
     syncError,
+    syncFailSeq,
     loadUserData,
     resetSyncState
   };

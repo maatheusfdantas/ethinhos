@@ -140,6 +140,10 @@ describe('useUserSync', () => {
     syncOk = false;
     act(() => result.current.setHabits((p) => [...p, H('h_503', 'Água extra')]));
     await waitFor(() => expect(result.current.sync.syncError).toBe(true));
+    const avisos = result.current.sync.syncFailSeq;
+    expect(avisos).toBeGreaterThan(0);
+    act(() => result.current.setHabits((p) => [...p, H('h_503b', 'Outra')]));
+    await waitFor(() => expect(result.current.sync.syncFailSeq).toBe(avisos + 1));
     expect(JSON.parse(localStorage.getItem('ethos_sync_pending_u1')).habits).toContain('h_503');
     syncOk = true;
     act(() => result.current.setHabits((p) => p.map((h) => (h.id === 'h_503' ? { ...h, completed: true } : h))));
