@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Calendar, Check, ChevronDown, ChevronUp, Flame, History, Minus, MoreHorizontal, Pencil, Plus, RotateCcw, Sparkles, Tag, Trash2, TrendingUp, X } from 'lucide-react';
+import { Calendar, CalendarOff, Check, ChevronDown, ChevronUp, Flame, History, Minus, MoreHorizontal, Pencil, Plus, RotateCcw, Sparkles, Sunrise, Tag, Trash2, TrendingUp, X } from 'lucide-react';
+import { comConfig, dataCurta, definirDiaMinimo, ehEssencial, separarHabitos } from '../../domain/pausas';
+import { useDiaMinimo } from '../../hooks/useDiaMinimo';
 import { HABIT_ICON_OPTIONS, getHabitIcon } from '../../utils/habitIcons';
 import { IconeRelevo, coresDoHabito, SeletorCorSimbolo } from '../rx/IconeRelevo';
 import { AnelUnico } from '../painel/Aneis';
@@ -60,7 +62,7 @@ export function periodoTexto(habit) {
   return 'Todo dia';
 }
 
-export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onOpenAddHabit, onLogSubclassEffort, showToast }) {
+export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = null, onOpenAddHabit, onLogSubclassEffort, showToast }) {
   const [cat, setCat] = useState('all');
   const [status, setStatus] = useState('all');
   const [verFeitos, setVerFeitos] = useState(true);
@@ -77,6 +79,15 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
 
   const today = useMemo(() => new Date(), []);
   const todayIso = toIsoDate(today);
+  // Fase 5 (decisão do usuário em 20/12/2026): dia mínimo, folga e "Termina em". A lista do dia mostra
+  // só os hábitos que valem hoje; os outros ficam em "Fora de hoje", sem apagar nada.
+  const diaMinimo = useDiaMinimo(user?.id, todayIso);
+  const grupos = useMemo(() => separarHabitos(todos, todayIso, diaMinimo), [todos, todayIso, diaMinimo]);
+  const habits = grupos.ativos;
+  const foraDeHoje = grupos.folga.length + grupos.encerrados.length + grupos.minimo.length;
+  const [verFora, setVerFora] = useState(false);
+  const [folgaDe, setFolgaDe] = useState(null); // { habit, ate }
+  const [minimoAberto, setMinimoAberto] = useState(null); // { [id]: true }
 
   // Carrossel superior alternando automaticamente a cada 10 segundos
   useEffect(() => {
@@ -171,8 +182,55 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
     await save(habitId, { current: 0, completed: false });
   };
 
+  // Salva o hábito inteiro (o servidor guarda o period_config junto).
+  const salvarHabito = async (updated) => {
+    setHabits((prev) => prev.map((x) => (x.id === updated.id ? { ...x, ...updated } : x)));
+    if (!user) return;
+    try {
+      await fetch(`/api/user/${user.id}/habit`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(updated) });
+    } catch (err) {
+      console.error('Erro ao salvar o hábito:', err);
+    }
+  };
+
+  const tirarFolga = () => {
+    if (!folgaDe) return;
+    const { habit: h, ate } = folgaDe;
+    const valida = ate && ate >= todayIso ? ate : null;
+    setFolgaDe(null);
+    salvarHabito(comConfig(h, { folga: { ate: valida } }));
+    showToast?.(valida ? `"${h.title}" de folga até ${dataCurta(valida)}.` : `"${h.title}" de folga até você voltar.`, () => salvarHabito(h));
+  };
+  const voltarDaFolga = (h) => {
+    salvarHabito(comConfig(h, { folga: null }));
+    showToast?.(`"${h.title}" voltou para hoje.`, () => salvarHabito(h));
+  };
+  const reativar = (h) => {
+    salvarHabito(comConfig(h, { terminaEm: null }));
+    showToast?.(`"${h.title}" voltou para hoje.`, () => salvarHabito(h));
+  };
+
+  const abrirDiaMinimo = () => setMinimoAberto(Object.fromEntries(habits.map((h) => [h.id, ehEssencial(h)])));
+  const ligarDiaMinimo = () => {
+    const sel = minimoAberto || {};
+    const lista = habits;
+    setMinimoAberto(null);
+    for (const h of lista) {
+      const quer = Boolean(sel[h.id]);
+      if (quer !== ehEssencial(h)) salvarHabito(comConfig(h, { essencial: quer }));
+    }
+    definirDiaMinimo(user?.id, todayIso);
+    const pausados = lista.filter((h) => !sel[h.id]).length;
+    showToast?.(pausados === 1 ? '1 hábito pausado hoje. Volta amanhã.' : `${pausados} hábitos pausados hoje. Voltam amanhã.`, () => definirDiaMinimo(user?.id, null));
+  };
+  const desligarDiaMinimo = () => {
+    definirDiaMinimo(user?.id, null);
+    showToast?.('Dia mínimo desligado. Todos os hábitos voltaram para hoje.', () => definirDiaMinimo(user?.id, todayIso));
+  };
+
   const abrirEdicao = (h) => setEditingHabit({
     ...h,
+    terminaEm: h.periodConfig?.terminaEm || '',
     iconName: h.iconName || h.icon_name || 'CheckCircle2',
     color: h.color || h.periodConfig?.color || '#16A34A',
     symbolColor: coresDoHabito(h).corSimbolo || null
@@ -196,8 +254,9 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
   const salvarEdicao = async (e) => {
     e.preventDefault();
     if (!editingHabit || !editingHabit.title.trim()) return;
-    const updated = {
-      ...editingHabit,
+    const { terminaEm, ...resto } = editingHabit;
+    const updated = comConfig({
+      ...resto,
       title: editingHabit.title.trim().slice(0, 40),
       target: Math.max(1, Number(editingHabit.target) || 1),
       periodConfig: {
@@ -205,7 +264,7 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
         color: editingHabit.color || '#16A34A',
         symbolColor: editingHabit.symbolColor || null
       }
-    };
+    }, { terminaEm: terminaEm || null });
     setHabits((prev) => prev.map((x) => (x.id === updated.id ? { ...x, ...updated } : x)));
     setEditingHabit(null);
     showToast?.(`Hábito "${updated.title}" atualizado.`);
@@ -406,6 +465,7 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
                   {h.completed && t !== 'done' && (
                     <button type="button" role="menuitem" onClick={() => { setMenuId(null); zerar(h.id); }}><RotateCcw size={15} aria-hidden="true" />Zerar progresso de hoje</button>
                   )}
+                  <button type="button" role="menuitem" onClick={() => { setMenuId(null); setFolgaDe({ habit: h, ate: '' }); }}><CalendarOff size={15} aria-hidden="true" />Tirar folga</button>
                   <hr />
                   <button type="button" role="menuitem" className="perigo" onClick={() => { setMenuId(null); setApagando(h); }}><Trash2 size={15} aria-hidden="true" />Excluir hábito</button>
                 </div>
@@ -429,15 +489,28 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
           <p className="v6-lede">
             {total > 0 ? (
               <><b>{feitos} de {total}</b> feitos hoje.{pendentes[0] ? ` Próximo: ${pendentes[0].title}.` : ' Tudo feito por hoje.'}</>
-            ) : 'Crie o primeiro hábito e acompanhe a sequência dia a dia.'}
+            ) : todos.length > 0 ? 'Nenhum hábito para hoje. Veja os que estão fora de hoje mais abaixo.' : 'Crie o primeiro hábito e acompanhe a sequência dia a dia.'}
           </p>
         </div>
+        <div className="hb-v6-acts">
+        {!diaMinimo && habits.length >= 2 && (
+          <button type="button" className="rx-btn ghost hb-minimo-btn" onClick={abrirDiaMinimo}><Sunrise size={16} aria-hidden="true" />Dia mínimo</button>
+        )}
         {onOpenAddHabit && (
           <GlassButton material="tinted" className="hb-v6-novo bg-[var(--v6-tint-btn)] text-white" iconPosition="start" icon={<Plus strokeWidth={2.4} aria-hidden="true" />} onClick={onOpenAddHabit}>
             Novo hábito
           </GlassButton>
         )}
+        </div>
       </header>
+
+      {diaMinimo && (
+        <div className="hb-minimo-faixa" role="status">
+          <Sunrise size={18} aria-hidden="true" />
+          <p><b>Dia mínimo ligado.</b> {grupos.minimo.length === 1 ? '1 hábito pausado hoje, volta amanhã.' : `${grupos.minimo.length} hábitos pausados hoje, voltam amanhã.`} Sua sequência não quebra.</p>
+          <button type="button" className="rx-btn ghost tiny" onClick={desligarDiaMinimo}>Desligar</button>
+        </div>
+      )}
 
       {/* Faixa superior: Card rotativo 10s à esquerda + Círculo % à direita */}
       <div className="hb-top-grid">
@@ -582,7 +655,12 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
         <div className="hb-master-detail">
           {/* Coluna esquerda: cards dos hábitos */}
           <div className="hb-master-col">
-            {total === 0 ? (
+            {total === 0 && todos.length > 0 ? (
+              <div className="hb-stage-empty">
+                <h3>Nenhum hábito para hoje</h3>
+                <p>Os seus hábitos estão de folga, encerrados ou pausados pelo dia mínimo. Eles estão logo abaixo.</p>
+              </div>
+            ) : total === 0 ? (
               <div className="hb-stage-empty">
                 <h3>Nenhum hábito ainda</h3>
                 <p>Use o botão “+” no canto inferior direito para criar o primeiro — dá para marcar, contar ou registrar um valor.</p>
@@ -612,6 +690,35 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
                     </button>
                     {verFeitos && <div className="hb-master-list">{concluidos.map(linha)}</div>}
                   </>
+                )}
+              </>
+            )}
+            {foraDeHoje > 0 && (
+              <>
+                <button type="button" className="hb-fold hb-stage-fold" aria-expanded={verFora} onClick={() => setVerFora((v) => !v)}>
+                  <span>Fora de hoje ({foraDeHoje})</span>
+                  {verFora ? <ChevronUp size={17} /> : <ChevronDown size={17} />}
+                </button>
+                {verFora && (
+                  <ul className="hb-fora" aria-label="Hábitos fora de hoje">
+                    {grupos.folga.map((h) => (
+                      <li key={h.id}>
+                        <div><b>{h.title}</b><span>{h.periodConfig?.folga?.ate ? `De folga até ${dataCurta(h.periodConfig.folga.ate)}` : 'De folga até você voltar'}</span></div>
+                        <button type="button" className="rx-btn ghost tiny" onClick={() => voltarDaFolga(h)}>Voltar da folga</button>
+                      </li>
+                    ))}
+                    {grupos.encerrados.map((h) => (
+                      <li key={h.id}>
+                        <div><b>{h.title}</b><span>Terminou em {dataCurta(h.periodConfig?.terminaEm)}</span></div>
+                        <button type="button" className="rx-btn ghost tiny" onClick={() => reativar(h)}>Reativar</button>
+                      </li>
+                    ))}
+                    {grupos.minimo.map((h) => (
+                      <li key={h.id}>
+                        <div><b>{h.title}</b><span>Pausado hoje pelo dia mínimo. Volta amanhã.</span></div>
+                      </li>
+                    ))}
+                  </ul>
                 )}
               </>
             )}
@@ -760,6 +867,46 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
         </div>
       )}
 
+      {folgaDe && (
+        <div className="rx-overlay" onClick={() => setFolgaDe(null)}>
+          <form className="rx-dialog" role="dialog" aria-modal="true" aria-labelledby="hb-folga-t" onClick={(ev) => ev.stopPropagation()} onSubmit={(ev) => { ev.preventDefault(); tirarFolga(); }} style={{ maxWidth: 420 }}>
+            <h2 id="hb-folga-t">Tirar folga de "{folgaDe.habit.title}"?</h2>
+            <p className="rx-sub">Ele sai da lista de hoje sem contar como falha e sem quebrar a sequência. Nada é apagado.</p>
+            <div className="es-field">
+              <label htmlFor="hb-folga-ate">Volta em (opcional)</label>
+              <input id="hb-folga-ate" type="date" className="es-input" min={todayIso} value={folgaDe.ate} onChange={(ev) => setFolgaDe({ ...folgaDe, ate: ev.target.value })} />
+              <span className="rx-sub" style={{ fontSize: 13 }}>Em branco, ele fica de folga até você voltar com ele.</span>
+            </div>
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap', marginTop: 12 }}>
+              <button type="button" className="rx-btn ghost" onClick={() => setFolgaDe(null)}>Cancelar</button>
+              <button type="submit" className="rx-btn">Tirar folga</button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {minimoAberto && (
+        <div className="rx-overlay" onClick={() => setMinimoAberto(null)}>
+          <form className="rx-dialog" role="dialog" aria-modal="true" aria-labelledby="hb-min-t" onClick={(ev) => ev.stopPropagation()} onSubmit={(ev) => { ev.preventDefault(); ligarDiaMinimo(); }} style={{ maxWidth: 440 }}>
+            <h2 id="hb-min-t">Ligar o dia mínimo?</h2>
+            <p className="rx-sub">Num dia difícil, fique só com o essencial. Os outros hábitos pausam só hoje, voltam amanhã e não quebram a sequência.</p>
+            <fieldset className="hb-min-lista">
+              <legend>Quais são essenciais?</legend>
+              {habits.map((h) => (
+                <label key={h.id}>
+                  <input type="checkbox" checked={Boolean(minimoAberto[h.id])} onChange={(ev) => setMinimoAberto({ ...minimoAberto, [h.id]: ev.target.checked })} />
+                  <span>{h.title}</span>
+                </label>
+              ))}
+            </fieldset>
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap', marginTop: 12 }}>
+              <button type="button" className="rx-btn ghost" onClick={() => setMinimoAberto(null)}>Cancelar</button>
+              <button type="submit" className="rx-btn" disabled={!Object.values(minimoAberto).some(Boolean)}>Ligar dia mínimo</button>
+            </div>
+          </form>
+        </div>
+      )}
+
       {editingHabit && (
         <div className="rx-overlay" onClick={() => setEditingHabit(null)}>
           <form className="rx-dialog" role="dialog" aria-modal="true" aria-labelledby="hb-ed-t" onClick={(e) => e.stopPropagation()} onSubmit={salvarEdicao} style={{ maxWidth: 460 }}>
@@ -820,6 +967,11 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
                   );
                 })}
               </div>
+            </div>
+            <div className="es-field">
+              <label htmlFor="hb-ed-fim">Termina em (opcional)</label>
+              <input id="hb-ed-fim" type="date" className="es-input" value={editingHabit.terminaEm || ''} onChange={(e) => setEditingHabit({ ...editingHabit, terminaEm: e.target.value })} />
+              <span className="rx-sub" style={{ fontSize: 13 }}>Depois dessa data ele sai de hoje e fica em "Fora de hoje", com todo o histórico.</span>
             </div>
             {tags.length > 0 && (
               <div className="es-field">

@@ -4041,3 +4041,34 @@
   opacity: 1;
   background: var(--v6-fill-2);
 }
+
+/* Fase 5 (decisão do usuário em 20/12/2026): dia mínimo, folga e "Fora de hoje" na aba Hábitos */
+.hb-v6-acts { display: flex; align-items: center; gap: 10px; flex: none; }
+.hb-minimo-btn { height: 40px; }
+.hb-minimo-faixa {
+  display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 12px 16px;
+  border-radius: 16px; background: var(--rx-amber-wash); color: var(--v6-label, var(--rx-ink));
+}
+.hb-minimo-faixa svg { flex: none; color: var(--rx-amber); }
+.hb-minimo-faixa p { margin: 0; flex: 1; font-size: 14px; line-height: 1.45; }
+.hb-fora { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 8px; }
+.hb-fora li {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 14px; border-radius: 14px; background: var(--rx-wash); border: 1px solid var(--rx-line);
+}
+.hb-fora li div { display: grid; gap: 2px; min-width: 0; }
+.hb-fora li b { font-weight: 600; font-size: 15px; color: var(--v6-label, var(--rx-ink)); }
+.hb-fora li span { font-size: 13px; color: var(--v6-label-2, var(--rx-ink-2)); }
+.hb-min-lista { border: 0; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+.hb-min-lista legend { padding: 0; margin-bottom: 6px; font-weight: 600; font-size: 14px; color: var(--rx-ink-2); }
+.hb-min-lista label {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px;
+  border-radius: 12px; border: 1px solid var(--rx-line); cursor: pointer; font-size: 15px;
+}
+.hb-min-lista input { width: 18px; height: 18px; accent-color: var(--rx-violet); }
+@media (max-width: 760px) {
+  .hb-v6-acts { flex-direction: column-reverse; align-items: flex-end; gap: 8px; margin-top: 30px; }
+  .hb-v6-acts .hb-v6-novo { margin-top: 0; }
+  .hb-minimo-btn { height: 36px; padding: 0 12px; font-size: 0.875rem; }
+  .hb-minimo-faixa { align-items: flex-start; flex-wrap: wrap; }
+}

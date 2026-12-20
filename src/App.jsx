@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 
 import { DesktopSidebar, MobileBottomNav, BrandMark } from './components/Nav';
 import { EthosDock } from './components/rx/EthosDock';
@@ -23,6 +23,9 @@ import { AgendaTab } from './components/agenda/AgendaTab';
 import { AnaliseTab } from './components/analise/AnaliseTab'; // eslint-disable-line no-unused-vars -- tela do lote 2 preservada (proposta 15)
 import { AnaliseProgresso } from './components/analise/AnaliseProgresso';
 import { useRegistroDiario } from './hooks/useRegistroDiario';
+import { useDiaMinimo } from './hooks/useDiaMinimo';
+import { habitosDeHoje } from './domain/pausas';
+import { todayLocal as hojeLocalIso } from './utils/healthDay';
 import { SocialTab } from './components/SocialTab'; // eslint-disable-line no-unused-vars -- tela antiga preservada (proposta 14)
 import { ComunidadeTab } from './components/comunidade/ComunidadeTab';
 import { PerfilTab } from './components/perfil/PerfilTab';
@@ -282,7 +285,12 @@ export function App() {
   });
 
   // Registro de cada dia para a Análise de progresso (proposta 15).
-  useRegistroDiario({ user, habits, health, isHydrated });
+  // Fase 5 (20/12/2026): hábitos de folga, encerrados ou pausados pelo dia mínimo não valem hoje:
+  // saem do Painel e do registro do dia, então não contam como falha nem quebram a sequência.
+  const hojeIso = hojeLocalIso();
+  const diaMinimo = useDiaMinimo(user?.id, hojeIso);
+  const habitosHoje = useMemo(() => habitosDeHoje(habits, hojeIso, diaMinimo), [habits, hojeIso, diaMinimo]);
+  useRegistroDiario({ user, habits: habitosHoje, health, isHydrated });
 
   // Falha ao salvar não fica mais escondida (J12): cada ação que não foi salva gera um aviso.
   useEffect(() => {
@@ -825,7 +833,7 @@ export function App() {
                 sleepRequest={sonoPedido}
                 moodRequest={humorPedido}
                 dadosProntos={isHydrated}
-                habits={habits}
+                habits={habitosHoje}
                 setHabits={setHabits}
                 events={events}
                 workouts={workouts}
