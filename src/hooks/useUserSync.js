@@ -19,6 +19,11 @@ import { normalizeHabitsForToday, stampProgressDates } from '../utils/habitDay';
  *   gera exclusões (isso só acontece por reset de tela, não por ação da pessoa).
  * - Notas e música têm persistência própria (utils/postits.js e o Perfil); a sincronização não as reenvia.
  * - Ao sair da conta, o envio pendente é feito na hora, antes de o token ser apagado.
+ * - Pendências (J02/J12, 20/12/2026): o que mudou e o servidor ainda não confirmou fica listado em
+ *   `ethos_sync_pending_<id>`. Na próxima carga esses itens são mantidos (versão do aparelho) e
+ *   reenviados, em vez de sumirem da tela. Item só local que NÃO está pendente segue a regra F1.
+ * - Falha ao salvar (503, sem internet) não é mais silenciosa: `syncError` fica verdadeiro, a tela
+ *   avisa e há nova tentativa automática em 15 s.
  * - Hábitos por dia (proposta 15): num dia novo o progresso de outro dia começa zerado, e toda mudança
  *   de progresso carimba o dia de hoje em `doneDate` (utils/habitDay.js).
  */
@@ -52,6 +57,51 @@ export function diffCollection(snapshot, list) {
   return { upserts, deletes, blocked };
 }
 
+const pendingKey = (uid) => `ethos_sync_pending_${uid}`;
+
+/** Ids com alteração ainda não confirmada pelo servidor, por coleção. */
+export function readPending(uid) {
+  try {
+    const p = JSON.parse(localStorage.getItem(pendingKey(uid)) || '{}');
+    return p && typeof p === 'object' ? p : {};
+  } catch (_e) {
+    return {};
+  }
+}
+
+/** Calcula as pendências: o que difere do snapshot confirmado, mais as herdadas que ainda existem. */
+export function computePending(snapshots, lists, carried = null) {
+  const out = {};
+  for (const c of COLLECTIONS) {
+    const list = Array.isArray(lists[c.key]) ? lists[c.key] : [];
+    const ids = new Set(diffCollection(snapshots[c.key] || new Map(), list).upserts.map((i) => String(i.id)));
+    if (carried?.[c.key]) {
+      const present = new Set(list.filter((i) => i?.id).map((i) => String(i.id)));
+      for (const id of carried[c.key]) if (present.has(String(id))) ids.add(String(id));
+    }
+    if (ids.size) out[c.key] = [...ids];
+  }
+  return out;
+}
+
+function writePending(uid, pending) {
+  try {
+    if (Object.keys(pending).length) localStorage.setItem(pendingKey(uid), JSON.stringify(pending));
+    else localStorage.removeItem(pendingKey(uid));
+  } catch (_e) {}
+}
+
+/** Junta a lista do servidor com os itens pendentes do aparelho (a versão do aparelho vence para eles). */
+export function mergePending(local, server, pendingIds) {
+  const p = new Set((pendingIds || []).map(String));
+  if (!p.size) return server;
+  const localById = new Map((Array.isArray(local) ? local : []).filter((i) => i?.id).map((i) => [String(i.id), i]));
+  const serverIds = new Set(server.map((i) => String(i?.id)));
+  const added = [...localById.values()].filter((i) => p.has(String(i.id)) && !serverIds.has(String(i.id)));
+  const updated = server.map((i) => (p.has(String(i?.id)) && localById.has(String(i.id)) ? localById.get(String(i.id)) : i));
+  return [...added, ...updated];
+}
+
 function newId(prefix) {
   const rand = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
   return `${prefix}_${rand}`;
@@ -73,6 +123,9 @@ export function useUserSync({
 }) {
   const [isHydrated, setIsHydrated] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
+  const [syncError, setSyncError] = useState(false);
+  const syncRetryRef = useRef(null);
+  const carriedPendingRef = useRef(null);
   const isHydratedRef = useRef(false);
   const syncTimeoutRef = useRef(null);
   const retryTimeoutRef = useRef(null);
@@ -115,6 +168,10 @@ export function useUserSync({
       ...readLocal('health', {})
     });
 
+    // Pendências da sessão anterior. Até o servidor responder, o que muda é comparado com o cache local.
+    carriedPendingRef.current = readPending(uid);
+    snapshotRef.current = { habits: toSnapshot(localHabits), events: toSnapshot(localEvents), tags: toSnapshot(localTags) };
+
     // 1. Cache local para a tela aparecer na hora
     prevHabitsRef.current = localHabits;
     setHabits(localHabits);
@@ -133,12 +190,21 @@ export function useUserSync({
       const serverTags = Array.isArray(data.tags) ? data.tags : [];
       const serverWorkouts = Array.isArray(data.workouts) ? data.workouts : [];
 
+      // Itens alterados aqui e ainda não confirmados pelo servidor continuam na tela e são reenviados.
+      const pending = readPending(uid);
+      const latestHabits = normalizeHabitsForToday(readLocal('habits', []));
+      const latestEvents = readLocal('events', []);
+      const latestTags = readLocal('tags', []);
+      const mergedHabits = mergePending(latestHabits, serverHabits, pending.habits);
+      const mergedEvents = mergePending(latestEvents, serverEvents, pending.events);
+      const mergedTags = mergePending(latestTags, serverTags, pending.tags);
+
       // Itens que só existem neste aparelho: guardados à parte, não reenviados nem apagados.
       const localOnly = (local, server) => {
         const ids = new Set(server.map((i) => String(i?.id)));
         return (Array.isArray(local) ? local : []).filter((i) => i?.id && !ids.has(String(i.id)));
       };
-      const orphans = { habits: localOnly(localHabits, serverHabits), events: localOnly(localEvents, serverEvents), tags: localOnly(localTags, serverTags) };
+      const orphans = { habits: localOnly(localHabits, mergedHabits), events: localOnly(localEvents, mergedEvents), tags: localOnly(localTags, mergedTags) };
       if (orphans.habits.length || orphans.events.length || orphans.tags.length) {
         try {
           const key = `ethos_unsynced_backup_${uid}`;
@@ -158,18 +224,19 @@ export function useUserSync({
       );
 
       snapshotRef.current = { habits: toSnapshot(serverHabits), events: toSnapshot(serverEvents), tags: toSnapshot(serverTags) };
-      const habitsHoje = normalizeHabitsForToday(serverHabits);
+      carriedPendingRef.current = null;
+      const habitsHoje = normalizeHabitsForToday(mergedHabits);
       prevHabitsRef.current = habitsHoje;
       setHabits(habitsHoje);
-      setEvents(serverEvents);
-      setTags(serverTags);
+      setEvents(mergedEvents);
+      setTags(mergedTags);
       setWorkouts(mergedWorkouts);
       setHealth(mergedHealth);
 
       try {
-        localStorage.setItem(`ethos_habits_${uid}`, JSON.stringify(serverHabits));
-        localStorage.setItem(`ethos_events_${uid}`, JSON.stringify(serverEvents));
-        localStorage.setItem(`ethos_tags_${uid}`, JSON.stringify(serverTags));
+        localStorage.setItem(`ethos_habits_${uid}`, JSON.stringify(mergedHabits));
+        localStorage.setItem(`ethos_events_${uid}`, JSON.stringify(mergedEvents));
+        localStorage.setItem(`ethos_tags_${uid}`, JSON.stringify(mergedTags));
         localStorage.setItem(`ethos_workouts_${uid}`, JSON.stringify(mergedWorkouts));
         localStorage.setItem(`ethos_health_${uid}`, JSON.stringify(mergedHealth));
         if (Array.isArray(data.badHabits) && data.badHabits.length > 0) {
@@ -229,10 +296,23 @@ export function useUserSync({
       )
     );
 
+    const falhou = () => {
+      setSyncError(true);
+      // Nova tentativa sozinha: o que não foi confirmado continua diferente do snapshot.
+      if (!syncRetryRef.current) {
+        syncRetryRef.current = setTimeout(() => {
+          syncRetryRef.current = null;
+          if (latestRef.current.user?.id === uid && hasLoadedFromServerRef.current) chainRef.current = chainRef.current.then(flushNow, flushNow);
+        }, 15000);
+      }
+    };
+
     return (async () => {
       try {
         const res = await syncReq;
         const deleted = await Promise.all(deleteReqs);
+        if (!res.ok || deleted.some((d) => !d.ok)) falhou();
+        else setSyncError(false);
         if (res.ok) {
           let skipped = null;
           try {
@@ -250,8 +330,11 @@ export function useUserSync({
         for (const d of deleted) if (d.ok) snapshotRef.current[d.key].delete(String(d.id));
       } catch (_err) {
         // Conexão instável: o que não foi confirmado continua diferente do snapshot e vai no próximo envio.
+        falhou();
       } finally {
         setIsSyncing(false);
+        const cur = latestRef.current;
+        if (cur.user?.id === uid) writePending(uid, computePending(snapshotRef.current, { habits: cur.habits, events: cur.events, tags: cur.tags }));
       }
     })();
   };
@@ -297,6 +380,7 @@ export function useUserSync({
       localStorage.setItem(`ethos_health_${uid}`, JSON.stringify(health));
       localStorage.setItem(`ethos_workouts_${uid}`, JSON.stringify(workouts));
     } catch (_e) {}
+    writePending(uid, computePending(snapshotRef.current, { habits, events, tags }, hasLoadedFromServerRef.current ? null : carriedPendingRef.current));
 
     // Sem carga confirmada do servidor, nada é enviado.
     if (!hasLoadedFromServerRef.current) return;
@@ -331,6 +415,9 @@ export function useUserSync({
       flushNow();
     }
     if (retryTimeoutRef.current) clearTimeout(retryTimeoutRef.current);
+    if (syncRetryRef.current) clearTimeout(syncRetryRef.current);
+    syncRetryRef.current = null;
+    setSyncError(false);
     isHydratedRef.current = false;
     setIsHydrated(false);
     hasLoadedFromServerRef.current = false;
@@ -340,6 +427,7 @@ export function useUserSync({
   return {
     isHydrated,
     isSyncing,
+    syncError,
     loadUserData,
     resetSyncState
   };

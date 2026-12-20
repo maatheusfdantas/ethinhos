@@ -237,7 +237,7 @@ export function App() {
   };
 
   // Sincronização e hidratação segura do usuário via hook modular
-  const { loadUserData, resetSyncState, isHydrated } = useUserSync({
+  const { loadUserData, resetSyncState, isHydrated, syncError } = useUserSync({
     user,
     setUser,
     habits,
@@ -254,6 +254,11 @@ export function App() {
 
   // Registro de cada dia para a Análise de progresso (proposta 15).
   useRegistroDiario({ user, habits, health, isHydrated });
+
+  // Falha ao salvar não fica mais escondida (J12): avisa uma vez a cada sequência de falhas.
+  useEffect(() => {
+    if (syncError) showToast('Não foi possível salvar agora. O registro ficou neste aparelho e tentaremos de novo em instantes.');
+  }, [syncError]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Espaços profissionais: perfil da conta (o menu só muda; o servidor confere tudo a cada pedido).
   const { pro: proInfo } = useProEspaco(user);
