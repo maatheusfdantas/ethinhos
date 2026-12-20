@@ -33,12 +33,15 @@ import '../styles/painel-v4.css';
 import { Aneis, AnelUnico } from './painel/Aneis';
 import { Ceu, LinhaDoAgora, periodoDaAtmosfera } from './painel/LinhaDoAgora';
 import { useTemaClaro } from './painel/useTemaClaro';
+import { EssencialHoje, semanaEssencial } from './painel/EssencialHoje';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 
 const PRIORITY = { Alta: 3, 'Média': 2, Baixa: 1 };
 const BENTO_PREFS_KEY = 'ethos_painel_bento_v1';
 const VITALITY_HIST_KEY = 'ethos_vitality_history_v1';
 const MOOD_LOG_KEY = 'ethos_mood_log_v1';
+// Mesmo histórico diário que a tela Hábitos grava ({ id do hábito: [datas] })
+const HABIT_HISTORY_KEY = 'ethos_habit_history_v1';
 
 const pad = (n) => String(n).padStart(2, '0');
 const localDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -180,6 +183,25 @@ function loadVitalityHistory() {
   }
 }
 
+function loadHabitHistory() {
+  try {
+    const raw = window.localStorage.getItem(HABIT_HISTORY_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+// Fase 3: o Modo Essencial só abre pela prévia (?prototipo=essencial) até o usuário aprovar.
+function prototipoEssencialAtivo() {
+  try {
+    return new URLSearchParams(window.location.search).get('prototipo') === 'essencial';
+  } catch {
+    return false;
+  }
+}
+
 function loadMoodLog() {
   try {
     const raw = window.localStorage.getItem(MOOD_LOG_KEY);
@@ -232,6 +254,9 @@ export function PainelTab({
       : MODE_PRESETS.padrao.widgets
   );
   const [personalizing, setPersonalizing] = useState(false);
+  const [essencial] = useState(prototipoEssencialAtivo);
+  const [maisAberto, setMaisAberto] = useState(false);
+  const [habitHistory, setHabitHistory] = useState(loadHabitHistory);
   const [dragId, setDragId] = useState(null);
 
   // Modais e pedidos externos vindos do Dock
@@ -431,11 +456,12 @@ export function PainelTab({
     if (user) api(`/api/user/${user.id}/health`, 'POST', h);
   };
 
-  const addWater = () => {
+  const addWater = (n) => {
+    const qtd = Number.isInteger(n) && n > 0 ? n : 1;
     const before = health?.waterGlasses || 0;
-    const after = before + 1;
+    const after = before + qtd;
     saveHealth({ ...health, waterGlasses: after });
-    showToast?.(`+1 copo de água (${after} de ${waterTarget})`, () => saveHealth({ ...health, waterGlasses: before }));
+    showToast?.(`+${qtd} ${qtd === 1 ? 'copo' : 'copos'} de água (${after} de ${waterTarget})`, () => saveHealth({ ...health, waterGlasses: before }));
   };
 
   useEffect(() => {
@@ -469,11 +495,27 @@ export function PainelTab({
     }
   };
 
+  // Grava o dia no histórico que a tela Hábitos já usa, para a semana do Painel ser a mesma.
+  const registrarDiaDoHabito = (id, feito) => {
+    setHabitHistory((prev) => {
+      const lista = Array.isArray(prev[id]) ? prev[id] : [];
+      const nova = feito ? (lista.includes(todayStr) ? lista : [...lista, todayStr]) : lista.filter((d) => d !== todayStr);
+      const next = { ...prev, [id]: nova };
+      try {
+        window.localStorage.setItem(HABIT_HISTORY_KEY, JSON.stringify(next));
+      } catch {
+        // ignora erro de quota
+      }
+      return next;
+    });
+  };
+
   const toggleHabit = (id) => {
     const h = habits.find((x) => x.id === id);
     const nextCompleted = h ? !h.completed : true;
     const nextCurrent = nextCompleted ? (h?.target || 1) : 0;
     setHabits((prev) => prev.map((x) => (x.id === id ? { ...x, completed: nextCompleted, current: nextCurrent } : x)));
+    registrarDiaDoHabito(id, nextCompleted);
     if (nextCompleted) maybeAskSubclass(h);
     showToast?.(nextCompleted ? `Hábito "${h?.title || 'Rotina'}" concluído` : `Hábito "${h?.title || 'Rotina'}" desmarcado`, () => toggleHabit(id));
     if (user) {
@@ -820,11 +862,51 @@ export function PainelTab({
     return null;
   };
 
+  // ---------- Modo Essencial (protótipo da Fase 3) ----------
+  const semanaEss = semanaEssencial(habitHistory, total, now, doneCount);
+  const treinoSemHora = todayWorkouts.find((w) => toMin(w.scheduledTime) === null);
+  const proximoEss = nextOrLive
+    ? {
+        titulo: nextOrLive.title || (nextOrLive.isWorkout ? 'Treino' : 'Compromisso'),
+        hora: nextOrLive.allDay || !nextOrLive.startTime ? 'Dia todo' : nextOrLive.startTime,
+        quando: live ? 'agora' : toMin(nextOrLive.startTime) !== null ? countdownText : '',
+        treino: Boolean(nextOrLive.isWorkout)
+      }
+    : treinoSemHora
+      ? { titulo: treinoSemHora.name || 'Treino', hora: 'Hoje', quando: '', treino: true }
+      : null;
+  const EnvoltorioMais = essencial ? 'div' : React.Fragment;
+  const envoltorioProps = essencial ? { id: 'ess-mais-conteudo', className: 'ess-mais-conteudo', 'data-testid': 'ess-mais-conteudo' } : {};
+
   return (
-    <div className="pn-bento-root pv6" data-atmo={activeAtmo} data-mode={mode}>
+    <div className={`pn-bento-root pv6${essencial ? ' ess' : ''}`} data-atmo={activeAtmo} data-mode={essencial ? 'essencial' : mode}>
       <Ceu periodo={periodoCeu} claro={temaClaro} />
 
+      {essencial && (
+        <EssencialHoje
+          data={dateCap}
+          saudacao={`${greet}${firstName ? `, ${firstName}` : ''}`}
+          resumo={ledeResto}
+          feitos={doneCount}
+          total={total}
+          habitos={habitsShown}
+          totalHabitos={habits.length}
+          catOf={catOf}
+          onToggle={toggleHabit}
+          agua={{ copos: waterGlasses, meta: waterTarget, ml: glassMl }}
+          onAgua={addWater}
+          onEditarAgua={openWaterEdit}
+          proximo={proximoEss}
+          semana={semanaEss}
+          maisAberto={maisAberto}
+          onMais={() => setMaisAberto((v) => !v)}
+          onSwitchTab={onSwitchTab}
+          onOpenAdd={onOpenAdd}
+        />
+      )}
+
       {/* Herói direto no céu: data, saudação e o resumo do dia */}
+      {!essencial && (
       <div className="v6-hero">
         <div className="v6-hero-tx">
           <div className="v6-date v6-in">{dateCap}</div>
@@ -927,7 +1009,10 @@ export function PainelTab({
           </article>
         )}
       </div>
+      )}
 
+      {(!essencial || maisAberto) && (
+      <EnvoltorioMais {...envoltorioProps}>
       {!agendaVazia && (
       <div className="v6-in" style={{ '--d': '220ms' }}>
         <LinhaDoAgora
@@ -982,7 +1067,8 @@ export function PainelTab({
           </div>
         </article>
 
-        {/* HÁBITOS DE HOJE · alterna com a agenda do dia */}
+        {/* HÁBITOS DE HOJE · alterna com a agenda do dia (no Essencial já está no topo) */}
+        {!essencial && (
         <article className="v6-glass v6-card v6-lit v6-in" style={{ '--d': '330ms' }} data-testid="widget-habits" aria-labelledby="v6-hab-t">
           <div className="v6-c-h wrap">
             <h2 className="v6-c-t" id="v6-hab-t">{hojeView === 'habitos' ? 'Hábitos de hoje' : 'Agenda de hoje'}</h2>
@@ -1074,6 +1160,7 @@ export function PainelTab({
             </div>
           )}
         </article>
+        )}
       </div>
 
       {/* DESTAQUES: água e sono sempre; treino, foco e humor pelo modo ou por Personalizar */}
@@ -1133,7 +1220,8 @@ export function PainelTab({
       )}
 
       <div className="v6-grid v6-hls">
-        {/* ÁGUA */}
+        {/* ÁGUA (no Essencial já está no topo) */}
+        {!essencial && (
         <article className="v6-glass v6-hl v6-lit" style={{ '--c': 'var(--v6-c-agua)' }} aria-labelledby="v6-agua-t">
           <div className="v6-hl-h"><Droplets size={17} aria-hidden="true" /><span id="v6-agua-t">Água</span><span className="v6-hl-time">hoje</span></div>
           <div className="v6-hl-v num">{litersTxt}<small>L</small></div>
@@ -1164,6 +1252,7 @@ export function PainelTab({
             </div>
           </div>
         </article>
+        )}
 
         {/* SONO */}
         <article className="v6-glass v6-hl v6-lit" style={{ '--c': 'var(--v6-c-sono)' }} aria-labelledby="v6-sono-t">
@@ -1206,6 +1295,8 @@ export function PainelTab({
 
         {orderedExtras.map(renderWidget)}
       </div>
+      </EnvoltorioMais>
+      )}
 
       {/* Modal de Sono (acionado pelo Dock) */}
       {sleepEdit && (

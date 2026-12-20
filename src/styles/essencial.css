@@ -1,0 +1,388 @@
+/* Modo Essencial (Fase 3, protótipo). Só tokens --v6-* já existentes; nenhuma cor nova.
+   Decisões do usuário em 20/12/2026: hábitos primeiro, água, agenda em uma linha, semana em
+   7 marcas retas, céu em faixa fina; anéis e o resto do Painel em "Mais do seu dia". */
+
+/* faixa fina de céu: o mesmo céu da hora, com o horizonte bem mais alto */
+.pv6.ess .v6-scene {
+  --hz: 230px;
+  --sun-y: 150px;
+  height: 460px;
+}
+
+.pv6.ess > :is(.ess-topo, .ess-grid, .ess-mais, .ess-mais-conteudo) {
+  position: relative;
+  z-index: 1;
+}
+
+.ess-topo {
+  padding-top: 2px;
+}
+
+.ess-h {
+  margin: 4px 0 0;
+  font-size: 2.25rem;
+  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: -0.032em;
+  color: var(--v6-label);
+}
+
+.ess-lede {
+  margin: 8px 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--v6-label-2);
+  text-wrap: pretty;
+}
+
+.ess-lede b {
+  color: var(--v6-label);
+  font-weight: 600;
+}
+
+.ess-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  grid-template-areas:
+    'hab agua'
+    'hab ag'
+    'hab sem';
+  grid-template-rows: auto auto 1fr;
+  gap: 16px 20px;
+  align-items: start;
+  margin-top: 26px;
+}
+
+.ess-hab { grid-area: hab; }
+.ess-agua { grid-area: agua; }
+.ess-agenda { grid-area: ag; }
+.ess-semana { grid-area: sem; }
+
+.ess-grid > .v6-card {
+  padding-bottom: 20px;
+}
+
+/* telas largas: hábitos | água | semana, com a agenda numa linha embaixo das duas */
+@media (min-width: 1280px) {
+  .ess-grid {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 3fr);
+    grid-template-areas:
+      'hab agua sem'
+      'hab ag ag';
+    grid-template-rows: auto 1fr;
+  }
+
+  .ess-agua,
+  .ess-semana {
+    align-self: stretch;
+  }
+
+  .ess-semana {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ess-semana .ess-sem-f {
+    margin-top: auto;
+    padding-top: 12px;
+  }
+}
+
+/* hábitos: nome por inteiro e caixa de 48 px para o dedão */
+.ess-row {
+  min-height: 68px;
+}
+
+.ess-row + .ess-row::before {
+  left: 57px;
+}
+
+.ess-row .v6-r-t {
+  font-size: 1.0625rem;
+}
+
+.ess-row .v6-r-s {
+  font-size: 0.875rem;
+}
+
+.v6-check.ess-check {
+  width: 48px;
+  height: 48px;
+  margin: -6px -8px -6px 0;
+}
+
+.v6-check.ess-check::after,
+.v6-check.ess-check::before {
+  inset: 7px;
+}
+
+.v6-check.ess-check svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* água: barra reta e dois toques */
+.ess-agua .v6-c-t {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ess-agua .v6-c-t svg {
+  color: var(--v6-c-agua);
+}
+
+.ess-agua-v {
+  margin-top: 12px;
+  font-size: 0.9375rem;
+  color: var(--v6-label-2);
+}
+
+.ess-agua-v b {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--v6-label);
+  margin-right: 2px;
+}
+
+.ess-bar {
+  position: relative;
+  height: 10px;
+  margin-top: 10px;
+  border-radius: 999px;
+  background: var(--v6-fill);
+  overflow: hidden;
+}
+
+.ess-bar > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--v6-rg-agua-a), var(--v6-rg-agua-b));
+  transition: width 0.45s var(--v6-ease-out);
+}
+
+.ess-agua-acts {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.ess-agua-acts > * {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 48px;
+  padding-inline: 10px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* agenda em uma linha */
+.ess-agenda {
+  --r: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  margin: 0;
+  padding: 10px 14px 10px 12px;
+  font: inherit;
+  text-align: left;
+  color: var(--v6-label);
+  cursor: pointer;
+}
+
+.ess-agenda.livre {
+  cursor: default;
+}
+
+.ess-agenda > svg {
+  flex: none;
+  color: var(--v6-label-3);
+}
+
+.ess-agenda .v6-tile {
+  --s: 32px;
+}
+
+.ess-ag-tx {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.ess-ag-t {
+  min-width: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ess-ag-s {
+  font-size: 0.875rem;
+  color: var(--v6-label-2);
+}
+
+/* semana em 7 marcas retas */
+.ess-marcas {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ess-m {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.ess-m-b {
+  position: relative;
+  width: 14px;
+  height: 52px;
+  border-radius: 7px;
+  background: var(--v6-fill);
+  overflow: hidden;
+}
+
+.ess-m-b > i {
+  position: absolute;
+  inset: auto 0 0 0;
+  background: var(--v6-c-habitos);
+  transition: height 0.45s var(--v6-ease-out);
+}
+
+.ess-m.parcial .ess-m-b > i {
+  background: color-mix(in oklab, var(--v6-c-habitos) 62%, transparent);
+}
+
+.ess-m.futuro .ess-m-b {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--v6-sep);
+}
+
+.ess-m.hoje .ess-m-b {
+  box-shadow: 0 0 0 2px var(--v6-bg), 0 0 0 3.5px var(--v6-tint-text);
+}
+
+.ess-m-l {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--v6-label-3);
+}
+
+.ess-m.hoje .ess-m-l {
+  color: var(--v6-tint-text);
+}
+
+.ess-sem-f {
+  margin: 12px 0 0;
+  font-size: 0.875rem;
+  color: var(--v6-label-2);
+}
+
+.ess-sem-f b {
+  color: var(--v6-label);
+}
+
+/* "Mais do seu dia": o resto do Painel, inteiro, logo abaixo */
+.ess-mais {
+  --r: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin: 22px 0 0;
+  padding: 14px 18px;
+  font: inherit;
+  text-align: left;
+  color: var(--v6-label);
+  cursor: pointer;
+}
+
+.ess-mais span {
+  display: grid;
+  gap: 2px;
+}
+
+.ess-mais b {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.ess-mais small {
+  font-size: 0.875rem;
+  color: var(--v6-label-2);
+}
+
+.ess-mais-ic {
+  flex: none;
+  color: var(--v6-label-2);
+  transition: transform 0.3s var(--v6-ease-out);
+}
+
+.ess-mais[aria-expanded="true"] .ess-mais-ic {
+  transform: rotate(180deg);
+}
+
+.ess-mais-conteudo {
+  margin-top: 22px;
+}
+
+.pv6.ess .ess-mais-conteudo .v6-grid-main {
+  margin-top: 20px;
+}
+
+.pv6.ess .ess-mais-conteudo .v6-grid-main > :first-child {
+  grid-column: span 12;
+}
+
+@media (max-width: 900px) {
+  .pv6.ess .v6-scene {
+    --hz: 200px;
+    --sun-y: 120px;
+    height: 400px;
+  }
+
+  .ess-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'hab' 'agua' 'ag' 'sem';
+    grid-template-rows: none;
+    gap: 14px;
+    margin-top: 18px;
+  }
+
+  .ess-h {
+    font-size: 1.875rem;
+  }
+
+  .ess-lede {
+    font-size: 1rem;
+    margin-top: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ess-bar > i,
+  .ess-m-b > i,
+  .ess-mais-ic {
+    transition: none;
+  }
+}
+
+/* em "Mais do seu dia" o cartão de anéis ocupa a largura toda: a legenda se espalha ao lado */
+@media (min-width: 901px) {
+  .pv6.ess .ess-mais-conteudo .v6-legend {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
