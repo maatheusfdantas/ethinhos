@@ -1,6 +1,14 @@
 import React, { useEffect, useRef } from 'react';
 import { Undo2, X, CheckCircle2, Info } from 'lucide-react';
 
+/** "Desfazer" no toque (celular não tem Ctrl+Z); no computador, com o atalho do sistema. */
+export function rotuloDesfazer(win = typeof window !== 'undefined' ? window : undefined) {
+  const toque = Boolean(win?.matchMedia?.('(hover: none) and (pointer: coarse)')?.matches);
+  if (toque) return 'Desfazer';
+  const mac = /Mac|iPhone|iPad/i.test(win?.navigator?.platform || win?.navigator?.userAgent || '');
+  return `Desfazer (${mac ? '⌘Z' : 'Ctrl+Z'})`;
+}
+
 export function Toast({ toast, onDismiss }) {
   // O App passa uma função nova a cada renderização; com ela na dependência, o prazo de 5 s
   // recomeçava a cada mudança de tela e o aviso não sumia (avaliações J01, J07, J12).
@@ -58,7 +66,7 @@ export function Toast({ toast, onDismiss }) {
           className="flex items-center gap-1.5 px-2 py-1 ml-2 text-xs font-medium rounded bg-white/[0.06] hover:bg-white/[0.12] text-zinc-100 active:scale-95 transition-all"
         >
           <Undo2 size={12} className="text-zinc-400" />
-          <span>Desfazer (Ctrl+Z)</span>
+          <span>{rotuloDesfazer()}</span>
         </button>
       )}
 
