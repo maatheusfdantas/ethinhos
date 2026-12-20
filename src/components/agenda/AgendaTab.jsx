@@ -217,6 +217,10 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
   // Cabeçalho v6 (19/12/2026): data, resumo de hoje e o próximo compromisso com horário.
   const agoraHm = (() => { const d = new Date(); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; })();
   const hojeAtivos = doDia(hoje).filter((e) => !e.cancelled);
+  // Treinos agendados contam no resumo de hoje e aparecem no mês (J05: "Agenda livre" com treino às 18h).
+  const treinosHoje = fichasDo(new Date(`${hoje}T12:00:00`));
+  const proximoTreinoHoje = treinosHoje.filter((w) => (w.scheduledTime || '') >= agoraHm).sort((a, b) => (a.scheduledTime || '').localeCompare(b.scheduledTime || ''))[0];
+  const fichasComoEventos = (d) => fichasDo(d).map((w) => ({ id: `ficha_${w.id}_${isoDia(d)}`, title: w.name, startTime: w.scheduledTime || '', readOnly: true, customColor: 'var(--rx-m-treino)' }));
   const proximoHoje = pendentesHoje.find((e) => !e.allDay && (e.startTime || '') >= agoraHm);
   const proximoDepois = proximos.find((e) => e.date > hoje);
   const dataHoje = (() => { const d = new Date(); return `${cap(SEMF[d.getDay()])}, ${d.getDate()} de ${MES[d.getMonth()]}`; })();
@@ -274,8 +278,10 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
           <h1 className="hb-v6-h1">Agenda</h1>
           <p className="v6-lede">
             {hojeAtivos.length > 0
-              ? (<><b>{hojeAtivos.length} {hojeAtivos.length === 1 ? 'compromisso' : 'compromissos'}</b> hoje.{proximoHoje ? ` Próximo: ${proximoHoje.title} às ${proximoHoje.startTime}.` : ''}</>)
-              : (<>Agenda livre hoje.{proximoDepois ? ` Próximo: ${proximoDepois.title}, ${quandoProximo(proximoDepois)}.` : ''}</>)}
+              ? (<><b>{hojeAtivos.length} {hojeAtivos.length === 1 ? 'compromisso' : 'compromissos'}</b>{treinosHoje.length > 0 && <> e <b>{treinosHoje.length} {treinosHoje.length === 1 ? 'treino' : 'treinos'}</b></>} hoje.{proximoHoje ? ` Próximo: ${proximoHoje.title} às ${proximoHoje.startTime}.` : proximoTreinoHoje ? ` Próximo: ${proximoTreinoHoje.name} às ${proximoTreinoHoje.scheduledTime}.` : ''}</>)
+              : treinosHoje.length > 0
+                ? (<><b>{treinosHoje.length} {treinosHoje.length === 1 ? 'treino' : 'treinos'}</b> hoje.{proximoTreinoHoje ? ` Próximo: ${proximoTreinoHoje.name} às ${proximoTreinoHoje.scheduledTime}.` : ''}</>)
+                : (<>Agenda livre hoje.{proximoDepois ? ` Próximo: ${proximoDepois.title}, ${quandoProximo(proximoDepois)}.` : ''}</>)}
           </p>
         </div>
       </header>
@@ -327,7 +333,8 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
             <div className="ag-month">
               {['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'].map((w) => <div key={w} className="wd">{w}</div>)}
               {celulas.map((d) => {
-                const k = isoDia(d); const es = doDia(k);
+                const k = isoDia(d);
+                const es = [...doDia(k), ...fichasComoEventos(d)].sort((a, b) => (a.allDay ? '00:00' : a.startTime || '').localeCompare(b.allDay ? '00:00' : b.startTime || ''));
                 return (
                   <button key={k} type="button" className={`ag-day ${d.getMonth() !== cursor.getMonth() ? 'out' : ''} ${k === hoje ? 'today' : ''}`} aria-pressed={k === sel} onClick={() => setSel(k)} onDoubleClick={() => abrirDia(k)}
                     aria-label={`${d.getDate()} de ${MES[d.getMonth()]}, ${es.length} ${es.length === 1 ? 'evento' : 'eventos'}`}>

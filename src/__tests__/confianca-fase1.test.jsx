@@ -3,9 +3,12 @@
  */
 import React, { useState } from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { render, screen, fireEvent, act, within } from '@testing-library/react';
 import { porHabito, montarAnalise } from '../components/analise/analiseCalc';
-import { MausHabitosTab } from '../components/maus/MausHabitosTab';
+import { MausHabitosTab, marcos, textoMarco } from '../components/maus/MausHabitosTab';
+import { resumoSemanaTreino } from '../components/treino/TreinoTab';
+import { sleepMinutes } from '../components/PainelTab';
+import { AgendaTab } from '../components/agenda/AgendaTab';
 import { Toast } from '../components/Toast';
 import { TabErrorBoundary } from '../components/TabErrorBoundary';
 
@@ -64,5 +67,42 @@ describe('Tela de erro do módulo segue o tema', () => {
     expect(screen.getByText('Não foi possível carregar este módulo')).toBeTruthy();
     expect(container.innerHTML).not.toMatch(/#211F38|rgb\(33, 31, 56\)/i);
     expect(screen.getByRole('button', { name: /Tentar Novamente/ }).className).toMatch(/rx-btn/);
+  });
+});
+
+describe('Números que não batem (J02, J05, J06)', () => {
+  it('J06: marco com singular certo e sem "faltam 0" depois do último', () => {
+    expect(textoMarco(marcos(0))).toBe('Marco atual: Primeiro dia. Próximo: 1 dia (falta 1 dia).');
+    expect(textoMarco(marcos(12))).toBe('Marco atual: 1 semana. Próximo: 14 dias (faltam 2 dias).');
+    expect(textoMarco(marcos(800))).toBe('Marco atual: 2 anos.');
+  });
+  it('J02: treinar mais do que o agendado não vira "4 de 1"', () => {
+    expect(resumoSemanaTreino(4, 1)).toBe('dias treinados (1 agendado)');
+    expect(resumoSemanaTreino(0, 2)).toBe('de 2 dias agendados');
+    expect(resumoSemanaTreino(1, 1)).toBe('de 1 dia agendado');
+  });
+  it('J02: 23:15 às 06:30 dá 7 h 15 min exatos', () => {
+    const m = sleepMinutes('23:15', '06:30');
+    expect([Math.floor(m / 60), m % 60]).toEqual([7, 15]);
+  });
+  describe('J05: treino agendado conta na Agenda', () => {
+    beforeEach(() => {
+      global.fetch = vi.fn(() => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({}) }));
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date(2026, 11, 19, 8, 0)); // sábado
+    });
+    afterEach(() => vi.useRealTimers());
+    const treino = { id: 'w1', name: 'Treino A', scheduledDays: [6], scheduledTime: '18:00', exercises: [] };
+    it('cabeçalho diz "1 treino hoje" em vez de "Agenda livre"', () => {
+      render(<AgendaTab events={[]} workouts={[treino]} showToast={vi.fn()} />);
+      const cab = screen.getByRole('heading', { level: 1, name: 'Agenda' }).closest('header');
+      expect(cab.textContent).toMatch(/1 treino hoje\. Próximo: Treino A às 18:00\./);
+      expect(cab.textContent).not.toMatch(/Agenda livre/);
+    });
+    it('a grade do mês mostra o treino nos sábados', () => {
+      render(<AgendaTab events={[]} workouts={[treino]} showToast={vi.fn()} />);
+      const dia = screen.getByRole('button', { name: /^19 de dezembro, 1 evento/ });
+      expect(within(dia).getByText('Treino A')).toBeTruthy();
+    });
   });
 });
