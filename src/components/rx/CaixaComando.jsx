@@ -100,6 +100,8 @@ export function CaixaComando({ telas = TELAS_DO_COMANDO, habitos = [], glassMl =
       if ((e.metaKey || e.ctrlKey) && !e.altKey && String(e.key).toLowerCase() === 'k') {
         e.preventDefault();
         voltarFoco.current = document.activeElement;
+        setTexto('');
+        setSel(0);
         setAberta?.((v) => !v);
       }
     };
@@ -111,13 +113,10 @@ export function CaixaComando({ telas = TELAS_DO_COMANDO, habitos = [], glassMl =
     if (aberta) {
       if (!voltarFoco.current || voltarFoco.current === document.body) voltarFoco.current = document.activeElement;
       setTimeout(() => inputRef.current?.focus(), 0);
-    } else {
-      setTexto('');
     }
   }, [aberta]);
 
   const acoes = useMemo(() => interpretarComando(texto, { telas, habitos, glassMl }), [texto, telas, habitos, glassMl]);
-  useEffect(() => { setSel(0); }, [texto]);
 
   if (!aberta) return null;
 
@@ -148,7 +147,7 @@ export function CaixaComando({ telas = TELAS_DO_COMANDO, habitos = [], glassMl =
             aria-label="O que você quer fazer?"
             placeholder='Ex.: "agua 500", "nota ligar pro médico", "foco"'
             value={texto}
-            onChange={(e) => setTexto(e.target.value)}
+            onChange={(e) => { setTexto(e.target.value); setSel(0); }}
             onKeyDown={onKeyDown}
             autoComplete="off"
             spellCheck="false"
