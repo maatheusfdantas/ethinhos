@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { X, Download, Lock, ShieldAlert, Trophy, Clock } from 'lucide-react';
+import { X, Download, Lock, ShieldAlert, Trophy, Clock, MessageSquarePlus } from 'lucide-react';
+import { NOTE_MAX, loadNotes, persistNotes } from '../utils/postits';
 import '../styles/foco.css';
 import {
   LEVELS, FOCO, CYCLE, LONG_AFTER, THEMES, BADGES, MISSIONS,
@@ -61,12 +62,96 @@ function Emblem({ glyph, on, uid }) {
   );
 }
 
+/** Título das notas guardadas pela captura rápida do Foco. */
+export const TITULO_CAPTURA = 'Capturado durante o foco';
+
+/**
+ * Fase 4 (20/12/2026): "estacionamento de pensamentos". Com a sessão rodando, a tecla N (ou o botão)
+ * abre uma linha; Enter guarda o texto em Notas e o cronômetro segue sem pausa.
+ */
+export function CapturaDoFoco({ user, setUser, assunto }) {
+  const [aberta, setAberta] = useState(false);
+  const [texto, setTexto] = useState('');
+  const [guardadas, setGuardadas] = useState(0);
+  const [aviso, setAviso] = useState('');
+  const campo = useRef(null);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key !== 'n' && e.key !== 'N') return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      e.preventDefault();
+      setAberta(true);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  useEffect(() => {
+    if (aberta) campo.current?.focus();
+  }, [aberta]);
+
+  useEffect(() => {
+    if (!aviso) return undefined;
+    const t = setTimeout(() => setAviso(''), 2500);
+    return () => clearTimeout(t);
+  }, [aviso]);
+
+  const guardar = (e) => {
+    e.preventDefault();
+    const conteudo = texto.trim().slice(0, NOTE_MAX);
+    if (!conteudo) { setAberta(false); return; }
+    const nota = {
+      id: `pi_${Date.now()}`,
+      title: TITULO_CAPTURA,
+      content: assunto ? `${conteudo}\n(Foco: ${assunto})`.slice(0, NOTE_MAX) : conteudo,
+      colorId: 'yellow',
+      pinned: false,
+      createdAt: new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })
+    };
+    persistNotes(user, setUser, [nota, ...loadNotes(user)]);
+    setTexto('');
+    setAberta(false);
+    setGuardadas((n) => n + 1);
+    setAviso('Guardado em Notas. Volte ao foco.');
+  };
+
+  return (
+    <div className="rf-captura" data-testid="rf-captura">
+      {aberta ? (
+        <form onSubmit={guardar} className="rf-captura-form">
+          <input
+            ref={campo}
+            value={texto}
+            maxLength={NOTE_MAX}
+            onChange={(e) => setTexto(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Escape') { setTexto(''); setAberta(false); } }}
+            placeholder="Anote e volte ao foco"
+            aria-label="Pensamento para guardar em Notas"
+          />
+          <button type="submit" className="rf-btn">Guardar</button>
+        </form>
+      ) : (
+        <button type="button" className="rf-btn ghost rf-captura-btn" onClick={() => setAberta(true)} title="Atalho: tecla N">
+          <MessageSquarePlus size={16} aria-hidden="true" />Capturar pensamento <kbd aria-hidden="true">N</kbd>
+        </button>
+      )}
+      <p className="rf-captura-status" role="status">
+        {aviso || (guardadas > 0 ? `${guardadas} ${guardadas === 1 ? 'pensamento guardado' : 'pensamentos guardados'} nesta sessão, em Notas.` : '')}
+      </p>
+    </div>
+  );
+}
+
 export function FocusTab({
   user,
   tags = [],
   syncedFocusRequest,
   onLogSubclassEffort,
-  onFocusComplete
+  onFocusComplete,
+  setUser
 }) {
   const userId = user?.id || 'anon';
   // Sessão em andamento guardada no navegador: volta igual depois de trocar de tela ou recarregar.
@@ -892,6 +977,7 @@ export function FocusTab({
                     <button type="button" className="rf-btn ghost" onClick={askStop}>Parar sessão</button>
                   </div>
                   <p className="rf-hint">{phase === 'paused' ? `Pausa sem aviso no certificado: ${fmt(pauseLeft)}.` : 'Precisou parar? O tempo focado fica no seu histórico.'}</p>
+                  <CapturaDoFoco user={user} setUser={setUser} assunto={subject} />
                 </>
               )}
 

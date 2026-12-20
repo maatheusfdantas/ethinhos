@@ -378,3 +378,11 @@ button.rf-missions .dot, .rf-missions button.dot { cursor: pointer; }
 .rf-desafio-bar { height: 6px; border-radius: 99px; background: var(--rx-card-2); overflow: hidden; }
 .rf-desafio-bar i { display: block; height: 100%; border-radius: inherit; background: var(--rx-grad); }
 .rf-desafio.done .rf-desafio-bar i { background: var(--rx-m-habitos); }
+
+/* Fase 4 (20/12/2026): captura de pensamentos durante o foco (tecla N) */
+.rf-captura { margin-top: 14px; display: grid; justify-items: center; gap: 6px; width: 100%; }
+.rf-captura-btn { min-height: 40px; padding: 0 14px; font-size: 14px; }
+.rf-captura-btn kbd { margin-left: 4px; padding: 1px 6px; border-radius: 6px; border: 1px solid currentColor; font: 600 11px var(--rx-font); opacity: .6; }
+.rf-captura-form { display: flex; gap: 8px; width: min(100%, 460px); }
+.rf-captura-form input { flex: 1; min-width: 0; min-height: 46px; padding: 0 14px; border-radius: 13px; border: 1px solid var(--rx-line); background: var(--rx-surface, transparent); color: inherit; font: 500 15px var(--rx-font); }
+.rf-captura-status { min-height: 18px; margin: 0; font-size: 13px; color: var(--rx-ink-3, inherit); text-align: center; }
