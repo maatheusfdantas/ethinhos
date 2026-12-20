@@ -70,3 +70,16 @@
 @media (prefers-contrast: more) {
   .ic-relevo { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .4); }
 }
+
+/* Fase 5 (decisão do usuário em 20/12/2026): na barra lateral os ícones ficam lineares e de uma cor só;
+   a cor do módulo acende só no item aberto. O ícone em relevo continua no resto do app. */
+.rx-side .rx-nav-btn:not([aria-current="page"]) .ic-relevo {
+  --sc: var(--rx-ink-2);
+  background: transparent;
+  box-shadow: none;
+}
+.rx-side .rx-nav-btn:not([aria-current="page"]) .ic-relevo-svg g { filter: none; }
+.rx-side .rx-nav-btn:not([aria-current="page"]) .ic-relevo-svg svg { stroke-width: 2; }
+@media (hover: hover) and (pointer: fine) {
+  .rx-side .rx-nav-btn:not([aria-current="page"]):hover .ic-relevo { --sc: var(--c); }
+}

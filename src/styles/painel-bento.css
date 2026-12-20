@@ -855,3 +855,7 @@
     background: var(--rx-card) !important;
   }
 }
+
+/* Fase 5 (decisão do usuário em 20/12/2026): no computador, com a barra lateral, o dock flutuante
+   sai de cena porque tampava conteúdo. As ações dele seguem no menu, no "+" e na caixa ⌘K. */
+.rx-app:has(.rx-side) .eth-dock-wrap { display: none; }

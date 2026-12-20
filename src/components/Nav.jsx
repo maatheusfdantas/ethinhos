@@ -31,7 +31,7 @@ function buildModules(user, userPermissions = {}, extra = {}) {
   const all = [
     { id: 'dashboard', label: 'Painel principal', icon: LayoutGrid, group: null, enabled: true },
     { id: 'habits', label: 'Hábitos e rotinas', icon: CheckCircle2, group: 'Rotina', enabled: can('habits') },
-    { id: 'calendar', label: 'Agenda semanal', icon: Calendar, group: 'Rotina', enabled: can('calendar') },
+    { id: 'calendar', label: 'Agenda', icon: Calendar, group: 'Rotina', enabled: can('calendar') },
     { id: 'workouts', label: 'Treino', icon: Dumbbell, group: 'Corpo e mente', enabled: can('workouts') },
     // Lote E: só aparece quando existe plano alimentar publicado para a pessoa.
     { id: 'alimentacao', label: 'Alimentação', icon: Utensils, group: 'Corpo e mente', enabled: Boolean(extra.hasMealPlan) },
@@ -218,9 +218,9 @@ export function DesktopSidebar({
             <span className="lbl">Portal admin</span>
           </button>
         )}
-        <button type="button" className="rx-nav-btn" onClick={() => onOpenSupport?.()} title={mini ? 'Suporte' : undefined}>
+        <button type="button" className="rx-nav-btn" onClick={() => onOpenSupport?.()} title={mini ? 'Ajuda' : undefined}>
           <span className="rx-tile"><LifeBuoy className="rx-i" strokeWidth={1.9} /></span>
-          <span className="lbl">Suporte</span>
+          <span className="lbl">Ajuda</span>
         </button>
         <button type="button" className="rx-nav-btn" onClick={() => onOpenAuth?.()} title={mini ? 'Configurações' : undefined}>
           <span className="rx-tile"><Settings className="rx-i" strokeWidth={1.9} /></span>
@@ -316,7 +316,7 @@ export function MobileBottomNav({
             </div>
             <div className="rx-extra">
               {isAdmin && <button type="button" className="rx-btn ghost" onClick={() => go('admin')}><ShieldAlert className="rx-i" strokeWidth={1.75} />Portal admin</button>}
-              <button type="button" className="rx-btn ghost" onClick={() => { setOpen(false); onOpenSupport?.(); }}><LifeBuoy className="rx-i" strokeWidth={1.75} />Suporte</button>
+              <button type="button" className="rx-btn ghost" onClick={() => { setOpen(false); onOpenSupport?.(); }}><LifeBuoy className="rx-i" strokeWidth={1.75} />Ajuda</button>
               <button type="button" className="rx-btn ghost" onClick={() => { setOpen(false); onOpenAuth?.(); }}><Settings className="rx-i" strokeWidth={1.75} />Configurações</button>
               <button type="button" className="rx-btn ghost" onClick={() => { setOpen(false); onLogout?.(); }}><LogOut className="rx-i" strokeWidth={1.75} />Sair</button>
             </div>
