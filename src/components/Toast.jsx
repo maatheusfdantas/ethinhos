@@ -1,8 +1,14 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Undo2, X, CheckCircle2, Info } from 'lucide-react';
 
 export function Toast({ toast, onDismiss }) {
+  // O App passa uma função nova a cada renderização; com ela na dependência, o prazo de 5 s
+  // recomeçava a cada mudança de tela e o aviso não sumia (avaliações J01, J07, J12).
+  const dismissRef = useRef(onDismiss);
+  dismissRef.current = onDismiss;
+
   useEffect(() => {
+    const onDismiss = () => dismissRef.current?.();
     if (!toast) return;
 
     // Listen to global Ctrl+Z / Cmd+Z for undo
@@ -27,7 +33,7 @@ export function Toast({ toast, onDismiss }) {
       window.removeEventListener('keydown', handleKeyDown);
       clearTimeout(timer);
     };
-  }, [toast, onDismiss]);
+  }, [toast]);
 
   if (!toast) return null;
 
