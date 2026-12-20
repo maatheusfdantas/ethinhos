@@ -207,6 +207,35 @@ export function App() {
     });
   };
 
+  // Fase 4 (20/12/2026): marcar um hábito como feito a partir de outro módulo (ex.: fim do treino).
+  // Mesmo efeito do Painel: salva no servidor, registra o check-in e grava o dia no histórico local.
+  const concluirHabitoDeFora = (habitId, origem = 'Treino') => {
+    const h = habits.find((x) => x.id === habitId);
+    if (!h || h.completed) return;
+    const valor = h.target || 1;
+    setHabits((prev) => prev.map((x) => (x.id === habitId ? { ...x, completed: true, current: valor } : x)));
+    const marcarHistorico = (feito) => {
+      try {
+        const chave = 'ethos_habit_history_v1';
+        const hoje = new Date();
+        const iso = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+        const mapa = JSON.parse(localStorage.getItem(chave) || '{}') || {};
+        const lista = (Array.isArray(mapa[habitId]) ? mapa[habitId] : []).filter((d) => d !== iso);
+        localStorage.setItem(chave, JSON.stringify({ ...mapa, [habitId]: feito ? [...lista, iso] : lista }));
+      } catch (_e) {}
+    };
+    marcarHistorico(true);
+    if (user) {
+      apiFetch(`/api/user/${user.id}/habit/${habitId}`, { method: 'PUT', body: JSON.stringify({ current: valor, completed: true }) }).catch(() => {});
+      apiFetch(`/api/user/${user.id}/checkin`, { method: 'POST', body: JSON.stringify({ habitId, value: valor, statusOverride: 'done', note: `Concluído pelo ${origem}` }) }).catch(() => {});
+    }
+    showToast(`Atualizado: hábito "${h.title}" ✓`, () => {
+      setHabits((prev) => prev.map((x) => (x.id === habitId ? { ...x, completed: false, current: 0 } : x)));
+      marcarHistorico(false);
+      if (user) apiFetch(`/api/user/${user.id}/habit/${habitId}`, { method: 'PUT', body: JSON.stringify({ current: 0, completed: false }) }).catch(() => {});
+    });
+  };
+
   const handleOpenAdd = (targetMode = 'event') => {
     setAddModalInitialMode(targetMode);
     setShowAddModal(true);
@@ -872,6 +901,10 @@ export function App() {
                   onCompleteWorkout={handleCompleteWorkout}
                   showToast={showToast}
                   user={user}
+                  habitos={habits}
+                  onConcluirHabito={(id) => concluirHabitoDeFora(id, 'Treino')}
+                  onAgua={handleQuickWater}
+                  mlCopo={health?.glassMl || 250}
                 />
               )
             )}
@@ -934,6 +967,7 @@ export function App() {
                   onLogSubclassEffort={handleLogSubclassEffort}
                   onTriggerSharedPomodoro={(info) => setSharedPomodoroAlert({ active: true, ...info })}
                   onFocusComplete={handleFocusComplete}
+                  setUser={setUser}
                 />
               )
             )}

@@ -67,7 +67,7 @@ const newWorkout = () => ({ id: `wo_${Date.now()}`, name: 'Nova ficha', subtitle
 /**
  * Treino unificado com a Biblioteca nova e Mapa Corporal (músculos principais e secundários em todas as telas).
  */
-export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showToast, user }) {
+export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showToast, user, habitos = [], onConcluirHabito, onAgua, mlCopo = 250 }) {
   const [view, setView] = useState('home');
   const [draft, setDraft] = useState(null);
   const [expandedExId, setExpandedExId] = useState(null);
@@ -380,8 +380,15 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
         session={active}
         suggestions={suggestions}
         showToast={toast}
+        habitos={habitos}
+        onAgua={onAgua}
+        mlCopo={mlCopo}
         onChange={(s) => { setActive(s); setOpen(s); }}
-        onFinished={(s) => { setFinished(s); setActive(null); setOpen(null); onCompleteWorkout?.(s.name); loadServer(); go('resumo'); }}
+        onFinished={(s, extra) => {
+          setFinished(s); setActive(null); setOpen(null); onCompleteWorkout?.(s.name);
+          if (extra?.habitoId) onConcluirHabito?.(extra.habitoId);
+          loadServer(); go('resumo');
+        }}
         onDiscarded={() => { setActive(null); setOpen(null); toast('Sessão reiniciada.'); go('home'); }}
       />
     );

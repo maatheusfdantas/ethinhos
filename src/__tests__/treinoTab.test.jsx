@@ -113,6 +113,8 @@ describe('Treino redesenhado', () => {
     const allDoneBanner = screen.getByTestId('tr-all-done');
     expect(allDoneBanner.textContent).toMatch(/Todos os exercícios concluídos/i);
     fireEvent.click(within(allDoneBanner).getByRole('button', { name: /Finalizar treino/i }));
+    // Fase 4: o botão abre a folha de fim de treino; "Finalizar agora" encerra
+    fireEvent.click(await screen.findByRole('button', { name: 'Finalizar agora' }));
     await screen.findByText(/Treino concluído/i);
     expect(onComplete).toHaveBeenCalledWith('Treino A');
   });

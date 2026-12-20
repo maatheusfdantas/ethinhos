@@ -316,3 +316,32 @@
   .bm svg { max-width: 130px; }
 }
 .tr-error { margin: 10px 0; padding: 10px 12px; border-radius: 12px; background: var(--rx-bad-wash); color: var(--rx-bad); font-size: 14px; }
+
+/* Fase 4 (20/12/2026): folha de fim de treino marca o hábito escolhido */
+.tr-fim-hab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 4px 0 16px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--v6-fill-2, var(--rx-bg-2));
+  color: inherit;
+  font-size: 0.9375rem;
+  font-weight: 560;
+}
+.tr-fim-hab > svg { flex: none; color: var(--v6-c-habitos, var(--rx-m-habitos)); }
+.tr-fim-hab > span { flex: 1 1 auto; }
+.tr-fim-hab select {
+  flex: 1 1 160px;
+  min-height: 40px;
+  max-width: 100%;
+  padding: 0 10px;
+  border: 1px solid var(--v6-sep, var(--rx-line));
+  border-radius: 10px;
+  background: var(--v6-bg, #fff);
+  color: inherit;
+  font: inherit;
+}
+.tr-rest-acts .rx-btn svg { margin-right: 2px; }

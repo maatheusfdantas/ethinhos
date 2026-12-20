@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, CheckCircle2, Dumbbell, Info, Pause, Play, Plus, RotateCcw } from 'lucide-react';
+import { Check, CheckCircle2, Droplets, Dumbbell, Info, Pause, Play, Plus, RotateCcw } from 'lucide-react';
 import { fmtClock, fmtKg, metricOf, treinoApi } from './treinoApi';
 import { findExercise, loadBiblioteca } from './bibliotecaApi';
 import { CorpoExercicio } from './MapaCorporal';
@@ -85,7 +85,15 @@ export function resolveExerciseWithMuscles(ex, lib) {
  * Treino ativo. A sessão vive no servidor: tempo calculado por início e pausas, séries salvas ao concluir.
  * Valores sugeridos (última execução ou ficha) aparecem em itálico e só contam quando a série é concluída.
  */
-export function TreinoAtivo({ session, suggestions = {}, onChange, onFinished, onDiscarded, showToast }) {
+// Fase 4 (20/12/2026): ao finalizar, a folha sugere o hábito de treino pelo nome; a pessoa pode trocar ou escolher "Nenhum".
+const HABITO_DE_TREINO = /trein|academia|muscula|malh|caminh|corr|exerc|gin[aá]st|pilates|crossfit|bike|pedal|nata[cç]/i;
+
+/** Hábito ainda não feito hoje cujo nome lembra treino; null se nenhum. */
+export function sugerirHabitoDoTreino(habitos = []) {
+  return habitos.find((h) => !h.completed && HABITO_DE_TREINO.test(h.title || '')) || null;
+}
+
+export function TreinoAtivo({ session, suggestions = {}, onChange, onFinished, onDiscarded, showToast, habitos = [], onAgua, mlCopo = 250 }) {
   const exercises = useMemo(() => (Array.isArray(session?.content?.exercises) ? session.content.exercises : []), [session]);
   const doneOf = (key) => (session?.sets || []).filter((s) => s.exerciseKey === key).sort((a, b) => a.setNo - b.setNo);
   const firstPendingEx = exercises.find((e) => doneOf(e.id).length < (Number(e.sets) || 1)) || exercises[0];
@@ -94,6 +102,12 @@ export function TreinoAtivo({ session, suggestions = {}, onChange, onFinished, o
   const [rest, setRest] = useState(null); // { endAt, total }
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(null); // 'finalizar' | 'reiniciar'
+  const habitosPendentes = habitos.filter((h) => !h.completed);
+  const [habitoId, setHabitoId] = useState('');
+  const abrirFinalizar = () => {
+    setHabitoId(sugerirHabitoDoTreino(habitos)?.id || '');
+    setConfirm('finalizar');
+  };
   const [, setTick] = useState(0);
   const base = useRef({ elapsed: session?.elapsedMs || 0, at: Date.now() });
   const [typed, setTyped] = useState({});
@@ -248,7 +262,7 @@ export function TreinoAtivo({ session, suggestions = {}, onChange, onFinished, o
   const finish = () => run(async () => {
     const r = await treinoApi.finalizar(session.id);
     setConfirm(null);
-    onFinished(r.session);
+    onFinished(r.session, { habitoId: habitoId || null });
   });
 
   const discard = () => run(async () => {
@@ -281,7 +295,7 @@ export function TreinoAtivo({ session, suggestions = {}, onChange, onFinished, o
           {paused ? 'Continuar' : 'Pausar'}
         </button>
         {!allExercisesDone && (
-          <button type="button" className="rx-btn tiny" onClick={() => setConfirm('finalizar')} disabled={busy}>
+          <button type="button" className="rx-btn tiny" onClick={abrirFinalizar} disabled={busy}>
             Finalizar treino (+50 pts)
           </button>
         )}
@@ -299,6 +313,11 @@ export function TreinoAtivo({ session, suggestions = {}, onChange, onFinished, o
             <div className="t">{fmtClock(restLeft)}</div>
             <div className="tr-rest-acts">
               <button type="button" className="rx-btn ghost tiny" onClick={() => setRest((r) => ({ endAt: r.endAt + 15000, total: r.total + 15000 }))}>+15 s</button>
+              {onAgua && (
+                <button type="button" className="rx-btn ghost tiny" data-testid="tr-rest-agua" aria-label={`Registrar ${mlCopo} ml de água`} onClick={() => onAgua()}>
+                  <Droplets size={14} aria-hidden="true" />+{mlCopo}{'\u00A0'}ml
+                </button>
+              )}
               <button type="button" className="rx-btn tiny" onClick={() => setRest(null)}>Pular descanso</button>
             </div>
           </div>
@@ -317,7 +336,7 @@ export function TreinoAtivo({ session, suggestions = {}, onChange, onFinished, o
                   <p className="tr-sub">Você completou todos os {exercises.length} exercícios previstos. Se quiser, repita algum abaixo ou finalize a sessão.</p>
                 </div>
               </div>
-              <button type="button" className="rx-btn" onClick={finish} disabled={busy}>
+              <button type="button" className="rx-btn" onClick={abrirFinalizar} disabled={busy}>
                 Finalizar treino (+50 pts)
               </button>
             </section>
@@ -702,6 +721,16 @@ export function TreinoAtivo({ session, suggestions = {}, onChange, onFinished, o
               <>
                 <h2>Finalizar o treino?</h2>
                 <p>{totalDone} de {totalPlanned} séries feitas. {totalDone < totalPlanned ? 'A sessão fica como incompleta e guarda só o que você fez.' : 'Todas as séries foram feitas.'}</p>
+                {habitosPendentes.length > 0 && (
+                  <label className="tr-fim-hab" data-testid="tr-fim-habito">
+                    <CheckCircle2 size={18} aria-hidden="true" />
+                    <span>Marcar como feito hoje</span>
+                    <select value={habitoId} onChange={(e) => setHabitoId(e.target.value)} aria-label="Hábito a marcar como feito hoje">
+                      <option value="">Nenhum hábito</option>
+                      {habitosPendentes.map((h) => <option key={h.id} value={h.id}>{h.title}</option>)}
+                    </select>
+                  </label>
+                )}
                 <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
                   <button type="button" className="rx-btn ghost" onClick={() => setConfirm(null)}>Continuar treinando</button>
                   <button type="button" className="rx-btn" onClick={finish} disabled={busy}>Finalizar agora</button>
