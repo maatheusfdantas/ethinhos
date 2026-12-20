@@ -4,10 +4,11 @@ import '../../styles/espacos.css';
 import '../../styles/telas.css';
 
 /** Sugestões do formulário (as mesmas do módulo antigo; o texto de impacto com percentuais não aparece mais). */
+// Sugestões de um toque. Automutilação saiu daqui (J06, 20/12/2026): é tema clínico, não um "mau hábito" a sugerir.
+// O rótulo abaixo continua para quem já tem esse registro.
 const SUGESTOES = [
   { title: 'Cigarro / Nicotina', category: 'Saúde Física & Pulmonar', cost_per_day: 15, motivational_reason: 'Recuperar o fôlego, a saúde cardiovascular e viver mais com a família.' },
   { title: 'Bebida Alcoólica', category: 'Saúde Mental & Fígado', cost_per_day: 25, motivational_reason: 'Ter clareza mental total, sono reparador e energia constante nos treinos.' },
-  { title: 'Automutilação & Autocuidado', category: 'Equilíbrio Emocional & Acolhimento', cost_per_day: 0, motivational_reason: 'Cuidar do meu corpo com gentileza e encontrar formas seguras de aliviar a dor emocional.' },
   { title: 'Doomscrolling / Redes Excessivas', category: 'Foco & Produtividade', cost_per_day: 0, motivational_reason: 'Parar de queimar minha atenção e focar nos meus objetivos reais de vida.' },
   { title: 'Apostas / Jogos de Azar (Bets)', category: 'Finanças & Estabilidade', cost_per_day: 40, motivational_reason: 'Proteger meu patrimônio, minha paz de espírito e o respeito próprio.' },
   { title: 'Açúcar & Junk Food Compulsivo', category: 'Nutrição & Vitalidade', cost_per_day: 20, motivational_reason: 'Evitar picos de insulina, névoa mental e letargia durante a tarde.' }
