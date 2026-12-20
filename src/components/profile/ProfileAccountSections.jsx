@@ -177,7 +177,8 @@ export function ProfileAccountSections({ user, setUser, health, setHealth, showT
       if (!r.ok) { setArroba((a) => ({ ...a, erro: d.error || 'Não foi possível trocar o @ agora.', salvando: false })); return; }
       if (d.auth?.accessToken) localStorage.setItem('ethos_access_token', d.auth.accessToken);
       if (d.auth?.refreshToken) localStorage.setItem('ethos_refresh_token', d.auth.refreshToken);
-      setUser?.((u) => ({ ...u, username: d.username || wanted }));
+      // objeto, não função: nas Configurações o setUser também grava o usuário no aparelho
+      setUser?.({ ...user, username: d.username || wanted });
       setArroba(null);
       showToast?.(`Seu @ agora é @${d.username || wanted}.`);
     } catch {
@@ -302,11 +303,11 @@ export function ProfileAccountSections({ user, setUser, health, setHealth, showT
           </div>
         ) : (
           <form className="ps-account" onSubmit={salvarArroba} noValidate>
-            <div className="rx-at"><span aria-hidden="true">@</span>
+            <div className="ps-at"><span aria-hidden="true">@</span>
               <input id="psArrobaIn" aria-label="Novo @" type="text" autoComplete="username" autoCapitalize="none" spellCheck="false" maxLength={21} autoFocus value={arroba.valor}
                 onChange={(e) => setArroba({ ...arroba, valor: e.target.value.replace(/^@+/, ''), erro: '' })} aria-invalid={!!arroba.erro} aria-describedby={arroba.erro ? 'psArrobaErr' : undefined} />
             </div>
-            <button type="submit" className="ps-btn" disabled={arroba.salvando}>{arroba.salvando ? 'Salvando…' : 'Salvar'}</button>
+            <button type="submit" className="ps-btn" disabled={arroba.salvando}>{arroba.salvando ? 'Salvando…' : 'Salvar @'}</button>
             <button type="button" className="ps-btn ghost" onClick={() => setArroba(null)}>Cancelar</button>
             {arroba.erro && <p id="psArrobaErr" className="ps-error" role="alert" style={{ flexBasis: '100%', margin: 0 }}>{arroba.erro}</p>}
           </form>

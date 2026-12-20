@@ -220,7 +220,7 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
       if (quer !== ehEssencial(h)) salvarHabito(comConfig(h, { essencial: quer }));
     }
     definirDiaMinimo(user?.id, todayIso);
-    const pausados = lista.filter((h) => !sel[h.id]).length;
+    const pausados = lista.filter((h) => !sel[h.id] && !h.completed).length;
     showToast?.(pausados === 1 ? '1 hábito pausado hoje. Volta amanhã.' : `${pausados} hábitos pausados hoje. Voltam amanhã.`, () => definirDiaMinimo(user?.id, null));
   };
   const desligarDiaMinimo = () => {
@@ -892,7 +892,7 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
             <p className="rx-sub">Num dia difícil, fique só com o essencial. Os outros hábitos pausam só hoje, voltam amanhã e não quebram a sequência.</p>
             <fieldset className="hb-min-lista">
               <legend>Quais são essenciais?</legend>
-              {habits.map((h) => (
+              {habits.filter((h) => !h.completed).map((h) => (
                 <label key={h.id}>
                   <input type="checkbox" checked={Boolean(minimoAberto[h.id])} onChange={(ev) => setMinimoAberto({ ...minimoAberto, [h.id]: ev.target.checked })} />
                   <span>{h.title}</span>

@@ -864,6 +864,16 @@ body.rx-body {
 
 /* Fase 5 (decisão do usuário em 20/12/2026): @ opcional no cadastro e troca do @ no Perfil */
 .rx-opt { font-weight: 450; color: var(--rx-ink-3); }
-.ps-account .rx-at { flex: 1 1 200px; min-width: 0; }
-.ps-account .rx-at input { flex: 1; min-width: 0; height: 42px; border: 0; background: transparent; color: var(--rx-ink); font: 500 15px var(--rx-font); outline: none; padding: 0 12px 0 2px; }
-.ps-account .rx-at:focus-within { border-color: var(--rx-violet); box-shadow: 0 0 0 3px var(--rx-violet-wash); }
+.pf .ps-account > .ps-at, .ps-card .ps-account > .ps-at {
+  display: flex; flex-direction: row; align-items: center; flex: 1 1 200px; min-width: 0;
+  border: 1px solid var(--rx-line-2); border-radius: 13px; background: var(--rx-input);
+}
+.pf .ps-account > .ps-at > span, .ps-card .ps-account > .ps-at > span { padding: 0 2px 0 14px; color: var(--rx-ink-3); font-size: 16px; }
+.pf .ps-account > .ps-at input, .ps-card .ps-account > .ps-at input,
+.pf .ps-account > .ps-at input:focus, .ps-card .ps-account > .ps-at input:focus,
+.pf .ps-account > .ps-at input:focus-visible, .ps-card .ps-account > .ps-at input:focus-visible {
+  flex: 1; width: auto; min-width: 0; height: 42px; margin: 0; padding: 0 12px 0 2px;
+  border: 0; border-radius: 0; background: transparent; box-shadow: none; outline: none;
+  color: var(--rx-ink); font: 500 15px var(--rx-font);
+}
+.pf .ps-account > .ps-at:focus-within, .ps-card .ps-account > .ps-at:focus-within { border-color: var(--rx-violet); box-shadow: 0 0 0 3px var(--rx-violet-wash); }

@@ -20,7 +20,8 @@ export function situacaoDoHabito(h, hoje, diaMinimo = false) {
   const c = cfg(h);
   if (c.terminaEm && String(c.terminaEm) < hoje) return 'encerrado';
   if (c.folga && (!c.folga.ate || String(c.folga.ate) >= hoje)) return 'folga';
-  if (diaMinimo && !c.essencial) return 'minimo';
+  // hábito já feito hoje continua contando: o dia mínimo só pausa o que ainda falta
+  if (diaMinimo && !c.essencial && !h?.completed) return 'minimo';
   return 'ativo';
 }
 

@@ -83,3 +83,7 @@
 @media (hover: hover) and (pointer: fine) {
   .rx-side .rx-nav-btn:not([aria-current="page"]):hover .ic-relevo { --sc: var(--c); }
 }
+/* rodapé da barra lateral (Ajuda, Configurações): mesmo desenho linear */
+:root[data-ui] body.rx-body .rx-side .rx-side-foot .rx-nav-btn:not([aria-current="page"]) .rx-tile,
+.rx-side .rx-side-foot .rx-nav-btn:not([aria-current="page"]) .rx-tile { background: transparent; box-shadow: none; color: var(--rx-ink-2); }
+:root[data-ui] body.rx-body .rx-side .rx-side-foot .rx-nav-btn:not([aria-current="page"]) .rx-tile svg { color: var(--rx-ink-2); }

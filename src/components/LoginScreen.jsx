@@ -571,7 +571,7 @@ export function LoginScreen({ onLoginSuccess }) {
                   <input id="rxUser" type="text" autoComplete="username" autoCapitalize="none" spellCheck="false" maxLength={21} value={regUsername}
                     onChange={(e) => { setRegUsername(e.target.value.replace(/^@+/, '')); clearErr('username'); }} placeholder="seu.nome" aria-invalid={!!fieldErrors.username} aria-describedby="rxUserHint" />
                 </div>
-                <span className="hint" id="rxUserHint">Se deixar em branco, criamos um a partir do seu nome. Dá para trocar depois no Perfil.</span>
+                <span className="hint" id="rxUserHint">Se deixar em branco, criamos um a partir do seu nome. Dá para trocar depois em Configurações.</span>
                 {fieldError('username')}
                 {usernameStatus}
               </div>

@@ -76,11 +76,10 @@ describe('Fase 5: trocar o @ no Perfil', () => {
     expect(screen.getByText('@bia.lima')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Trocar @' }));
     fireEvent.change(screen.getByLabelText('Novo @'), { target: { value: '@Bia.Nova' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar @' }));
     await waitFor(() => expect(showToast).toHaveBeenCalledWith('Seu @ agora é @bia.nova.'));
     expect(localStorage.getItem('ethos_access_token')).toBe('novo-token');
-    const atualizar = setUser.mock.calls[0][0];
-    expect(atualizar({ id: 'u1', username: 'bia.lima' }).username).toBe('bia.nova');
+    expect(setUser).toHaveBeenCalledWith({ id: 'u1', username: 'bia.nova' });
   });
 
   it('mostra o erro do servidor e não troca nada', async () => {
@@ -88,7 +87,7 @@ describe('Fase 5: trocar o @ no Perfil', () => {
     render(<ProfileAccountSections user={{ id: 'u1', username: 'bia.lima' }} setUser={setUser} />);
     fireEvent.click(screen.getByRole('button', { name: 'Trocar @' }));
     fireEvent.change(screen.getByLabelText('Novo @'), { target: { value: 'ocupado' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar @' }));
     expect(await screen.findByRole('alert')).toBeTruthy();
     expect(screen.getByRole('alert').textContent).toMatch(/já está em uso/);
     expect(setUser).not.toHaveBeenCalled();
@@ -98,7 +97,7 @@ describe('Fase 5: trocar o @ no Perfil', () => {
     render(<ProfileAccountSections user={{ id: 'u1', username: 'bia.lima' }} setUser={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: 'Trocar @' }));
     fireEvent.change(screen.getByLabelText('Novo @'), { target: { value: 'a' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar @' }));
     expect(screen.getByRole('alert').textContent).toMatch(/pelo menos 3/);
     expect(fetchMock.mock.calls.some(([u]) => String(u).includes('/api/auth/username'))).toBe(false);
   });
@@ -119,6 +118,8 @@ describe('Fase 5: regras de folga, término e dia mínimo', () => {
     expect(situacaoDoHabito(comConfig(agua, { terminaEm: '2026-12-20' }), HOJE)).toBe('ativo');
     expect(situacaoDoHabito(agua, HOJE, true)).toBe('minimo');
     expect(situacaoDoHabito(ler, HOJE, true)).toBe('ativo');
+    // já feito hoje: o dia mínimo não tira o crédito
+    expect(situacaoDoHabito({ ...agua, completed: true }, HOJE, true)).toBe('ativo');
   });
 
   it('comConfig apaga a chave com null e mantém o resto', () => {
