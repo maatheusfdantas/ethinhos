@@ -56,6 +56,16 @@ function sleepHours(bed, wake) {
   return +(diff / 60).toFixed(1);
 }
 
+/** Minutos exatos de sono. As horas com 1 casa decimal (7,3 h) viravam 7h18 em vez de 7h15 (J02). */
+export function sleepMinutes(bed, wake) {
+  const b = toMin(bed);
+  const w = toMin(wake);
+  if (b === null || w === null) return 0;
+  let diff = w - b;
+  if (diff < 0) diff += 24 * 60;
+  return diff;
+}
+
 async function api(url, method, body) {
   try {
     await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -665,8 +675,9 @@ export function PainelTab({
   const eixoSono = (t) => ((t < 12 ? t + 24 : t) - 22) / 10 * 100;
   const bedH = (toMin(health?.sleep?.bedTime) ?? 0) / 60;
   const wakeH = (toMin(health?.sleep?.wakeTime) ?? 0) / 60;
-  const horasSono = Math.floor(hours);
-  const minSono = Math.round((hours - horasSono) * 60);
+  const minTotalSono = sleepLogged ? sleepMinutes(health?.sleep?.bedTime, health?.sleep?.wakeTime) : 0;
+  const horasSono = Math.floor(minTotalSono / 60);
+  const minSono = minTotalSono % 60;
 
   const nbsp = '\u00a0';
   const orderedExtras = widgetOrder.filter((id) => enabledWidgets.includes(id) && EXTRA_WIDGETS.some((w) => w.id === id));
