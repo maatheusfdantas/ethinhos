@@ -33,6 +33,7 @@ import '../styles/painel-v4.css';
 import { Aneis, AnelUnico } from './painel/Aneis';
 import { Ceu, LinhaDoAgora, periodoDaAtmosfera } from './painel/LinhaDoAgora';
 import { useTemaClaro } from './painel/useTemaClaro';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 
 const PRIORITY = { Alta: 3, 'Média': 2, Baixa: 1 };
 const BENTO_PREFS_KEY = 'ethos_painel_bento_v1';
@@ -724,9 +725,9 @@ export function PainelTab({
               ))}
             </div>
             <div className="v6-caps-d" aria-hidden="true">{semanaTreino.map((d) => <span key={d.dow} className={d.hoje ? 'hoje' : ''}>{d.letra}</span>)}</div>
-            <button type="button" className="v6-btn v6-btn-glass v6-hl-act" onClick={() => onSwitchTab?.('workouts')}>
-              {proximaFicha ? <><Play size={13} fill="currentColor" aria-hidden="true" />Abrir ficha</> : <><Plus size={14} aria-hidden="true" />Criar ficha</>}
-            </button>
+            <GlassButton size="sm" material="tinted" className="bg-[var(--v6-fill-2)] text-[var(--v6-label)] v6-hl-act" iconPosition="start" icon={proximaFicha ? <Play fill="currentColor" aria-hidden="true" /> : <Plus aria-hidden="true" />} onClick={() => onSwitchTab?.('workouts')}>
+              {proximaFicha ? 'Abrir ficha' : 'Criar ficha'}
+            </GlassButton>
           </div>
         </article>
       );
@@ -749,9 +750,9 @@ export function PainelTab({
               ))}
             </div>
             {focoDisponivel && (
-              <button type="button" className="v6-btn v6-btn-glass v6-hl-act" data-testid="pn-acao-foco" aria-label="Começar foco" onClick={() => onSwitchTab?.('focus')}>
-                <Play size={13} fill="currentColor" aria-hidden="true" />Começar foco
-              </button>
+              <GlassButton size="sm" material="tinted" className="bg-[var(--v6-fill-2)] text-[var(--v6-label)] v6-hl-act" data-testid="pn-acao-foco" iconPosition="start" icon={<Play fill="currentColor" aria-hidden="true" />} onClick={() => onSwitchTab?.('focus')}>
+                Começar foco
+              </GlassButton>
             )}
           </div>
         </article>
@@ -845,8 +846,8 @@ export function PainelTab({
                 </div>
               </div>
               <div className="v6-next-acts">
-                <button type="button" className="v6-btn v6-btn-fill" onClick={() => onSwitchTab?.('calendar')}>Abrir na agenda</button>
-                <button type="button" className="v6-btn v6-btn-glass" onClick={() => onOpenAdd?.('event')}><Plus size={15} aria-hidden="true" />Novo evento</button>
+                <GlassButton material="tinted" className="bg-[var(--v6-tint)] text-white" onClick={() => onSwitchTab?.('calendar')}>Abrir na agenda</GlassButton>
+                <GlassButton material="tinted" className="bg-[var(--v6-fill-2)] text-[var(--v6-label)]" iconPosition="start" icon={<Plus aria-hidden="true" />} onClick={() => onOpenAdd?.('event')}>Novo evento</GlassButton>
               </div>
               {depoisDoProximo.length > 0 && (
                 <div className="v6-after">
@@ -866,8 +867,8 @@ export function PainelTab({
                 </div>
               </div>
               <div className="v6-next-acts">
-                <button type="button" className="v6-btn v6-btn-fill" onClick={() => onOpenAdd?.('event')}><Plus size={15} aria-hidden="true" />Novo evento</button>
-                <button type="button" className="v6-btn v6-btn-glass" onClick={() => onSwitchTab?.('calendar')}>Ver semana</button>
+                <GlassButton material="tinted" className="bg-[var(--v6-tint)] text-white" iconPosition="start" icon={<Plus aria-hidden="true" />} onClick={() => onOpenAdd?.('event')}>Novo evento</GlassButton>
+                <GlassButton material="tinted" className="bg-[var(--v6-fill-2)] text-[var(--v6-label)]" onClick={() => onSwitchTab?.('calendar')}>Ver semana</GlassButton>
               </div>
             </>
           )}
@@ -932,10 +933,16 @@ export function PainelTab({
             <h2 className="v6-c-t" id="v6-hab-t">{hojeView === 'habitos' ? 'Hábitos de hoje' : 'Agenda de hoje'}</h2>
             <span className="v6-sub num">{hojeView === 'habitos' ? (total ? `${doneCount} de ${total}` : '') : todayEvents.length ? `${todayEvents.length}` : ''}</span>
             <span className="v6-end">
-              <div className="v6-seg" role="group" aria-label="Hoje" style={{ '--n': 2, '--i': hojeView === 'habitos' ? 0 : 1 }}>
-                <button type="button" aria-pressed={hojeView === 'habitos'} onClick={() => setHojeView('habitos')}>Hábitos</button>
-                <button type="button" aria-pressed={hojeView === 'agenda'} onClick={() => setHojeView('agenda')}>Agenda{todayEvents.length ? ` · ${todayEvents.length}` : ''}</button>
-              </div>
+              <GlassTabs
+                aria-label="Hoje"
+                size="sm"
+                value={hojeView}
+                onValueChange={setHojeView}
+                options={[
+                  { value: 'habitos', label: 'Hábitos' },
+                  { value: 'agenda', label: `Agenda${todayEvents.length ? ` · ${todayEvents.length}` : ''}` }
+                ]}
+              />
               <button
                 type="button"
                 className="v6-ib"
@@ -987,7 +994,7 @@ export function PainelTab({
                   <b>Criar o primeiro hábito</b>
                   <small>Comece por algo pequeno, como beber um copo de água ao acordar.</small>
                 </div>
-                <button type="button" className="v6-btn v6-btn-fill" onClick={() => onOpenAdd?.('habit')}><Plus size={15} aria-hidden="true" />Criar hábito</button>
+                <GlassButton material="tinted" className="bg-[var(--v6-tint)] text-white" iconPosition="start" icon={<Plus aria-hidden="true" />} onClick={() => onOpenAdd?.('habit')}>Criar hábito</GlassButton>
               </div>
             )
           ) : todayEvents.length ? (
@@ -1009,7 +1016,7 @@ export function PainelTab({
                 <b>Agenda livre hoje</b>
                 <small>Marque um compromisso e ele entra na linha do agora.</small>
               </div>
-              <button type="button" className="v6-btn v6-btn-fill" onClick={() => onOpenAdd?.('event')}><Plus size={15} aria-hidden="true" />Novo evento</button>
+              <GlassButton material="tinted" className="bg-[var(--v6-tint)] text-white" iconPosition="start" icon={<Plus aria-hidden="true" />} onClick={() => onOpenAdd?.('event')}>Novo evento</GlassButton>
             </div>
           )}
         </article>
@@ -1019,11 +1026,13 @@ export function PainelTab({
       <div className="v6-sec-h">
         <h2 className="v6-h2">Destaques</h2>
         <div className="v6-sec-end">
-          <div className="v6-seg" role="group" aria-label="Modo do painel" style={{ '--n': 4, '--i': Math.max(0, Object.keys(MODE_PRESETS).indexOf(mode)) }}>
-            {Object.values(MODE_PRESETS).map((m) => (
-              <button key={m.id} type="button" aria-pressed={mode === m.id} onClick={() => applyMode(m.id)}>{m.label}</button>
-            ))}
-          </div>
+          <GlassTabs
+            aria-label="Modo do painel"
+            size="sm"
+            value={mode in MODE_PRESETS ? mode : null}
+            onValueChange={applyMode}
+            options={Object.values(MODE_PRESETS).map((m) => ({ value: m.id, label: m.label }))}
+          />
           <button
             type="button"
             className={`v6-ib${personalizing ? ' on' : ''}`}
@@ -1096,7 +1105,7 @@ export function PainelTab({
               </svg>
             </div>
             <div className="v6-hl-acts">
-              <button type="button" className="v6-btn v6-btn-glass" data-testid="pn-acao-agua" onClick={addWater}><Plus size={14} aria-hidden="true" />1 copo</button>
+              <GlassButton material="tinted" className="bg-[var(--v6-fill-2)] text-[var(--v6-label)] flex-1" size="sm" data-testid="pn-acao-agua" iconPosition="start" icon={<Plus aria-hidden="true" />} onClick={addWater}>1 copo</GlassButton>
               <button type="button" className="v6-ib" aria-label="Editar meta de água" title="Editar meta de água" onClick={openWaterEdit}><Pencil size={14} /></button>
             </div>
           </div>
@@ -1128,14 +1137,16 @@ export function PainelTab({
                 {[[22, '22h'], [0, '0h'], [6, '6h'], [8, '8h']].map(([t, l]) => <span key={l} style={{ left: `${eixoSono(t)}%` }}>{l}</span>)}
               </div>
             </div>
-            <button
-              type="button"
-              className="v6-btn v6-btn-glass v6-hl-act"
+            <GlassButton
+              size="sm"
+              material="tinted" className="bg-[var(--v6-fill-2)] text-[var(--v6-label)] v6-hl-act"
               aria-label={sleepLogged ? `Sono de hoje: ${hoursTxt} horas. Editar` : 'Registrar sono'}
+              iconPosition="start"
+              icon={sleepLogged ? <Pencil aria-hidden="true" /> : <Plus aria-hidden="true" />}
               onClick={() => setSleepEdit(true)}
             >
-              {sleepLogged ? <><Pencil size={13} aria-hidden="true" />Editar</> : <><Plus size={14} aria-hidden="true" />Registrar sono</>}
-            </button>
+              {sleepLogged ? 'Editar' : 'Registrar sono'}
+            </GlassButton>
           </div>
         </article>
 

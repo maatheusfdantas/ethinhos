@@ -21,5 +21,5 @@
     "types": ["vitest/globals"]
   },
   "include": ["src", "functions", "tests"],
-  "exclude": ["node_modules", "dist", "_to_delete", "landing-site"]
+  "exclude": ["node_modules", "dist", "_to_delete", "landing-site", "src/components/liquid-glass"]
 }

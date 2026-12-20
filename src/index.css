@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* A variante dark: do Tailwind (usada pelo kit Liquid Glass) segue o tema do Ethos, não o do sistema. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /* ETHOS NATIVE CLOUD OS DESIGN SYSTEM - VISIONOS LUMINOUS DARK BENTO GRID */
 :root {

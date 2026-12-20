@@ -103,7 +103,7 @@ describe('Painel v6', () => {
   it('o seletor Hábitos e Agenda alterna a lista do cartão', () => {
     render(<PainelTab {...base()} events={[{ id: 'e1', title: 'Consulta', date: hoje(), startTime: '23:58', endTime: '23:59' }]} />);
     const cartao = screen.getByTestId('widget-habits');
-    fireEvent.click(within(cartao).getByRole('button', { name: /^Agenda/ }));
+    fireEvent.click(within(cartao).getByRole('radio', { name: /^Agenda/ }));
     expect(within(cartao).getByRole('heading', { name: 'Agenda de hoje' })).toBeTruthy();
     expect(cartao.querySelector('.rx-spine').textContent).toContain('Consulta');
   });

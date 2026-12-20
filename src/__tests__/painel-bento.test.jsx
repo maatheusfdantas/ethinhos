@@ -35,13 +35,13 @@ describe('Painel Principal Bento Liquid Glass', () => {
 
   it('troca de modo pronto (Atleta, Foco, Zen) alterando os widgets exibidos', () => {
     render(<PainelTab {...base} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Atleta' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Atleta' }));
     expect(screen.getByTestId('widget-workout')).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Foco' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Foco' }));
     expect(screen.getByTestId('widget-focus')).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Zen' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Zen' }));
     expect(screen.getByTestId('widget-mood')).toBeTruthy();
   });
 

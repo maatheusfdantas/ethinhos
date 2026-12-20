@@ -121,7 +121,7 @@ describe('Painel novo', () => {
     const iso = `${hoje.getFullYear()}-${p(hoje.getMonth() + 1)}-${p(hoje.getDate())}`;
     render(<PainelTab {...base} habits={[{ id: 'h1', title: 'Ler 20 páginas', completed: false }]} events={[{ id: 'e1', title: 'Reunião', date: iso, startTime: '23:58', endTime: '23:59' }]} health={{}} setHealth={vi.fn()} />);
     expect(screen.getByText('Ler 20 páginas')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /^Agenda/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /^Agenda/ }));
     expect(document.querySelector('.rx-spine').textContent).toMatch(/Reunião/);
   });
 });

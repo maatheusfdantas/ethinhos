@@ -64,7 +64,7 @@ describe('Hábitos (tela nova)', () => {
     expect(screen.queryByLabelText('Buscar hábito')).toBeNull();
     expect(screen.queryByLabelText('Tipo de marcação')).toBeNull();
     expect(screen.queryByLabelText('Período')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Pendentes' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Pendentes' }));
     expect(screen.getAllByTestId('habito')).toHaveLength(2);
     fireEvent.click(screen.getByRole('button', { name: 'Saúde' }));
     expect(screen.getAllByTestId('habito')).toHaveLength(1);

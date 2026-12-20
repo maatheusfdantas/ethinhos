@@ -3897,3 +3897,23 @@
     font-weight: 600;
   }
 }
+
+/* abas de vidro (Liquid Glass UI) em Hábitos: a contagem fica ao lado, mais apagada */
+:root[data-ui="v6"] body.rx-body .hb-page .hb-glass-n {
+  margin-left: 6px;
+  color: var(--v6-label-3);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 760px) {
+  /* no celular as abas ocupam a linha toda: cada opção divide o espaço */
+  :root[data-ui="v6"] body.rx-body .hb-page .hb-glass-tabs {
+    display: flex;
+    width: 100%;
+  }
+
+  :root[data-ui="v6"] body.rx-body .hb-page .hb-glass-tabs [role="radio"] {
+    flex: 1 1 0;
+  }
+}

@@ -1,0 +1,13 @@
+{
+  // Kit Liquid Glass UI (src/components/liquid-glass): copiado sem edição do registro oficial.
+  // Checado em strict, como o resto, só sem noUncheckedIndexedAccess, que o código dele não segue.
+  // O tsconfig principal exclui a pasta para não afrouxar a regra no projeto.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noUncheckedIndexedAccess": false,
+    "baseUrl": ".",
+    "paths": { "@/*": ["./src/*"] }
+  },
+  "include": ["src/components/liquid-glass"],
+  "exclude": ["node_modules", "dist"]
+}

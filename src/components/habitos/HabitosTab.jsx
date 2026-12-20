@@ -3,8 +3,13 @@ import { Calendar, Check, ChevronDown, ChevronUp, Flame, Minus, Pencil, Plus, Ro
 import { HABIT_ICON_OPTIONS, getHabitIcon } from '../../utils/habitIcons';
 import { IconeRelevo, coresDoHabito, SeletorCorSimbolo } from '../rx/IconeRelevo';
 import { AnelUnico } from '../painel/Aneis';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
+import { GlassSelect } from '@/components/liquid-glass/glass-select';
 import '../../styles/espacos.css';
 import '../../styles/telas.css';
+
+// Valor do GlassSelect para "sem categoria" (o select do kit não aceita string vazia como opção).
+const SEM_CATEGORIA = '__sem_categoria__';
 
 const HISTORY_KEY = 'ethos_habit_history_v1';
 const HABIT_COLORS = ['#16A34A', '#2563EB', '#7C5CFF', '#EA580C', '#EC4899', '#0EA5E9', '#EAB308', '#EF4444'];
@@ -395,9 +400,9 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
           </p>
         </div>
         {onOpenAddHabit && (
-          <button type="button" className="v6-btn v6-btn-fill hb-v6-novo" onClick={onOpenAddHabit}>
-            <Plus size={16} strokeWidth={2.4} aria-hidden="true" />Novo hábito
-          </button>
+          <GlassButton material="tinted" className="hb-v6-novo bg-[var(--v6-tint)] text-white" iconPosition="start" icon={<Plus strokeWidth={2.4} aria-hidden="true" />} onClick={onOpenAddHabit}>
+            Novo hábito
+          </GlassButton>
         )}
       </header>
 
@@ -513,24 +518,17 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
       {/* Painel inferior em destaque índigo profundo: Master (esquerda) + Detalhes (direita) */}
       <section className="hb-stage" aria-label="Lista e detalhes de hábitos">
         <div className="hb-stage-bar">
-          <div className="hb-stage-notch" role="group" aria-label="Situação">
-            {[
+          <GlassTabs
+            aria-label="Situação"
+            className="hb-glass-tabs"
+            value={status}
+            onValueChange={setStatus}
+            options={[
               ['all', 'Todos', total],
               ['pending', 'Pendentes', habits.filter((h) => !h.completed).length],
               ['completed', 'Feitos', feitos]
-            ].map(([k, l, count]) => (
-              <button
-                key={k}
-                type="button"
-                className={`hb-notch-tab ${status === k ? 'active' : ''}`}
-                aria-pressed={status === k}
-                onClick={() => setStatus(k)}
-              >
-                {l}
-                <span aria-hidden="true">{count}</span>
-              </button>
-            ))}
-          </div>
+            ].map(([k, l, count]) => ({ value: k, label: <>{l}<span className="hb-glass-n" aria-hidden="true">{count}</span></> }))}
+          />
 
           {categorias.length > 0 && (
             <div className="hb-stage-cats" role="group" aria-label="Categoria">
@@ -709,7 +707,7 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
             </div>
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
               <button type="button" className="rx-btn ghost" onClick={() => setValor(null)}>Cancelar</button>
-              <button type="submit" className="rx-btn" disabled={!quanto}>Somar</button>
+              <GlassButton type="submit" material="tinted" className="bg-[var(--v6-tint)] text-white" disabled={!quanto}>Somar</GlassButton>
             </div>
           </form>
         </div>
@@ -779,21 +777,18 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
             </div>
             {tags.length > 0 && (
               <div className="es-field">
-                <label htmlFor="hb-ed-cat">Categoria</label>
-                <select
-                  id="hb-ed-cat"
-                  className="es-input"
-                  value={editingHabit.category || ''}
-                  onChange={(e) => setEditingHabit({ ...editingHabit, category: e.target.value })}
-                >
-                  <option value="">Sem categoria</option>
-                  {tags.map((t) => <option key={t.id || t.name} value={t.name}>{t.name}</option>)}
-                </select>
+                <GlassSelect
+                  label="Categoria"
+                  className="hb-glass-select"
+                  value={editingHabit.category || SEM_CATEGORIA}
+                  onValueChange={(v) => setEditingHabit({ ...editingHabit, category: !v || v === SEM_CATEGORIA ? '' : v })}
+                  options={[{ value: SEM_CATEGORIA, label: 'Sem categoria' }, ...tags.map((t) => ({ value: t.name, label: t.name }))]}
+                />
               </div>
             )}
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 14 }}>
               <button type="button" className="rx-btn ghost" onClick={() => setEditingHabit(null)}>Cancelar</button>
-              <button type="submit" className="rx-btn">Salvar alterações</button>
+              <GlassButton type="submit" material="tinted" className="bg-[var(--v6-tint)] text-white">Salvar alterações</GlassButton>
             </div>
           </form>
         </div>
