@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   CalendarPlus,
@@ -16,6 +16,25 @@ import {
 import { APPLE_SPRINGS } from '../../utils/applePhysics';
 import { IconeRelevo } from './IconeRelevo';
 
+/** Há uma janela modal aberta? (aria-modal ou o fundo .rx-overlay) */
+export function temModalAberto(doc = typeof document !== 'undefined' ? document : null) {
+  return Boolean(doc?.querySelector?.('[aria-modal="true"], .rx-overlay'));
+}
+
+/** Acompanha a abertura e o fechamento de modais em qualquer parte da página. */
+function useModalAberto() {
+  const [aberto, setAberto] = useState(() => temModalAberto());
+  useEffect(() => {
+    if (typeof MutationObserver === 'undefined' || typeof document === 'undefined') return undefined;
+    const conferir = () => setAberto(temModalAberto());
+    conferir();
+    const obs = new MutationObserver(conferir);
+    obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-modal', 'class'] });
+    return () => obs.disconnect();
+  }, []);
+  return aberto;
+}
+
 /**
  * Dock flutuante contextual estilo macOS (Liquid Glass).
  * Adapta suas ações rápidas automaticamente conforme a aba ativa.
@@ -32,6 +51,7 @@ export function EthosDock({
   onSwitchTab
 }) {
   const reduceMotion = useReducedMotion();
+  const modalAberto = useModalAberto();
 
   const buildItems = () => {
     const habitBtn = {
@@ -143,8 +163,16 @@ export function EthosDock({
   const items = buildItems();
   if (!items.length) return null;
 
+  // Com um modal aberto o dock sai de cena: não cobre a janela nem compete com ela (avaliações J03, J07).
   return (
-    <div className="eth-dock-wrap" aria-label="Ações rápidas">
+    <div
+      className="eth-dock-wrap"
+      aria-label="Ações rápidas"
+      aria-hidden={modalAberto || undefined}
+      inert={modalAberto}
+      data-modal-aberto={modalAberto ? 'true' : undefined}
+      style={modalAberto ? { opacity: 0, visibility: 'hidden', transition: reduceMotion ? 'none' : 'opacity .16s ease, visibility 0s linear .16s' } : { transition: reduceMotion ? 'none' : 'opacity .2s ease' }}
+    >
       <motion.nav
         className="eth-dock"
         aria-label="Dock de ações rápidas"
