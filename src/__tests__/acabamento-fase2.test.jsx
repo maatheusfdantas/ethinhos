@@ -51,3 +51,17 @@ describe('Dock sob modais', () => {
     expect(wrap.getAttribute('aria-hidden')).toBeNull();
   });
 });
+
+describe('Dia livre no Painel', () => {
+  const props = (extra = {}) => ({
+    habits: [], events: [], workouts: [], tags: [], user: { id: 'u', name: 'Teste' },
+    health: { waterGlasses: 0, waterTarget: 8, sleep: { logged: false } },
+    setHealth: vi.fn(), setHabits: vi.fn(), showToast: vi.fn(), onSwitchTab: vi.fn(), onOpenAdd: vi.fn(), ...extra
+  });
+  it('treino de hoje sem horário não deixa o dia "livre"', async () => {
+    const { PainelTab } = await import('../components/PainelTab');
+    render(<PainelTab {...props({ workouts: [{ id: 'w', name: 'Treino A', scheduledDays: [new Date().getDay()], exercises: [] }] })} />);
+    expect(screen.queryByTestId('pn-agenda-livre')).toBeNull();
+    expect(screen.getByTestId('widget-next-event')).toBeTruthy();
+  });
+});

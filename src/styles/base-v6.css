@@ -3934,3 +3934,18 @@
   color: #fff;
 }
 
+/* Dia livre no Painel: uma linha curta sob o resumo (decisão do usuário em 20/12/2026). */
+.v6-agenda-livre {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0;
+  font-size: 0.9375rem;
+  color: var(--v6-label-2);
+}
+.v6-agenda-livre .v6-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+

@@ -70,12 +70,14 @@ describe('Painel v6', () => {
     expect(p.onSwitchTab).toHaveBeenCalledWith('calendar');
   });
 
+  // Dia livre: uma linha curta no lugar do cartão e da linha do céu (decisão do usuário em 20/12/2026).
   it('agenda livre não inventa compromisso e oferece criar um', () => {
     const p = base();
     render(<PainelTab {...p} />);
-    const cartao = screen.getByTestId('widget-next-event');
-    expect(within(cartao).getByText('Agenda livre')).toBeTruthy();
-    fireEvent.click(within(cartao).getByRole('button', { name: 'Novo evento' }));
+    expect(screen.queryByTestId('widget-next-event')).toBeNull();
+    const linha = screen.getByTestId('pn-agenda-livre');
+    expect(linha.textContent).toMatch(/Agenda livre hoje/);
+    fireEvent.click(within(linha).getByRole('button', { name: 'Evento' }));
     expect(p.onOpenAdd).toHaveBeenCalledWith('event');
   });
 

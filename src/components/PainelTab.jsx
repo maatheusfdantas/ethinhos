@@ -653,6 +653,9 @@ export function PainelTab({
   const proximoLinhaId = next ? next.id || `${next.title}-${next.startTime}` : null;
   // Aba Agenda de "Hoje": compromissos do dia e os treinos agendados, em ordem de horário.
   const agendaHoje = [...todayEvents, ...treinosHoje].sort((a, b) => (toMin(a.startTime) ?? -1) - (toMin(b.startTime) ?? -1));
+  // Dia sem compromissos nem treinos: uma linha curta no lugar do cartão "A seguir" e da linha do céu
+  // (decisão do usuário em 20/12/2026: "Linha curta, sem céu").
+  const agendaVazia = todayEvents.length === 0 && todayWorkouts.length === 0;
   const qtdTreinosLinha = eventosLinha.length - timed.length;
   const rotuloLinha = eventosLinha.length
     ? `Linha do dia com ${[timed.length && `${timed.length} ${timed.length === 1 ? 'compromisso' : 'compromissos'}`, qtdTreinosLinha && `${qtdTreinosLinha} ${qtdTreinosLinha === 1 ? 'treino' : 'treinos'}`].filter(Boolean).join(' e ')}`
@@ -829,6 +832,14 @@ export function PainelTab({
           <p className="v6-lede v6-in" style={{ '--d': '120ms' }}>
             {total > 0 && <b>{doneCount} de {total} {total === 1 ? 'hábito' : 'hábitos'}</b>}{total > 0 ? ' feitos. ' : ''}{ledeResto}
           </p>
+          {agendaVazia && (
+            <p className="v6-agenda-livre v6-in" style={{ '--d': '140ms' }} data-testid="pn-agenda-livre">
+              <CalendarDays size={15} aria-hidden="true" />
+              <span>Agenda livre hoje</span>
+              <span aria-hidden="true">·</span>
+              <button type="button" className="v6-link" onClick={() => onOpenAdd?.('event')}><Plus size={14} aria-hidden="true" />Evento</button>
+            </p>
+          )}
           <div
             className="v6-resumo v6-in"
             style={{ '--d': '160ms' }}
@@ -862,59 +873,62 @@ export function PainelTab({
           </div>
         </div>
 
-        {/* A seguir: o próximo compromisso real da agenda */}
-        <article className="v6-glass v6-next v6-lit v6-in" style={{ '--d': '160ms' }} data-testid="widget-next-event" aria-labelledby="v6-next-t">
-          <div className="v6-next-h">
-            <span id="v6-next-t"><Clock size={13} aria-hidden="true" />{live ? 'Acontecendo agora' : 'A seguir'}</span>
-            {nextOrLive && <span className="num">{countdownText}</span>}
-          </div>
-          {nextOrLive ? (
-            <>
-              <div className="v6-next-row">
-                {nextOrLive.isWorkout
-                  ? <span className="v6-tile lg" style={{ '--c': 'var(--v6-c-treino)' }}><Dumbbell size={22} aria-hidden="true" /></span>
-                  : <span className="v6-tile lg" style={{ '--c': 'var(--v6-c-agenda)' }}><CalendarDays size={22} aria-hidden="true" /></span>}
-                <div>
-                  <div className="v6-next-t">{nextOrLive.title}</div>
-                  <div className="v6-next-s num">
-                    {nextOrLive.allDay || !nextOrLive.startTime ? 'Dia inteiro' : `${nextOrLive.startTime}${nextOrLive.endTime ? ` às ${nextOrLive.endTime}` : ''}`}
-                    {nextOrLive.isWorkout ? ` · Treino · ${nextOrLive.exercicios}${nbsp}${nextOrLive.exercicios === 1 ? 'exercício' : 'exercícios'}` : ''}
-                    {nextOrLive.location ? ` · ${nextOrLive.location}` : ''}
+        {/* A seguir: o próximo compromisso real da agenda (some quando o dia está livre) */}
+        {!agendaVazia && (
+          <article className="v6-glass v6-next v6-lit v6-in" style={{ '--d': '160ms' }} data-testid="widget-next-event" aria-labelledby="v6-next-t">
+            <div className="v6-next-h">
+              <span id="v6-next-t"><Clock size={13} aria-hidden="true" />{live ? 'Acontecendo agora' : 'A seguir'}</span>
+              {nextOrLive && <span className="num">{countdownText}</span>}
+            </div>
+            {nextOrLive ? (
+              <>
+                <div className="v6-next-row">
+                  {nextOrLive.isWorkout
+                    ? <span className="v6-tile lg" style={{ '--c': 'var(--v6-c-treino)' }}><Dumbbell size={22} aria-hidden="true" /></span>
+                    : <span className="v6-tile lg" style={{ '--c': 'var(--v6-c-agenda)' }}><CalendarDays size={22} aria-hidden="true" /></span>}
+                  <div>
+                    <div className="v6-next-t">{nextOrLive.title}</div>
+                    <div className="v6-next-s num">
+                      {nextOrLive.allDay || !nextOrLive.startTime ? 'Dia inteiro' : `${nextOrLive.startTime}${nextOrLive.endTime ? ` às ${nextOrLive.endTime}` : ''}`}
+                      {nextOrLive.isWorkout ? ` · Treino · ${nextOrLive.exercicios}${nbsp}${nextOrLive.exercicios === 1 ? 'exercício' : 'exercícios'}` : ''}
+                      {nextOrLive.location ? ` · ${nextOrLive.location}` : ''}
+                    </div>
                   </div>
                 </div>
-              </div>
-              <div className="v6-next-acts">
-                {nextOrLive.isWorkout
-                  ? <GlassButton material="tinted" className="bg-[var(--v6-tint-btn)] text-white" onClick={() => onSwitchTab?.('workouts')}>Abrir treino</GlassButton>
-                  : <GlassButton material="tinted" className="bg-[var(--v6-tint-btn)] text-white" onClick={() => onSwitchTab?.('calendar')}>Abrir na agenda</GlassButton>}
-                <GlassButton material="tinted" className="bg-[var(--v6-fill-2)] text-[var(--v6-label)]" iconPosition="start" icon={<Plus aria-hidden="true" />} onClick={() => onOpenAdd?.('event')}>Novo evento</GlassButton>
-              </div>
-              {depoisDoProximo.length > 0 && (
-                <div className="v6-after">
-                  {depoisDoProximo.map((e) => (
-                    <div key={e.id || `${e.title}-${e.startTime}`}><i aria-hidden="true" />{e.title}<time>{e.startTime}</time></div>
-                  ))}
+                <div className="v6-next-acts">
+                  {nextOrLive.isWorkout
+                    ? <GlassButton material="tinted" className="bg-[var(--v6-tint-btn)] text-white" onClick={() => onSwitchTab?.('workouts')}>Abrir treino</GlassButton>
+                    : <GlassButton material="tinted" className="bg-[var(--v6-tint-btn)] text-white" onClick={() => onSwitchTab?.('calendar')}>Abrir na agenda</GlassButton>}
+                  <GlassButton material="tinted" className="bg-[var(--v6-fill-2)] text-[var(--v6-label)]" iconPosition="start" icon={<Plus aria-hidden="true" />} onClick={() => onOpenAdd?.('event')}>Novo evento</GlassButton>
                 </div>
-              )}
-            </>
-          ) : (
-            <>
-              <div className="v6-next-row">
-                <span className="v6-tile lg" style={{ '--c': 'var(--v6-c-agenda)' }}><CalendarDays size={22} aria-hidden="true" /></span>
-                <div>
-                  <div className="v6-next-t">Agenda livre</div>
-                  <div className="v6-next-s">Nada marcado pelo resto do dia.</div>
+                {depoisDoProximo.length > 0 && (
+                  <div className="v6-after">
+                    {depoisDoProximo.map((e) => (
+                      <div key={e.id || `${e.title}-${e.startTime}`}><i aria-hidden="true" />{e.title}<time>{e.startTime}</time></div>
+                    ))}
+                  </div>
+                )}
+              </>
+            ) : (
+              <>
+                <div className="v6-next-row">
+                  <span className="v6-tile lg" style={{ '--c': 'var(--v6-c-agenda)' }}><CalendarDays size={22} aria-hidden="true" /></span>
+                  <div>
+                    <div className="v6-next-t">Agenda livre</div>
+                    <div className="v6-next-s">Nada marcado pelo resto do dia.</div>
+                  </div>
                 </div>
-              </div>
-              <div className="v6-next-acts">
-                <GlassButton material="tinted" className="bg-[var(--v6-tint-btn)] text-white" iconPosition="start" icon={<Plus aria-hidden="true" />} onClick={() => onOpenAdd?.('event')}>Novo evento</GlassButton>
-                <GlassButton material="tinted" className="bg-[var(--v6-fill-2)] text-[var(--v6-label)]" onClick={() => onSwitchTab?.('calendar')}>Ver semana</GlassButton>
-              </div>
-            </>
-          )}
-        </article>
+                <div className="v6-next-acts">
+                  <GlassButton material="tinted" className="bg-[var(--v6-tint-btn)] text-white" iconPosition="start" icon={<Plus aria-hidden="true" />} onClick={() => onOpenAdd?.('event')}>Novo evento</GlassButton>
+                  <GlassButton material="tinted" className="bg-[var(--v6-fill-2)] text-[var(--v6-label)]" onClick={() => onSwitchTab?.('calendar')}>Ver semana</GlassButton>
+                </div>
+              </>
+            )}
+          </article>
+        )}
       </div>
 
+      {!agendaVazia && (
       <div className="v6-in" style={{ '--d': '220ms' }}>
         <LinhaDoAgora
           agora={hr}
@@ -925,6 +939,7 @@ export function PainelTab({
         />
         {eventosLinha.length === 0 && <p className="v6-sp-vazio">Sem compromissos com horário hoje. O que você marcar na agenda aparece nesta linha.</p>}
       </div>
+      )}
 
       <div className="v6-grid v6-grid-main">
         {/* ANÉIS: hábitos, água e foco de hoje, e a vitalidade da semana */}

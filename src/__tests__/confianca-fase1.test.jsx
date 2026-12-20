@@ -212,7 +212,8 @@ describe('J05 no Painel: o cartão A seguir conta o treino de hoje', () => {
   it('treino em outro dia da semana não aparece hoje', async () => {
     const { PainelTab } = await import('../components/PainelTab');
     render(<PainelTab {...props({ workouts: [{ id: 'w1', name: 'Treino B', scheduledDays: [1], scheduledTime: '18:00', exercises: [] }] })} />);
-    expect(within(screen.getByTestId('widget-next-event')).getByText('Agenda livre')).toBeTruthy();
-    expect(screen.getByText(/Sem compromissos com horário hoje/)).toBeTruthy();
+    // Dia livre (Fase 2): linha curta no lugar do cartão e da linha do céu.
+    expect(screen.getByTestId('pn-agenda-livre')).toBeTruthy();
+    expect(screen.queryByTestId('widget-next-event')).toBeNull();
   });
 });
