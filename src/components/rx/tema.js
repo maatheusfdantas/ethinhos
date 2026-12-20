@@ -1,13 +1,13 @@
-// Tema da interface (proposta 12): claro (lavanda, padrão) ou escuro. Fica no navegador.
+// Tema da interface: escuro (padrão da base v6, aprovada em 19/12/2026) ou claro. Fica no navegador.
 const CHAVE = 'ethos_tema';
 export const TEMAS = ['claro', 'escuro'];
 
 export function lerTema(storage = globalThis.localStorage) {
   try {
     const t = storage?.getItem(CHAVE);
-    return TEMAS.includes(t) ? t : 'claro';
+    return TEMAS.includes(t) ? t : 'escuro';
   } catch {
-    return 'claro';
+    return 'escuro';
   }
 }
 

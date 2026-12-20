@@ -1,0 +1,470 @@
+// Registro: visual do Painel v4 (18/12/2026) substituído pela base v6 em 19/12/2026,
+// com aprovação do usuário ('Sim, a base v6'). Os dados e as ações continuam em src/components/PainelTab.jsx.
+// Trechos copiados de PainelTab.jsx (gráfico semanal e JSX do return). Não é importado por nada.
+/* eslint-disable */
+
+  // ---------- Evolução semanal: desenhada no tamanho real do cartão ----------
+  const chartBoxRef = useRef(null);
+  const [chartSize, setChartSize] = useState({ w: 360, h: 170 });
+  useEffect(() => {
+    const el = chartBoxRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(([entry]) => {
+      const w = Math.max(200, Math.round(entry.contentRect.width));
+      const h = Math.max(110, Math.round(entry.contentRect.height));
+      setChartSize((prev) => (prev.w === w && prev.h === h ? prev : { w, h }));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const chartPadX = 22;
+  const chartTop = 18;
+  const chartBot = 30;
+  const chartBase = chartSize.h - chartBot + 4;
+  const withData = weeklySeries.filter((d) => d.value > 0 || d.isToday).map((d) => d.value);
+  const vMin = withData.length > 1 ? Math.max(0, Math.min(...withData) - 10) : 0;
+  const vMax = withData.length > 1 ? Math.min(100, Math.max(...withData) + 6) : 100;
+  const vSpan = Math.max(10, vMax - vMin);
+  const chartPts = weeklySeries.map((d, idx) => ({
+    ...d,
+    x: chartPadX + (idx / 6) * (chartSize.w - chartPadX * 2),
+    y: chartTop + (1 - (Math.max(vMin, d.value) - vMin) / vSpan) * (chartSize.h - chartTop - chartBot)
+  }));
+  const linePath = buildSmoothPath(chartPts);
+  const areaPath = `${linePath} L ${chartPts[chartPts.length - 1].x.toFixed(1)} ${chartBase} L ${chartPts[0].x.toFixed(1)} ${chartBase} Z`;
+  const activePt = hoverDayIdx !== null ? chartPts[hoverDayIdx] : chartPts[chartPts.length - 1];
+
+  return (
+    <div className="pn-bento-root pv4 rx-dark-scope" data-atmo={activeAtmo} data-mode={mode}>
+      {/* Topo: data e hora · saudação · período do dia */}
+      <header className="pv4-top pv4-enter">
+        <div className="pv4-pill pv4-glass pv4-when">
+          <CalendarDays size={17} aria-hidden="true" />
+          <span>{dateCap} · {pad(now.getHours())}:{pad(now.getMinutes())}</span>
+        </div>
+        <div className="pv4-pill pv4-glass pv4-hi">
+          <span className="pv4-dot" aria-hidden="true" />
+          <span>{greet}{firstName ? `, ${firstName}` : ''}</span>
+          {initials && <span className="pv4-avatar" aria-hidden="true">{initials}</span>}
+        </div>
+        <div className="pv4-pill pv4-glass pv4-period">
+          <span>{periodFocusText}</span>
+          <i aria-hidden="true"><b style={{ width: `${periodProgress}%` }} /></i>
+        </div>
+      </header>
+
+      {/* Personalização (aberta pelo botão no cartão de Vitalidade) */}
+      {personalizing && (
+        <div className="pv4-pers pv4-glass" role="region" aria-label="Personalizar painel">
+          <div className="pv4-pers-group">
+            <span className="pv4-pers-k">Atmosfera</span>
+            <div className="pn-atmo-seg" role="group" aria-label="Atmosfera por horário">
+              {[
+                { id: 'auto', label: 'Auto', Icon: Sparkles },
+                { id: 'morning', label: 'Manhã', Icon: Sunrise },
+                { id: 'afternoon', label: 'Tarde', Icon: Sun },
+                { id: 'night', label: 'Noite', Icon: Sunset }
+              ].map(({ id, label, Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={atmoOverride === id ? 'active' : ''}
+                  aria-pressed={atmoOverride === id}
+                  title={`Atmosfera: ${label}`}
+                  aria-label={`Atmosfera ${label}`}
+                  onClick={() => setAtmoOverride(id)}
+                >
+                  <Icon size={14} />
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="pv4-pers-group">
+            <span className="pv4-pers-k">Cartões extras</span>
+            <div className="pn-pers-bar">
+              {EXTRA_WIDGETS.map((w) => {
+                const on = enabledWidgets.includes(w.id);
+                return (
+                  <button
+                    key={w.id}
+                    type="button"
+                    className={`pn-pers-chip${on ? ' on' : ''}`}
+                    aria-pressed={on}
+                    onClick={() => toggleWidget(w.id)}
+                  >
+                    {on && <Check size={13} strokeWidth={2.6} />}
+                    {w.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="pv4-grid">
+        <div className="pv4-col pv4-l">
+          {/* VITALIDADE */}
+          <section className="pv4-glass pv4-card pv4-vit pv4-enter pv4-lift" data-testid="widget-vitality" aria-labelledby="pv4-vit-t">
+            <div className="pv4-torus" aria-hidden="true" />
+            <div className="pv4-head">
+              <h2 id="pv4-vit-t">Vitalidade</h2>
+              <div className="pv4-head-r">
+                <div className="pv4-modes" role="group" aria-label="Modo do painel">
+                  {Object.values(MODE_PRESETS).map((m) => (
+                    <button key={m.id} type="button" aria-pressed={mode === m.id} onClick={() => applyMode(m.id)}>
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  className={`pv4-ibtn${personalizing ? ' on' : ''}`}
+                  aria-pressed={personalizing}
+                  aria-label={personalizing ? 'Concluir personalização' : 'Personalizar painel'}
+                  title={personalizing ? 'Concluir' : 'Personalizar'}
+                  onClick={() => setPersonalizing((v) => !v)}
+                >
+                  {personalizing ? <Check size={16} /> : <Sliders size={16} />}
+                </button>
+              </div>
+            </div>
+            <div className="pv4-gauge">
+              <svg viewBox="0 0 280 176" preserveAspectRatio="xMidYMid meet" role="img" aria-label={`Vitalidade ${vitality} de 100: ${vitalityLabel}`}>
+                <defs>
+                  <linearGradient id="pv4Gauge" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stopColor="#2DD4BF" />
+                    <stop offset=".6" stopColor="#34D399" />
+                    <stop offset="1" stopColor="#86EFAC" />
+                  </linearGradient>
+                  <filter id="pv4Glow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feGaussianBlur stdDeviation="6" result="b" />
+                    <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+                  </filter>
+                </defs>
+                <path d={GAUGE_D} fill="none" stroke="rgba(255,255,255,.10)" strokeWidth="18" strokeLinecap="round" />
+                {vitality > 0 && (
+                  <path
+                    className="pv4-arc"
+                    d={GAUGE_D}
+                    pathLength="100"
+                    fill="none"
+                    stroke="url(#pv4Gauge)"
+                    strokeWidth="18"
+                    strokeLinecap="round"
+                    filter="url(#pv4Glow)"
+                    strokeDasharray="100"
+                    strokeDashoffset={100 - vitality}
+                  />
+                )}
+                <g transform="translate(4 154) scale(.8)" fill="none" stroke="#34D399" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
+                </g>
+                <g transform="translate(258 154) scale(.8)" fill="none" stroke="#B6B9D0" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M13 2 4 14h7l-1 8 9-12h-7z" />
+                </g>
+                <text x="140" y="132" textAnchor="middle" fontSize="62" fontWeight="800" letterSpacing="-3" className="pv4-score">{vitality}</text>
+                <text x="140" y="160" textAnchor="middle" fontSize="15" fontWeight="500" className="pv4-score-t">{vitalityLabel}</text>
+              </svg>
+            </div>
+            <div className="pv4-split">
+              {pillars.map(({ id, label, pct, meta, Icon }) => (
+                <div key={id}>
+                  <div className="k"><Icon size={17} aria-hidden="true" />{label}</div>
+                  <div className="v">{pct}% <small>· {meta}</small></div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* WIDGETS: sono · foco rápido · resumo rotativo */}
+          <div className="pv4-wrow pv4-enter">
+            <button
+              type="button"
+              className="pv4-w pv4-ev"
+              aria-label={sleepLogged ? `Sono de hoje: ${hoursTxt} horas. Editar` : 'Registrar sono'}
+              onClick={() => setSleepEdit(true)}
+            >
+              <span className="mono">
+                <span className="date"><Moon size={11} aria-hidden="true" />{dayStamp}</span>
+                <span className="tg" aria-hidden="true" />
+              </span>
+              <span>
+                {sleepLogged ? <strong>{hoursTxt} h</strong> : <b>Registrar sono</b>}
+                <span className="p">{sleepLogged ? 'Sono de hoje' : 'Como foi a noite?'}</span>
+              </span>
+            </button>
+
+            {focoDisponivel ? (
+              <div className="pv4-w pv4-glass pv4-lift">
+                <svg className="pv4-spin" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" fill="none" stroke="rgba(255,255,255,.15)" strokeWidth="3" />
+                  <circle cx="12" cy="12" r="9" fill="none" stroke="#2DD4BF" strokeWidth="3" strokeLinecap="round" pathLength="100" strokeDasharray="100" strokeDashoffset={100 - focusPct} transform="rotate(-90 12 12)" />
+                </svg>
+                <div className="rowx">
+                  <div className="tx">
+                    <b>Foco rápido</b>
+                    <span className="p">{focoMin > 0 ? `${focoMin} de ${focoGoalMin} min hoje` : 'Sessão de 25 min'}</span>
+                  </div>
+                  <button type="button" className="play" data-testid="pn-acao-foco" aria-label="Começar foco" onClick={() => onSwitchTab?.('focus')}>
+                    <Play size={16} fill="currentColor" />
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="pv4-w pv4-glass pv4-lift">
+                <CheckCircle2 size={22} className="pv4-ic-mint" aria-hidden="true" />
+                <div className="tx">
+                  <b>{doneCount} de {total}</b>
+                  <span className="p">hábitos feitos hoje</span>
+                </div>
+              </div>
+            )}
+
+            <div
+              className="pv4-w pv4-glass pv4-lift pv4-slide"
+              data-testid="pn-hero-widget"
+              onMouseEnter={() => setWidgetPaused(true)}
+              onMouseLeave={() => setWidgetPaused(false)}
+            >
+              <span className="mono">
+                <WidgetIcon size={18} className="pv4-spark" aria-hidden="true" />
+                <button
+                  type="button"
+                  className={`pv4-pin${pinnedSlideId === activeWidget.id ? ' on' : ''}`}
+                  aria-pressed={pinnedSlideId === activeWidget.id}
+                  aria-label={pinnedSlideId === activeWidget.id ? 'Desafixar card' : 'Fixar este card'}
+                  title={pinnedSlideId === activeWidget.id ? 'Desafixar' : 'Fixar este card'}
+                  onClick={() => setPinnedSlideId((prev) => (prev === activeWidget.id ? null : activeWidget.id))}
+                >
+                  <Pin size={12} />
+                </button>
+              </span>
+              <div className="tx" key={activeWidget.id}>
+                <b>{activeWidget.tag}</b>
+                <span className="p" title={activeWidget.title}>{activeWidget.title}</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              className="pv4-next"
+              aria-label="Próximo resumo"
+              onClick={() => {
+                setPinnedSlideId(null);
+                setWidgetIdx((i) => (i + 1) % widgetSlides.length);
+              }}
+            >
+              <ChevronRight size={18} />
+            </button>
+          </div>
+
+          {/* HÁBITOS DE HOJE (cartão claro) · alterna com a agenda do dia */}
+          <section className="pv4-hab pv4-enter" data-testid="widget-habits" aria-labelledby="pv4-hab-t">
+            <div className="pv4-head">
+              <h2 id="pv4-hab-t">
+                {hojeView === 'habitos' && habPages > 1 && (
+                  <button type="button" className="pv4-pager" aria-label="Mostrar outros hábitos" onClick={() => setHabPage((p) => (p + 1) % habPages)}>
+                    <ChevronLeft size={18} />
+                  </button>
+                )}
+                {hojeView === 'habitos' ? 'Hábitos de hoje' : 'Agenda de hoje'}
+                {hojeView === 'habitos' && habPages > 1 && <span className="pv4-pg">{curHabPage + 1}/{habPages}</span>}
+              </h2>
+              <div className="pv4-head-r">
+                <div className="pv4-toggle" role="group" aria-label="Hoje">
+                  <button type="button" aria-pressed={hojeView === 'habitos'} onClick={() => setHojeView('habitos')}>Hábitos</button>
+                  <button type="button" aria-pressed={hojeView === 'agenda'} onClick={() => setHojeView('agenda')}>Agenda{todayEvents.length ? ` · ${todayEvents.length}` : ''}</button>
+                </div>
+                <button
+                  type="button"
+                  className="pv4-msgb"
+                  aria-label={hojeView === 'habitos' ? 'Abrir Hábitos e rotinas' : 'Abrir a agenda semanal'}
+                  onClick={() => onSwitchTab?.(hojeView === 'habitos' ? 'habits' : 'calendar')}
+                >
+                  <ArrowUpRight size={18} />
+                </button>
+              </div>
+            </div>
+
+            {hojeView === 'habitos' ? (
+              <div className={`pv4-habrow${total === 0 ? ' empty' : ''}`}>
+                {total > 0 && habSlice.map((h, i) => {
+                  if (!h) return <span key={`ph-${i}`} className="pv4-tile ph" aria-hidden="true" />;
+                  const HIcon = getHabitIcon(h.iconName || h.icon_name || 'CheckCircle2');
+                  return (
+                    <button
+                      key={h.id}
+                      type="button"
+                      className={`pv4-tile${h.completed ? ' done' : ''}`}
+                      aria-pressed={Boolean(h.completed)}
+                      aria-label={`${h.completed ? 'Desmarcar' : 'Concluir'} ${h.title}`}
+                      onClick={() => toggleHabit(h.id)}
+                    >
+                      <IconeRelevo icon={HIcon} {...coresDoHabito(h)} tamanho={40} />
+                      <span className="t">{h.title}</span>
+                    </button>
+                  );
+                })}
+                <button type="button" className="pv4-cta" onClick={() => onOpenAdd?.('habit')}>
+                  <span>
+                    <b>{total > 0 && doneCount === total ? 'Dia fechado' : total === 0 ? 'Criar o primeiro hábito' : 'Criar hábito'}</b>
+                    <small>{total > 0 ? `${doneCount} de ${total} hábitos concluídos hoje` : 'Comece por algo pequeno'}</small>
+                  </span>
+                  <Plus size={20} aria-hidden="true" />
+                </button>
+              </div>
+            ) : todayEvents.length ? (
+              <ol className="rx-spine pv4-spine">
+                {[...todayEvents]
+                  .sort((a, b) => (toMin(a.startTime) ?? -1) - (toMin(b.startTime) ?? -1))
+                  .map((e) => (
+                    <li key={e.id || `${e.title}-${e.startTime}`} className={e.completed ? 'done' : ''}>
+                      <span className="hr">{e.allDay || !e.startTime ? 'Dia todo' : e.startTime}</span>
+                      <span className="tt">{e.title}</span>
+                      {e.location && <span className="lc">{e.location}</span>}
+                    </li>
+                  ))}
+              </ol>
+            ) : (
+              <div className="pv4-empty">
+                <span>Agenda livre hoje.</span>
+                <button type="button" className="pv4-btn light" onClick={() => onOpenAdd?.('event')}><Plus size={15} />Novo evento</button>
+              </div>
+            )}
+          </section>
+        </div>
+
+        <div className="pv4-col pv4-r">
+          {/* HIDRATAÇÃO */}
+          <section className="pv4-glass pv4-hyd pv4-enter pv4-lift" aria-labelledby="pv4-hyd-t">
+            <div className="txt">
+              <h2 id="pv4-hyd-t">Status de hidratação</h2>
+              <p>{waterMsg}</p>
+              <span className="pv4-chip">{waterChip}</span>
+            </div>
+            <div className="pv4-cups" role="group" aria-label="Copos de água: toque para registrar" style={{ '--cols': cupCols, '--cols-m': Math.min(cupsShown, 9) }}>
+              {Array.from({ length: cupsShown }, (_, i) => {
+                const full = i < waterGlasses;
+                return (
+                  <button
+                    key={i}
+                    type="button"
+                    className={`pv4-cup${full ? ' full' : ''}`}
+                    aria-label={full ? `Copo ${i + 1} registrado` : `Registrar até o copo ${i + 1}`}
+                    onClick={() => setCups(i + 1)}
+                  >
+                    <svg viewBox="0 0 26 30" aria-hidden="true">
+                      <path d={CUP_D} fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.7)" strokeWidth="1.4" />
+                      {full && <path d={CUP_FILL_D} fill="url(#pv4CupFill)" />}
+                      {full && <path d="M6.5 10h13" stroke="#fff" strokeOpacity=".6" strokeWidth="1.2" />}
+                    </svg>
+                  </button>
+                );
+              })}
+              <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
+                <defs>
+                  <linearGradient id="pv4CupFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stopColor="#A5F3FC" />
+                    <stop offset="1" stopColor="#0EA5E9" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div className="acts">
+              <button type="button" className="pv4-wbtn" data-testid="pn-acao-agua" onClick={addWater}>
+                <Droplets size={15} aria-hidden="true" />+1 copo
+              </button>
+              <button type="button" className="pv4-wbtn round" aria-label="Editar meta de água" title="Editar meta de água" onClick={openWaterEdit}>
+                <Pencil size={14} />
+              </button>
+            </div>
+            <div className="lit">
+              {litersTxt} L <small>de {targetLitersTxt} L</small>
+            </div>
+          </section>
+
+          {/* EVOLUÇÃO SEMANAL */}
+          <section className="pv4-glass pv4-card pv4-evo pv4-enter pv4-lift" data-testid="widget-weekly" aria-labelledby="pv4-evo-t">
+            <div className="pv4-head">
+              <h2 id="pv4-evo-t"><TrendingUp size={17} aria-hidden="true" />Evolução semanal</h2>
+              <span className="pv4-tag">{activePt.label} · {activePt.value}%</span>
+            </div>
+            <div className="pv4-chartbox" ref={chartBoxRef}>
+              <svg className="pv4-chart" viewBox={`0 0 ${chartSize.w} ${chartSize.h}`} aria-label="Gráfico de evolução dos últimos 7 dias">
+                <defs>
+                  <linearGradient id="pv4Line" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stopColor="#38BDF8" />
+                    <stop offset=".55" stopColor="#818CF8" />
+                    <stop offset="1" stopColor="#E879F9" />
+                  </linearGradient>
+                  <linearGradient id="pv4Area" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stopColor="#818CF8" stopOpacity=".35" />
+                    <stop offset="1" stopColor="#818CF8" stopOpacity="0" />
+                  </linearGradient>
+                  <filter id="pv4PtGlow">
+                    <feGaussianBlur stdDeviation="3.5" result="b" />
+                    <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+                  </filter>
+                </defs>
+                {chartPts.map((p) => (
+                  <line key={`g-${p.iso}`} x1={p.x} x2={p.x} y1={p.y} y2={chartBase} stroke="rgba(255,255,255,.06)" />
+                ))}
+                <path d={areaPath} fill="url(#pv4Area)" />
+                <path className="pv4-ln" d={linePath} fill="none" stroke="url(#pv4Line)" strokeWidth="3" strokeLinecap="round" filter="url(#pv4PtGlow)" pathLength="100" />
+                {chartPts.map((p, idx) => (
+                  <circle
+                    key={p.iso}
+                    className="pv4-pt"
+                    cx={p.x}
+                    cy={p.y}
+                    r={p.isToday || hoverDayIdx === idx ? 6.5 : 5.5}
+                    fill={p.value > 0 || p.isToday ? CHART_COLORS[idx] : 'rgba(255,255,255,.25)'}
+                    stroke="#fff"
+                    strokeWidth="2"
+                    filter="url(#pv4PtGlow)"
+                    onMouseEnter={() => setHoverDayIdx(idx)}
+                    onMouseLeave={() => setHoverDayIdx(null)}
+                  >
+                    <title>{`${p.label}: ${p.value}%`}</title>
+                  </circle>
+                ))}
+                {chartPts.map((p) => (
+                  <text key={`t-${p.iso}`} x={p.x} y={chartSize.h - 8} textAnchor="middle" fontSize="12.5" fontWeight={p.isToday ? 700 : 500} fill={p.isToday ? '#E879F9' : '#B6B9D0'}>
+                    {p.label}
+                  </text>
+                ))}
+              </svg>
+            </div>
+            <div className="pv4-foot">
+              <span>Melhor dia: <b>{bestDay.value > 0 ? `${WEEK_LONG[WEEK_SHORT.indexOf(bestDay.label)]} · ${bestDay.value}%` : '—'}</b></span>
+              <button type="button" className="pv4-link" onClick={() => onSwitchTab?.('telemetry')}>Ver progresso <ArrowRight size={15} /></button>
+            </div>
+          </section>
+
+          {/* PRÓXIMO COMPROMISSO */}
+          <section className="pv4-glass pv4-card pv4-agenda pv4-enter pv4-lift" data-testid="widget-next-event" aria-labelledby="pv4-ag-t">
+            <div className="pv4-head">
+              <h2 id="pv4-ag-t"><CalendarDays size={17} aria-hidden="true" />Próximo compromisso</h2>
+              {nextOrLive && <span className={`pv4-tag${live ? ' live' : ''}`}>{countdownText}</span>}
+            </div>
+            <div className="pv4-evline">
+              {nextOrLive ? (
+                <button type="button" className="pv4-evtx" onClick={() => onSwitchTab?.('calendar')} title="Abrir na agenda">
+                  <b>{nextOrLive.allDay || !nextOrLive.startTime ? 'Dia inteiro' : nextOrLive.startTime} · {nextOrLive.title}</b>
+                  {nextOrLive.location ? <span> · {nextOrLive.location}</span> : null}
+                </button>
+              ) : (
+                <span>Agenda livre pelo resto do dia.</span>
+              )}
+              <button type="button" className="pv4-btn" onClick={() => onOpenAdd?.('event')}><Plus size={15} />Novo evento</button>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      {/* Cartões extras (modo Atleta, Foco, Zen ou escolhidos em Personalizar) */}
+      {orderedExtras.length > 0 && (
+        <div className="pv4-extras">
+          {orderedExtras.map(renderWidget)}
+        </div>
+      )}

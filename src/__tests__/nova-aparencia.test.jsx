@@ -20,17 +20,19 @@ beforeEach(() => {
 });
 
 describe('tema claro e escuro', () => {
-  it('começa claro, alterna para escuro e lembra a escolha', () => {
-    expect(lerTema()).toBe('claro');
+  // Base v6 (aprovada pelo usuário em 19/12/2026): o escuro passou a ser o padrão
+  it('começa escuro, alterna para claro e lembra a escolha', () => {
+    expect(lerTema()).toBe('escuro');
     aplicarTema(lerTema());
-    expect(document.documentElement.dataset.theme).toBeUndefined();
-    render(<TemaBotao />);
-    fireEvent.click(screen.getByRole('button', { name: 'Usar tema escuro' }));
     expect(document.documentElement.dataset.theme).toBe('dark');
-    expect(localStorage.getItem('ethos_tema')).toBe('escuro');
+    render(<TemaBotao />);
     fireEvent.click(screen.getByRole('button', { name: 'Usar tema claro' }));
     expect(document.documentElement.dataset.theme).toBeUndefined();
+    expect(localStorage.getItem('ethos_tema')).toBe('claro');
     expect(lerTema()).toBe('claro');
+    fireEvent.click(screen.getByRole('button', { name: 'Usar tema escuro' }));
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(lerTema()).toBe('escuro');
   });
 });
 

@@ -7,10 +7,13 @@ import App from './App.jsx'
 import './styles/painel-bento.css'
 import './styles/apple-fluid.css'
 import './styles/icone-relevo.css'
+import './styles/base-v6.css'
 import { aplicarTema, lerTema } from './components/rx/tema'
 import { initCursorSpotlight } from './utils/cursorSpotlight'
 
-// Tema salvo (claro por padrão) aplicado antes da primeira renderização, para não piscar
+// Base v6 (aprovada em 19/12/2026): liga a moldura nova em base-v6.css
+document.documentElement.dataset.ui = 'v6'
+// Tema salvo (escuro por padrão na base v6) aplicado antes da primeira renderização, para não piscar
 aplicarTema(lerTema())
 initCursorSpotlight()
 
