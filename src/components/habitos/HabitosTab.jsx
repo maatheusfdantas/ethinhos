@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Calendar, Check, ChevronDown, ChevronUp, Flame, Minus, Pencil, Plus, RotateCcw, Sparkles, Tag, Trash2, TrendingUp, X } from 'lucide-react';
+import { Calendar, Check, ChevronDown, ChevronUp, Flame, History, Minus, MoreHorizontal, Pencil, Plus, RotateCcw, Sparkles, Tag, Trash2, TrendingUp, X } from 'lucide-react';
 import { HABIT_ICON_OPTIONS, getHabitIcon } from '../../utils/habitIcons';
 import { IconeRelevo, coresDoHabito, SeletorCorSimbolo } from '../rx/IconeRelevo';
 import { AnelUnico } from '../painel/Aneis';
@@ -71,6 +71,9 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
   const [slidePaused, setSlidePaused] = useState(false);
   const [historyMap, setHistoryMap] = useState(loadHistoryMap);
   const [editingHabit, setEditingHabit] = useState(null);
+  // Fase 4 (20/12/2026): lixeira e edição saem da linha para "Opções ⋯"; excluir pede confirmação.
+  const [menuId, setMenuId] = useState(null);
+  const [apagando, setApagando] = useState(null);
 
   const today = useMemo(() => new Date(), []);
   const todayIso = toIsoDate(today);
@@ -167,6 +170,13 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
     showToast?.(`Progresso de ${h.title} zerado.`);
     await save(habitId, { current: 0, completed: false });
   };
+
+  const abrirEdicao = (h) => setEditingHabit({
+    ...h,
+    iconName: h.iconName || h.icon_name || 'CheckCircle2',
+    color: h.color || h.periodConfig?.color || '#16A34A',
+    symbolColor: coresDoHabito(h).corSimbolo || null
+  });
 
   const excluir = async (habitId) => {
     const h = habits.find((x) => x.id === habitId);
@@ -375,10 +385,33 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
           {!h.completed && t === 'value' && (
             <button type="button" className="rx-btn ghost tiny" onClick={() => { setValor(h); setQuanto(''); }}><Plus size={14} />Somar {h.unit}</button>
           )}
-          {h.completed && t !== 'done' && (
-            <button type="button" className="del" aria-label={`Zerar ${h.title}`} title="Zerar progresso" onClick={() => zerar(h.id)}><RotateCcw size={15} /></button>
-          )}
-          <button type="button" className="del" aria-label={`Excluir ${h.title}`} title="Excluir" onClick={() => excluir(h.id)}><Trash2 size={15} /></button>
+          <div className="hb-opcoes">
+            <button
+              type="button"
+              className="del hb-opcoes-btn"
+              aria-label={`Opções de ${h.title}`}
+              title="Opções"
+              aria-haspopup="menu"
+              aria-expanded={menuId === h.id}
+              onClick={() => setMenuId((id) => (id === h.id ? null : h.id))}
+            >
+              <MoreHorizontal size={17} />
+            </button>
+            {menuId === h.id && (
+              <>
+                <div className="hb-menu-fundo" onClick={() => setMenuId(null)} aria-hidden="true" />
+                <div className="hb-menu" role="menu" aria-label={`Opções de ${h.title}`} onKeyDown={(ev) => { if (ev.key === 'Escape') setMenuId(null); }}>
+                  <button type="button" role="menuitem" autoFocus onClick={() => { setMenuId(null); abrirEdicao(h); }}><Pencil size={15} aria-hidden="true" />Editar hábito</button>
+                  <button type="button" role="menuitem" onClick={() => { setMenuId(null); setSelectedId(h.id); }}><History size={15} aria-hidden="true" />Ver histórico</button>
+                  {h.completed && t !== 'done' && (
+                    <button type="button" role="menuitem" onClick={() => { setMenuId(null); zerar(h.id); }}><RotateCcw size={15} aria-hidden="true" />Zerar progresso de hoje</button>
+                  )}
+                  <hr />
+                  <button type="button" role="menuitem" className="perigo" onClick={() => { setMenuId(null); setApagando(h); }}><Trash2 size={15} aria-hidden="true" />Excluir hábito</button>
+                </div>
+              </>
+            )}
+          </div>
         </div>
       </div>
     );
@@ -714,6 +747,19 @@ export function HabitosTab({ habits = [], setHabits, tags = [], user = null, onO
       )}
 
       {/* Modal rápido de edição ao clicar no lápis do card de detalhes */}
+      {apagando && (
+        <div className="rx-overlay" onClick={() => setApagando(null)}>
+          <div className="rx-dialog" role="alertdialog" aria-modal="true" aria-labelledby="hb-apagar-t" aria-describedby="hb-apagar-d" onClick={(ev) => ev.stopPropagation()}>
+            <h2 id="hb-apagar-t">Excluir hábito?</h2>
+            <p id="hb-apagar-d">Tem certeza que quer apagar "{apagando.title}"? Logo depois de apagar, você ainda pode desfazer.</p>
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+              <button type="button" className="rx-btn ghost" autoFocus onClick={() => setApagando(null)}>Cancelar</button>
+              <button type="button" className="hb-btn-perigo" onClick={() => { const id = apagando.id; setApagando(null); excluir(id); }}>Sim, apagar</button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {editingHabit && (
         <div className="rx-overlay" onClick={() => setEditingHabit(null)}>
           <form className="rx-dialog" role="dialog" aria-modal="true" aria-labelledby="hb-ed-t" onClick={(e) => e.stopPropagation()} onSubmit={salvarEdicao} style={{ maxWidth: 460 }}>

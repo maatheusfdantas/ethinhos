@@ -3949,3 +3949,95 @@
   gap: 3px;
 }
 
+
+/* Fase 4 (20/12/2026): "Opções ⋯" do hábito (editar, histórico, zerar e, separado, excluir com confirmação) */
+.hb-opcoes {
+  position: relative;
+  display: inline-flex;
+}
+
+.hb-menu-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+
+.hb-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 41;
+  min-width: 228px;
+  padding: 6px;
+  border-radius: 14px;
+  border: 1px solid var(--v6-sep);
+  background: var(--v6-mat-thick);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
+  box-shadow: var(--v6-shadow-card);
+  color: var(--v6-label);
+  display: grid;
+}
+
+.hb-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hb-menu button:hover,
+.hb-menu button:focus-visible {
+  background: var(--v6-fill-2);
+}
+
+.hb-menu button svg {
+  flex: none;
+  color: var(--v6-label-2);
+}
+
+.hb-menu hr {
+  margin: 4px 6px;
+  border: 0;
+  border-top: 1px solid var(--v6-sep);
+}
+
+.hb-menu button.perigo,
+.hb-menu button.perigo svg {
+  color: var(--rx-bad);
+}
+
+.hb-btn-perigo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--rx-bad) 45%, transparent);
+  background: transparent;
+  color: var(--rx-bad);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hb-btn-perigo:hover {
+  background: var(--rx-bad-wash);
+}
+
+/* com o menu aberto, o botão ⋯ fica visível mesmo sem o mouse em cima */
+:root[data-ui="v6"] body.rx-body .hb-page .hb-acts .del[aria-expanded="true"] {
+  opacity: 1;
+  background: var(--v6-fill-2);
+}

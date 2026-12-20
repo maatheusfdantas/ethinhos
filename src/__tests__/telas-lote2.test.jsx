@@ -54,7 +54,12 @@ describe('Hábitos (tela nova)', () => {
     const s = estado(base);
     const showToast = vi.fn();
     const { rerender } = render(<HabitosTab habits={base} setHabits={s.set} user={{ id: 'u1' }} showToast={showToast} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Excluir Correr' }));
+    // Fase 4: a lixeira fica em "Opções ⋯" e pede confirmação antes de apagar
+    fireEvent.click(screen.getByRole('button', { name: 'Opções de Correr' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Excluir hábito' }));
+    expect(s.get().map((h) => h.id)).toEqual(['h1', 'h2', 'h3']);
+    expect(screen.getByRole('alertdialog').textContent).toMatch(/apagar "Correr"/);
+    fireEvent.click(screen.getByRole('button', { name: 'Sim, apagar' }));
     expect(s.get().map((h) => h.id)).toEqual(['h1', 'h2']);
     expect(global.fetch).toHaveBeenCalledWith('/api/user/u1/habit/h3', { method: 'DELETE' });
     showToast.mock.calls[0][1]();
