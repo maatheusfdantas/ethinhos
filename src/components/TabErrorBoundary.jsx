@@ -23,20 +23,22 @@ export class TabErrorBoundary extends React.Component {
     if (this.state.hasError) {
       return (
         <div style={{
-          backgroundColor: '#211F38',
+          // Tokens do tema (claro ou escuro), em vez de um cartão escuro fixo que destoava do tema claro.
+          backgroundColor: 'var(--rx-glass-strong, #FFFFFF)',
+          border: '1px solid var(--rx-line, rgba(62, 50, 130, .11))',
           borderRadius: '24px',
           padding: '40px 24px',
-          color: '#F8FAFC',
+          color: 'var(--rx-ink, #1B1836)',
           textAlign: 'center',
-          boxShadow: '0 16px 40px rgba(33, 31, 56, 0.22)',
+          boxShadow: 'var(--rx-shadow)',
           margin: '16px 0'
         }}>
           <div style={{
             width: '54px',
             height: '54px',
             borderRadius: '50%',
-            backgroundColor: 'rgba(239, 68, 68, 0.15)',
-            color: '#EF4444',
+            backgroundColor: 'var(--rx-bad-wash, rgba(220, 38, 38, .1))',
+            color: 'var(--rx-bad, #DC2626)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -44,28 +46,16 @@ export class TabErrorBoundary extends React.Component {
           }}>
             <AlertCircle size={28} />
           </div>
-          <h3 style={{ fontSize: '18px', fontWeight: 700, marginBottom: '8px', color: '#FFFFFF' }}>
+          <h3 style={{ fontSize: '18px', fontWeight: 700, marginBottom: '8px', color: 'var(--rx-ink, #1B1836)' }}>
             Não foi possível carregar este módulo
           </h3>
-          <p style={{ fontSize: '13px', color: '#94A3B8', maxWidth: '420px', margin: '0 auto 20px', lineHeight: 1.5 }}>
+          <p style={{ fontSize: '13px', color: 'var(--rx-ink-2, #474466)', maxWidth: '420px', margin: '0 auto 20px', lineHeight: 1.5 }}>
             Ocorreu uma instabilidade pontual ao processar os dados deste módulo. Você pode tentar recarregar ou navegar para outra aba.
           </p>
           <button
             type="button"
+            className="rx-btn"
             onClick={this.handleRetry}
-            style={{
-              padding: '10px 20px',
-              borderRadius: '12px',
-              backgroundColor: '#4F46E5',
-              color: '#FFFFFF',
-              border: 'none',
-              fontWeight: 700,
-              fontSize: '13px',
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px'
-            }}
           >
             <RefreshCw size={15} />
             <span>Tentar Novamente</span>

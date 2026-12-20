@@ -58,7 +58,10 @@ export function porHabito(dias) {
       m.set(h.id, x);
     }
   }
-  return [...m.values()].map((x) => ({ ...x, pc: pct(x.f, x.t) })).sort((a, b) => b.pc - a.pc || b.t - a.t || a.nome.localeCompare(b.nome));
+  // Registro sem título não pode derrubar a tela inteira (J09): ordena como texto vazio e mostra um nome neutro.
+  return [...m.values()]
+    .map((x) => ({ ...x, nome: x.nome || 'Hábito sem nome', pc: pct(x.f, x.t) }))
+    .sort((a, b) => b.pc - a.pc || b.t - a.t || String(a.nome).localeCompare(String(b.nome)));
 }
 
 export function porCategoria(dias) {
