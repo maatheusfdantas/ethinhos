@@ -69,6 +69,14 @@ export function sleepMinutes(bed, wake) {
   return diff;
 }
 
+/** Saudação pela hora: 0–4 madrugada, 5–11 dia, 12–17 tarde, 18–23 noite. */
+export function saudacaoPorHora(h) {
+  if (h < 5) return 'Boa madrugada';
+  if (h < 12) return 'Bom dia';
+  if (h < 18) return 'Boa tarde';
+  return 'Boa noite';
+}
+
 async function api(url, method, body) {
   try {
     await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -266,7 +274,8 @@ export function PainelTab({
 
   const naturalPeriod = now.getHours() < 12 ? 'morning' : now.getHours() < 18 ? 'afternoon' : 'night';
   const activeAtmo = atmoOverride === 'auto' ? naturalPeriod : atmoOverride;
-  const greet = activeAtmo === 'morning' ? 'Bom dia' : activeAtmo === 'afternoon' ? 'Boa tarde' : 'Boa noite';
+  // A saudação segue o relógio, não o céu escolhido nos ajustes (antes: "Bom dia" à 01:12).
+  const greet = saudacaoPorHora(now.getHours());
   const periodFocusText =
     activeAtmo === 'morning'
       ? 'Manhã · Clareza e primeiros hábitos'
