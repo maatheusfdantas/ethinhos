@@ -2609,3 +2609,726 @@
     height: 30px;
   }
 }
+
+/* =================== Agenda v6 (19/12/2026: "siga para a tela de Agenda no mesmo estilo") ===================
+   Só desenho: mês, semana, dia, formulário e ações continuam os mesmos de AgendaTab.jsx. */
+:root[data-ui="v6"] body.rx-body .es.ag {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding-bottom: 110px;
+  color: var(--v6-label);
+}
+
+:root[data-ui="v6"] body.rx-body .ag :focus-visible {
+  outline: 2px solid var(--v6-tint-text);
+  outline-offset: 2px;
+}
+
+/* calendário à esquerda; próximos, categorias e espaços numa coluna à direita */
+:root[data-ui="v6"] body.rx-body .ag .ag-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-full-card {
+  order: -1;
+}
+
+@media (min-width: 1280px) {
+  :root[data-ui="v6"] body.rx-body .ag .ag-stack {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    align-items: start;
+  }
+
+  :root[data-ui="v6"] body.rx-body .ag .ag-full-card {
+    order: 0;
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  :root[data-ui="v6"] body.rx-body .ag .ag-stack > .ag-top-summary {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: 16px;
+  }
+}
+
+:root[data-ui="v6"] body.rx-body .ag :is(.ag-full-card, .ag-top-summary) {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  border: 1px solid var(--v6-sep);
+  border-radius: 24px;
+  color: var(--v6-label);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.02)), var(--v6-mat);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
+  box-shadow: var(--v6-shadow-card);
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-full-card {
+  padding: 18px 20px 22px;
+}
+
+/* coluna de resumo: seções empilhadas com separador fino */
+:root[data-ui="v6"] body.rx-body .ag .ag-top-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 6px 18px;
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-top-summary section,
+:root[data-ui="v6"] body.rx-body .ag .ag-top-summary section + section {
+  margin: 0;
+  padding: 16px 0;
+  border: 0;
+  border-left: 0;
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-top-summary section + section {
+  border-top: 0.5px solid var(--v6-sep);
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-top-summary h2 {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--v6-label);
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-top-summary .rx-sub {
+  margin-top: 6px;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--v6-label-2);
+}
+
+@media (max-width: 1279px) {
+  :root[data-ui="v6"] body.rx-body .ag .ag-stack > .ag-top-summary {
+    position: relative;
+    top: 0;
+  }
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-top-summary > section.summary {
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+}
+
+/* próximos: lista com faixa da cor, sem caixas dentro de caixa */
+:root[data-ui="v6"] body.rx-body .ag .ag-cards {
+  gap: 2px;
+  margin-top: 10px;
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-card {
+  position: relative;
+  padding: 8px 0 8px 14px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--c, var(--v6-c-agenda));
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-card.ro::before {
+  background: none;
+  border-left: 2px dashed var(--c, var(--v6-c-agenda));
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-card .d {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--v6-label-2);
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-card .t {
+  margin-top: 1px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--v6-label);
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-card .m {
+  margin-top: 2px;
+  gap: 5px;
+  font-size: 0.8125rem;
+  color: var(--v6-label-2);
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-card .m i {
+  display: none;
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-top-summary .es-chip {
+  height: 28px;
+  border: 0;
+  background: var(--v6-fill-2);
+  color: var(--v6-label);
+  font: 600 0.8125rem var(--rx-font);
+}
+
+/* barra: setas redondas, "Hoje", título, Dia/Semana/Mês e novo evento */
+:root[data-ui="v6"] body.rx-body .ag .ag-bar {
+  margin-bottom: 18px;
+  gap: 12px;
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-nav {
+  gap: 6px;
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-nav h2 {
+  margin: 0 0 0 10px;
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.022em;
+  color: var(--v6-label);
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-ico {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--v6-fill-2);
+  color: var(--v6-label);
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-nav .rx-btn.ghost {
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--v6-fill-2);
+  color: var(--v6-label);
+  box-shadow: none;
+  font: 600 0.8125rem var(--rx-font);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root[data-ui="v6"] body.rx-body .ag :is(.ag-ico, .ag-nav .rx-btn.ghost):hover {
+    background: var(--v6-fill);
+    border-color: transparent;
+  }
+}
+
+:root[data-ui="v6"] body.rx-body .ag .tl-seg {
+  gap: 0;
+  padding: 2px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--v6-fill);
+  box-shadow: none;
+}
+
+:root[data-ui="v6"] body.rx-body .ag .tl-seg button {
+  height: 28px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--v6-label-2);
+  font: 600 0.8125rem var(--rx-font);
+}
+
+:root[data-ui="v6"] body.rx-body .ag .tl-seg button[aria-pressed="true"] {
+  background: var(--v6-thumb);
+  color: var(--v6-label);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14), inset 0 0.5px 0 rgba(255, 255, 255, 0.12);
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-novo {
+  height: 32px;
+  padding: 0 14px;
+  gap: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--v6-tint);
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  font: 600 0.8125rem var(--rx-font);
+}
+
+/* mês: grade limpa com linhas finas, número de hoje num círculo, sem caixas */
+:root[data-ui="v6"] body.rx-body .ag .ag-month {
+  gap: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-month .wd {
+  padding: 0 8px 8px;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--v6-label-3);
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-day,
+:root[data-ui="v6"] body.rx-body .ag .ag-day:nth-child(7n + 1) {
+  aspect-ratio: auto;
+  min-height: 104px;
+  gap: 3px;
+  padding: 6px 6px 8px;
+  border: 0;
+  border-top: 0.5px solid var(--v6-sep);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--v6-label);
+  transition: background-color 0.15s ease;
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-day .n {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-bottom: 2px;
+  border-radius: 50%;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--v6-label);
+  font-variant-numeric: tabular-nums;
+  opacity: 1;
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-day.out {
+  background: transparent;
+  border-style: solid;
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-day.out .n {
+  color: var(--v6-label-4);
+  opacity: 1;
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-day[aria-pressed="true"],
+:root[data-ui="v6"] body.rx-body .ag .ag-day.today[aria-pressed="true"] {
+  border-radius: 14px;
+  border-top-color: transparent;
+  background: var(--v6-fill-2);
+  box-shadow: none;
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-day.today {
+  border: 0;
+  border-top: 0.5px solid var(--v6-sep);
+  background: transparent;
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-day.today .n {
+  background: var(--v6-tint);
+  color: #fff;
+  font-weight: 700;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root[data-ui="v6"] body.rx-body .ag .ag-day:not([aria-pressed="true"]):hover {
+    border-color: var(--v6-sep);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--v6-fill-2) 55%, transparent);
+  }
+}
+
+/* eventos no mês: pílula na cor da categoria */
+:root[data-ui="v6"] body.rx-body .ag .ag-tick {
+  padding: 3px 7px 4px;
+  border: 0;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--c, var(--v6-c-agenda)) 24%, transparent);
+  color: var(--v6-label);
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-tick b {
+  font-weight: 600;
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-tick small {
+  font-size: 0.6875rem;
+  color: var(--v6-label-2);
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-tick.done {
+  background: var(--v6-fill-2);
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-tick.done b {
+  color: var(--v6-label-3);
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-tick.ro {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c, var(--v6-c-agenda)) 60%, transparent);
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-day .ag-dots em {
+  color: var(--v6-label-3);
+}
+
+/* dia escolhido e vista do dia: lista agrupada como nos Hábitos */
+:root[data-ui="v6"] body.rx-body .ag .ag-sel {
+  margin: 22px 0 6px;
+  font-size: 1.0625rem;
+  font-weight: 650;
+  letter-spacing: -0.012em;
+  color: var(--v6-label);
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-row {
+  position: relative;
+  grid-template-columns: 56px 28px minmax(0, 1fr) auto;
+  column-gap: 14px;
+  min-height: 60px;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  box-shadow: none;
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-row + .ag-row {
+  border-top: 0;
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-row + .ag-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 106px;
+  right: 8px;
+  height: 0.5px;
+  background: var(--v6-sep);
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-row .hr {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--v6-label);
+  line-height: 1.25;
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-row .hr small {
+  font-weight: 500;
+  color: var(--v6-label-3);
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-row .t {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--v6-label);
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-row.done .t {
+  color: var(--v6-label-3);
+  text-decoration: line-through;
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-row .m {
+  gap: 10px;
+  font-size: 0.8125rem;
+  color: var(--v6-label-2);
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-row .rx-check {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: inset 0 0 0 1.75px var(--v6-label-4);
+  color: transparent;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-row .rx-check svg {
+  width: 15px;
+  height: 15px;
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-row .rx-check[aria-pressed="true"] {
+  background: var(--v6-c-agenda);
+  box-shadow: none;
+  color: #fff;
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-row .hb-acts :is(.step, .del) {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--v6-label-3);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root[data-ui="v6"] body.rx-body .ag .ag-row:hover {
+    background: color-mix(in srgb, var(--v6-fill-2) 60%, transparent);
+  }
+
+  :root[data-ui="v6"] body.rx-body .ag .ag-row .hb-acts {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  :root[data-ui="v6"] body.rx-body .ag .ag-row:is(:hover, :focus-within) .hb-acts {
+    opacity: 1;
+  }
+
+  :root[data-ui="v6"] body.rx-body .ag .ag-row .hb-acts .step:hover {
+    background: var(--v6-fill);
+    color: var(--v6-label);
+  }
+
+  :root[data-ui="v6"] body.rx-body .ag .ag-row .hb-acts .del:hover {
+    background: rgba(255, 69, 58, 0.14);
+    color: #FF453A;
+  }
+}
+
+:root[data-ui="v6"] body.rx-body .ag .es-empty {
+  padding: 18px 8px;
+  border: 0;
+  background: none;
+}
+
+:root[data-ui="v6"] body.rx-body .ag .es-empty p {
+  margin: 0;
+  color: var(--v6-label-2);
+}
+
+/* semana: colunas com eventos em pílulas */
+:root[data-ui="v6"] body.rx-body .ag .ag-week {
+  gap: 6px;
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-col {
+  gap: 5px;
+  padding: 4px;
+  border-radius: 16px;
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-col.today {
+  background: var(--v6-fill-2);
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-col > button.h {
+  padding: 6px 4px 8px;
+  color: var(--v6-label-3);
+  font: 600 0.6875rem var(--rx-font);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-col > button.h b {
+  margin-top: 4px;
+  font-size: 1.375rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--v6-label);
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-col.today > button.h b {
+  color: var(--v6-tint-text);
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-ev {
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--c, var(--v6-c-agenda)) 24%, transparent);
+  color: var(--v6-label);
+  font: 600 0.8125rem var(--rx-font);
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-ev small {
+  color: var(--v6-label-2);
+  font-size: 0.6875rem;
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-ev.wo {
+  background: color-mix(in srgb, var(--v6-c-treino) 24%, transparent);
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-ev.done {
+  background: var(--v6-fill-2);
+  color: var(--v6-label-3);
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-add {
+  height: 30px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--v6-label-3);
+  font: 600 0.75rem var(--rx-font);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root[data-ui="v6"] body.rx-body .ag .ag-add:hover {
+    background: var(--v6-fill-2);
+    color: var(--v6-label);
+  }
+
+  /* "+ Adicionar" só na coluna sob o mouse (ou com foco), para a semana não ficar repetitiva */
+  :root[data-ui="v6"] body.rx-body .ag .ag-col .ag-add {
+    opacity: 0;
+    transition: opacity 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  }
+
+  :root[data-ui="v6"] body.rx-body .ag .ag-col:is(:hover, :focus-within) .ag-add {
+    opacity: 1;
+  }
+}
+
+/* na semana o título é longo: menor, para Dia/Semana/Mês caberem na mesma linha */
+:root[data-ui="v6"] body.rx-body .ag .ag-full-card:has(.ag-week) .ag-nav h2 {
+  margin-left: 6px;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-bar-right {
+  margin-left: auto;
+  gap: 8px;
+}
+
+:root[data-ui="v6"] body.rx-body .ag .ag-full-card:has(.ag-week) .tl-seg button {
+  padding: 0 12px;
+}
+
+/* formulário lateral: material grosso da v6 */
+:root[data-ui="v6"] body.rx-body .ag-drawer {
+  border: 0;
+  border-left: 0.5px solid var(--v6-sep);
+  color: var(--v6-label);
+  background: var(--v6-mat-thick);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  backdrop-filter: blur(40px) saturate(180%);
+}
+
+@media (max-width: 760px) {
+  :root[data-ui="v6"] body.rx-body .ag .ag-full-card {
+    padding: 14px 12px 16px;
+  }
+
+  :root[data-ui="v6"] body.rx-body .ag .ag-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  :root[data-ui="v6"] body.rx-body .ag .ag-nav h2 {
+    font-size: 1.125rem;
+  }
+
+  :root[data-ui="v6"] body.rx-body .ag .ag-bar-right {
+    justify-content: space-between;
+  }
+
+  :root[data-ui="v6"] body.rx-body .ag .ag-month .wd {
+    padding: 0 0 6px;
+    text-align: center;
+  }
+
+  :root[data-ui="v6"] body.rx-body .ag .ag-day,
+  :root[data-ui="v6"] body.rx-body .ag .ag-day:nth-child(7n + 1) {
+    min-height: 52px;
+    align-items: center;
+    padding: 4px 0 6px;
+  }
+
+  :root[data-ui="v6"] body.rx-body .ag .ag-day .n {
+    width: 32px;
+    height: 32px;
+    font-size: 0.9375rem;
+  }
+
+  :root[data-ui="v6"] body.rx-body .ag .ag-row {
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+  }
+
+  :root[data-ui="v6"] body.rx-body .ag .ag-row + .ag-row::before {
+    left: 70px;
+  }
+
+  /* semana no celular: cada dia é uma linha, data à esquerda e eventos à direita */
+  :root[data-ui="v6"] body.rx-body .ag .ag-week {
+    gap: 0;
+  }
+
+  :root[data-ui="v6"] body.rx-body .ag .ag-col {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 0;
+    align-content: start;
+    padding: 10px 4px;
+    border: 0;
+    border-top: 0.5px solid var(--v6-sep);
+    border-radius: 0;
+  }
+
+  :root[data-ui="v6"] body.rx-body .ag .ag-col:first-child {
+    border-top: 0;
+  }
+
+  :root[data-ui="v6"] body.rx-body .ag .ag-col.today {
+    background: transparent;
+  }
+
+  :root[data-ui="v6"] body.rx-body .ag .ag-col > button.h {
+    grid-column: 1;
+    grid-row: 1 / span 20;
+    align-self: start;
+    padding: 2px 0 0;
+    text-align: left;
+  }
+
+  :root[data-ui="v6"] body.rx-body .ag .ag-col > button.h b {
+    margin-top: 2px;
+    font-size: 1.25rem;
+  }
+
+  /* sem espaço entre linhas: as linhas vazias que a data ocupa ficam com altura zero */
+  :root[data-ui="v6"] body.rx-body .ag .ag-col > :not(button.h) {
+    grid-column: 2;
+    margin-bottom: 6px;
+  }
+
+  :root[data-ui="v6"] body.rx-body .ag .ag-col > :last-child {
+    margin-bottom: 0;
+  }
+
+  :root[data-ui="v6"] body.rx-body .ag .ag-add {
+    justify-self: start;
+    height: 34px;
+    padding: 0 10px;
+  }
+}

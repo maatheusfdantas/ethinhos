@@ -214,6 +214,14 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
   const pendentesHoje = doDia(hoje).filter((e) => !e.completed && !e.cancelled);
   const proximos = todos.filter((e) => e.date >= hoje && !e.cancelled).sort((a, b) => `${a.date}${a.startTime || ''}`.localeCompare(`${b.date}${b.startTime || ''}`)).slice(0, 5);
 
+  // Cabeçalho v6 (19/12/2026): data, resumo de hoje e o próximo compromisso com horário.
+  const agoraHm = (() => { const d = new Date(); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; })();
+  const hojeAtivos = doDia(hoje).filter((e) => !e.cancelled);
+  const proximoHoje = pendentesHoje.find((e) => !e.allDay && (e.startTime || '') >= agoraHm);
+  const proximoDepois = proximos.find((e) => e.date > hoje);
+  const dataHoje = (() => { const d = new Date(); return `${cap(SEMF[d.getDay()])}, ${d.getDate()} de ${MES[d.getMonth()]}`; })();
+  const quandoProximo = (ev) => { const d = new Date(`${ev.date}T12:00:00`); return `${SEMF[d.getDay()]}, ${d.getDate()} de ${MES[d.getMonth()]}`; };
+
   const linhas = (k) => {
     const d = new Date(`${k}T12:00:00`);
     const lista = doDia(k);
@@ -260,6 +268,17 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
 
   return (
     <div className="es ag">
+      <header className="hb-v6-head ag-v6-head">
+        <div>
+          <div className="v6-date">{dataHoje}</div>
+          <h1 className="hb-v6-h1">Agenda</h1>
+          <p className="v6-lede">
+            {hojeAtivos.length > 0
+              ? (<><b>{hojeAtivos.length} {hojeAtivos.length === 1 ? 'compromisso' : 'compromissos'}</b> hoje.{proximoHoje ? ` Próximo: ${proximoHoje.title} às ${proximoHoje.startTime}.` : ''}</>)
+              : (<>Agenda livre hoje.{proximoDepois ? ` Próximo: ${proximoDepois.title}, ${quandoProximo(proximoDepois)}.` : ''}</>)}
+          </p>
+        </div>
+      </header>
       <div className="ag-stack">
         <aside className="rx-rail ag-top-summary">
           <section className="summary">
@@ -300,7 +319,7 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
               <div className="tl-seg" role="group" aria-label="Visualização">
                 {[['day', 'Dia'], ['week', 'Semana'], ['month', 'Mês']].map(([k, l]) => <button key={k} type="button" aria-pressed={view === k} onClick={() => setView(k)}>{l}</button>)}
               </div>
-              <button type="button" className="rx-btn tiny" onClick={() => novo(sel)}><Plus size={15} />Novo evento</button>
+              <button type="button" className="rx-btn tiny ag-novo" onClick={() => novo(sel)}><Plus size={15} />Novo evento</button>
             </div>
           </div>
 
