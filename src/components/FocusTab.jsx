@@ -325,6 +325,15 @@ export function FocusTab({
       }
     }));
     setAgora(n); setMurcha(false); setPhase('focus'); burst('start');
+    // J04: no celular o botão fica no fim de um formulário longo que encolhe ao começar; sem isto
+    // a tela parava abaixo do cronômetro e ele "sumia". Rola até ele só se não estiver à vista.
+    requestAnimationFrame(() => {
+      const el = orbitRef.current;
+      if (!el || typeof el.getBoundingClientRect !== 'function') return;
+      const r = el.getBoundingClientRect();
+      const visivel = r.top >= 0 && r.bottom <= (window.innerHeight || document.documentElement.clientHeight);
+      if (!visivel && typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+    });
   };
   const pause = () => { gravar(pausar(sess, Date.now())); setPhase('paused'); };
   const resume = () => { gravar(retomar(sessRef.current, Date.now())); setPhase('focus'); };

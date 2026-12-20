@@ -106,3 +106,28 @@ describe('Números que não batem (J02, J05, J06)', () => {
     });
   });
 });
+
+describe('J04: cronômetro do Foco não some ao começar no celular', () => {
+  it('rola até o cronômetro quando ele ficou acima da tela', async () => {
+    const { FocusTab } = await import('../components/FocusTab');
+    localStorage.clear();
+    localStorage.setItem('ethos_foco_v1_u_foco', JSON.stringify({ reduce: true }));
+    const rolar = vi.fn();
+    const protoRect = HTMLElement.prototype.getBoundingClientRect;
+    const protoScroll = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.getBoundingClientRect = function () {
+      return this.classList?.contains('rf-orbit') ? { top: -320, bottom: -20, left: 0, right: 300, width: 300, height: 300 } : protoRect.call(this);
+    };
+    HTMLElement.prototype.scrollIntoView = rolar;
+    const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => { cb(0); return 0; });
+    try {
+      render(<FocusTab user={{ id: 'u_foco', name: 'Teste' }} tags={[{ id: 't', name: 'Estudos', color: '#A78BFA', subclasses: [] }]} />);
+      fireEvent.click(screen.getByRole('button', { name: 'Começar sessão' }));
+      expect(rolar).toHaveBeenCalledWith(expect.objectContaining({ block: 'center' }));
+    } finally {
+      HTMLElement.prototype.getBoundingClientRect = protoRect;
+      HTMLElement.prototype.scrollIntoView = protoScroll;
+      raf.mockRestore();
+    }
+  });
+});
