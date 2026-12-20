@@ -41,6 +41,13 @@ export function marcos(dias) {
   return { atual, proximo: prox, falta: Math.max(0, prox - dias), pct: prox > d0 ? Math.round(((dias - d0) / (prox - d0)) * 100) : 100 };
 }
 
+const dias1 = (n) => (n === 1 ? '1 dia' : `${n} dias`);
+/** Frase do marco com singular/plural certo (J06: "1 dias (faltam 1)"); depois do último marco, sem "faltam 0". */
+export function textoMarco(m) {
+  if (!m.falta) return `Marco atual: ${m.atual}.`;
+  return `Marco atual: ${m.atual}. Próximo: ${dias1(m.proximo)} (${m.falta === 1 ? 'falta' : 'faltam'} ${dias1(m.falta)}).`;
+}
+
 const formVazio = () => ({ title: '', category: '', reason: '', costValue: '', costPeriod: 'none' });
 
 /**
@@ -219,7 +226,7 @@ export function MausHabitosTab({ user, showToast }) {
                   <b>{t.dias}<span>{t.dias === 1 ? 'dia' : 'dias'}</span></b><b>{t.horas}<span>h</span></b><b>{t.minutos}<span>min</span></b>
                 </div>
                 <div className="rx-meter" style={{ maxWidth: 'none', marginTop: 10 }}><div className={`rx-fill ${m.pct ? '' : 'zero'}`} style={{ width: `${m.pct}%` }} /></div>
-                <p className="rx-sub" style={{ margin: '8px 0 0' }}>Marco atual: {m.atual}. Próximo: {m.proximo} dias (faltam {m.falta}).</p>
+                <p className="rx-sub" style={{ margin: '8px 0 0' }}>{textoMarco(m)}</p>
                 {h.motivational_reason && <p className="mh-why">{h.motivational_reason}</p>}
                 <div className="mh-facts">
                   <span>Recorde <b>{Math.max(h.best_streak_days || 0, t.dias)} dias</b></span>
