@@ -1,5 +1,6 @@
 /* Criar hábito ou evento — Popover ancorado no topo direito com Wizard passo a passo. Só tokens --rx-*; claro e escuro. */
-.cr-bg { position: fixed; inset: 0; z-index: 9999; background: transparent; display: flex; justify-content: flex-end; align-items: flex-start; padding: 66px 20px 20px; font-family: var(--rx-font); }
+/* Escurecimento leve atrás do "Novo hábito/evento" no computador (decisão do usuário em 20/12/2026). */
+.cr-bg { position: fixed; inset: 0; z-index: 9999; background: rgba(6, 5, 20, .25); display: flex; justify-content: flex-end; align-items: flex-start; padding: 66px 20px 20px; font-family: var(--rx-font); }
 .cr { width: min(468px, calc(100vw - 32px)); max-height: calc(100vh - 86px); display: flex; flex-direction: column; border-radius: 22px; background: var(--rx-bg-2); border: 1px solid var(--rx-line-2); box-shadow: 0 24px 60px rgba(24, 16, 68, .22), 0 4px 16px rgba(24, 16, 68, .1); color: var(--rx-ink); overflow: hidden; transform-origin: top right; will-change: transform, opacity; }
 .cr-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; }
 .cr-head h2 { flex: 1; min-width: 0; margin: 0; font-size: 17px; font-weight: 780; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
