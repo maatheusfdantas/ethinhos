@@ -55,6 +55,13 @@ const daysText = (w) => {
 };
 const localDate = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const blankExercise = () => ({ id: `ex_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, name: '', primary: [], secondary: [], muscle: '', sets: 3, reps: 10, weightKg: 0, restSec: 60, showWeight: true, showRestTimer: true });
+/** Texto ao lado do número da semana. Treinar mais do que o agendado não vira "4 de 1" (J02). */
+export function resumoSemanaTreino(treinados, agendados) {
+  const ag = agendados === 1 ? '1 agendado' : `${agendados} agendados`;
+  if (treinados > agendados) return `${treinados === 1 ? 'dia treinado' : 'dias treinados'} (${ag})`;
+  return `de ${agendados} ${agendados === 1 ? 'dia agendado' : 'dias agendados'}`;
+}
+
 const newWorkout = () => ({ id: `wo_${Date.now()}`, name: 'Nova ficha', subtitle: 'Foco em força e hipertrofia progressiva', theme: 'orange', bannerImage: '', scheduledDays: [1], scheduledTime: '18:30', exercises: [] });
 
 /**
@@ -849,7 +856,9 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
               <div className="v6-date">{dataHoje}</div>
               <h1 className="hb-v6-h1">Treino</h1>
               <p className="v6-lede">
-                {s.scheduledDays > 0 && <><b>{s.trainedThisWeek} de {s.scheduledDays}</b> dias treinados nesta semana. </>}
+                {s.scheduledDays > 0 && (s.trainedThisWeek > s.scheduledDays
+                  ? <><b>{s.trainedThisWeek}</b> dias treinados nesta semana. </>
+                  : <><b>{s.trainedThisWeek} de {s.scheduledDays}</b> dias treinados nesta semana. </>)}
                 {s.next ? `Próximo: ${s.next.w.name}, ${s.next.when.toLowerCase().startsWith('hoje') ? s.next.when.toLowerCase() : s.next.when}.` : 'Nenhuma ficha com dia na agenda.'}
               </p>
             </div>
@@ -866,7 +875,7 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
             </div>
           )}
           <div className="rx-strip" style={{ marginTop: 0 }}>
-            <div className="rx-seg"><h3><Calendar size={16} />Esta semana</h3><div className="v">{s.trainedThisWeek} <small>de {s.scheduledDays} dias agendados</small></div><div className="rx-ticks">{Array.from({ length: Math.max(1, s.scheduledDays) }, (_, i) => <i key={i} className={i < s.trainedThisWeek ? 'on' : ''} />)}</div></div>
+            <div className="rx-seg"><h3><Calendar size={16} />Esta semana</h3><div className="v">{s.trainedThisWeek} <small>{resumoSemanaTreino(s.trainedThisWeek, s.scheduledDays)}</small></div><div className="rx-ticks">{Array.from({ length: Math.max(1, s.scheduledDays, s.trainedThisWeek) }, (_, i) => <i key={i} className={i < s.trainedThisWeek ? 'on' : ''} />)}</div></div>
             <div className="rx-seg"><h3><Play size={16} />Próximo</h3><div className="v" style={{ fontSize: 24 }}>{s.next ? s.next.w.name : '—'}</div><p>{s.next ? s.next.when : 'Defina dias na ficha.'}</p></div>
             <div className="rx-seg"><h3><Dumbbell size={16} />Sessões no mês</h3><div className="v">{history.loaded && !history.error ? s.month : '—'}</div><p>{s.monthIncomplete ? `${s.monthIncomplete} ficou incompleta.` : 'Concluídas e incompletas.'}</p></div>
             <div className="rx-seg"><h3><Clock size={16} />Tempo médio</h3><div className="v">{s.avg ?? '—'} {s.avg !== null && <small>min</small>}</div><p>Só sessões concluídas, sem pausas.</p></div>
