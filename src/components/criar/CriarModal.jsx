@@ -82,7 +82,6 @@ function estadoEvento(tags) {
 
 export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [], onCreateCategory, initialMode = 'event' }) {
   const [modo, setModo] = useState(initialMode || 'event');
-  const [passoHabito, setPassoHabito] = useState(1);
   const [pickerAberto, setPickerAberto] = useState(false);
   const [h, setH] = useState(() => estadoHabito(tags));
   const [ev, setEv] = useState(() => estadoEvento(tags));
@@ -92,7 +91,7 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
   const [aberto, setAberto] = useState(false);
   if (isOpen !== aberto) {
     setAberto(isOpen);
-    if (isOpen) { setModo(initialMode || 'event'); setPassoHabito(1); setPickerAberto(false); setH(estadoHabito(tags)); setEv(estadoEvento(tags)); }
+    if (isOpen) { setModo(initialMode || 'event'); setPickerAberto(false); setH(estadoHabito(tags)); setEv(estadoEvento(tags)); }
   }
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -285,30 +284,6 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
 
         <div className="cr-body">
           {ehHabito ? (<>
-            <div className="cr-wiz" aria-label="Etapas do hábito">
-              <div className="cr-wiz-steps" role="tablist">
-                {[
-                  { id: 1, label: '1. Hábito' },
-                  { id: 2, label: '2. Quando' },
-                  { id: 3, label: '3. Opcional' }
-                ].map((st) => (
-                  <button
-                    key={st.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={passoHabito === st.id}
-                    className={`cr-wiz-step${passoHabito === st.id ? ' active' : ''}${passoHabito > st.id ? ' done' : ''}`}
-                    onClick={() => setPassoHabito(st.id)}
-                  >
-                    {st.label}
-                  </button>
-                ))}
-              </div>
-              <div className="cr-wiz-bar" aria-hidden="true">
-                <i style={{ width: `${(passoHabito / 3) * 100}%` }} />
-              </div>
-            </div>
-
             {ehHabito && pickerAberto && (
               <div className="cr-icon-panel" role="region" aria-label="Escolher ícone e cor">
                 <div className="cr-icon-panel-head">
@@ -350,12 +325,29 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
               </div>
             )}
 
-            {passoHabito === 1 && (<>
+            {/* Fase 4 (20/12/2026, decisão do usuário): uma tela só. Nome e "Quando" à vista;
+                como marcar, meta, categoria, prioridade e esforço em "Mais opções". Nada foi removido. */}
               <div className="cr-title-wrap">
                 <input ref={tituloRef} className="cr-title" aria-label="Nome do hábito" placeholder="Ler 20 páginas" maxLength={40} value={h.titulo} onChange={(e) => setHab({ titulo: e.target.value.slice(0, 40) })} />
                 <span className={`cr-char-count${h.titulo.length >= 36 ? ' warn' : ''}`} aria-live="polite">{h.titulo.length}/40</span>
               </div>
 
+              <div>
+                <p className="cr-l">Quando</p>
+                <div className="cr-chips">{QUANDO.map(([k, l]) => <button key={k} type="button" className="rx-chip" aria-pressed={h.quando === k} onClick={() => escolherQuando(k)}>{l}</button>)}</div>
+                {h.quando === 'weekdays' && <div className="cr-chips mt">{DIAS.map(([d, l]) => <button key={d} type="button" className="rx-chip cr-day" aria-pressed={h.dias.includes(d)} onClick={() => setHab({ dias: alternar(h.dias, d) })}>{l}</button>)}</div>}
+                {h.quando === 'times_per_week' && <div className="cr-row mt">{passo(`${h.vezesSemana}x`, () => setHab({ vezesSemana: Math.max(1, h.vezesSemana - 1) }), () => setHab({ vezesSemana: Math.min(7, h.vezesSemana + 1) }), 'vezes por semana', 'var(--rx-m-habitos)')}<span className="cr-sub">por semana, em qualquer dia</span></div>}
+                {h.quando === 'month_days' && <div className="cr-chips mt">{Array.from({ length: 31 }, (_, i) => i + 1).map((d) => <button key={d} type="button" className="rx-chip cr-day" aria-pressed={h.diasMes.includes(d)} onClick={() => setHab({ diasMes: alternar(h.diasMes, d).sort((a, b) => a - b) })}>{d}</button>)}</div>}
+                {h.quando === 'times_per_month' && <div className="cr-row mt">{passo(`${h.vezesMes}x`, () => setHab({ vezesMes: Math.max(1, h.vezesMes - 1) }), () => setHab({ vezesMes: Math.min(31, h.vezesMes + 1) }), 'vezes por mês', 'var(--rx-m-habitos)')}<span className="cr-sub">por mês</span></div>}
+                {h.quando === 'custom' && (<>
+                  <div className="cr-chips mt">{[['every_x_days', 'A cada X dias'], ['even_days', 'Dias pares'], ['odd_days', 'Dias ímpares']].map(([k, l]) => <button key={k} type="button" className="rx-chip" aria-pressed={h.intervalo === k} onClick={() => setHab({ intervalo: k })}>{l}</button>)}</div>
+                  {h.intervalo === 'every_x_days' && <div className="cr-row mt"><span className="cr-sub">A cada</span><input className="cr-in cr-num" type="number" min="2" max="60" aria-label="Intervalo em dias" value={h.aCada} onChange={(e) => setHab({ aCada: Math.max(2, Number(e.target.value) || 2) })} /><span className="cr-sub">dias</span></div>}
+                </>)}
+              </div>
+
+              <details className="cr-more" data-testid="cr-mais-opcoes">
+                <summary><Plus size={18} /><span className="cr-more-t">Mais opções</span><span className="cr-sub">meta, categoria, prioridade</span><ChevronDown size={18} className="chev" /></summary>
+                <div className="in">
               <div>
                 <p className="cr-l">Como você vai marcar</p>
                 <div className="cr-cards">
@@ -395,27 +387,7 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
                   </div>
                 </div>
               )}
-            </>)}
 
-            {passoHabito === 2 && (
-              <div>
-                <p className="cr-l">Quando</p>
-                <div className="cr-chips">{QUANDO.map(([k, l]) => <button key={k} type="button" className="rx-chip" aria-pressed={h.quando === k} onClick={() => escolherQuando(k)}>{l}</button>)}</div>
-                {h.quando === 'weekdays' && <div className="cr-chips mt">{DIAS.map(([d, l]) => <button key={d} type="button" className="rx-chip cr-day" aria-pressed={h.dias.includes(d)} onClick={() => setHab({ dias: alternar(h.dias, d) })}>{l}</button>)}</div>}
-                {h.quando === 'times_per_week' && <div className="cr-row mt">{passo(`${h.vezesSemana}x`, () => setHab({ vezesSemana: Math.max(1, h.vezesSemana - 1) }), () => setHab({ vezesSemana: Math.min(7, h.vezesSemana + 1) }), 'vezes por semana', 'var(--rx-m-habitos)')}<span className="cr-sub">por semana, em qualquer dia</span></div>}
-                {h.quando === 'month_days' && <div className="cr-chips mt">{Array.from({ length: 31 }, (_, i) => i + 1).map((d) => <button key={d} type="button" className="rx-chip cr-day" aria-pressed={h.diasMes.includes(d)} onClick={() => setHab({ diasMes: alternar(h.diasMes, d).sort((a, b) => a - b) })}>{d}</button>)}</div>}
-                {h.quando === 'times_per_month' && <div className="cr-row mt">{passo(`${h.vezesMes}x`, () => setHab({ vezesMes: Math.max(1, h.vezesMes - 1) }), () => setHab({ vezesMes: Math.min(31, h.vezesMes + 1) }), 'vezes por mês', 'var(--rx-m-habitos)')}<span className="cr-sub">por mês</span></div>}
-                {h.quando === 'custom' && (<>
-                  <div className="cr-chips mt">{[['every_x_days', 'A cada X dias'], ['even_days', 'Dias pares'], ['odd_days', 'Dias ímpares']].map(([k, l]) => <button key={k} type="button" className="rx-chip" aria-pressed={h.intervalo === k} onClick={() => setHab({ intervalo: k })}>{l}</button>)}</div>
-                  {h.intervalo === 'every_x_days' && <div className="cr-row mt"><span className="cr-sub">A cada</span><input className="cr-in cr-num" type="number" min="2" max="60" aria-label="Intervalo em dias" value={h.aCada} onChange={(e) => setHab({ aCada: Math.max(2, Number(e.target.value) || 2) })} /><span className="cr-sub">dias</span></div>}
-                </>)}
-              </div>
-            )}
-
-            {passoHabito === 3 && (<>
-              <p className="cr-sub" style={{ margin: 0 }}>
-                Opcional — personalize categoria, prioridade ou esforço se quiser, ou clique direto em <strong>Criar hábito</strong>.
-              </p>
               <div>
                 <p className="cr-l">Categoria <small>(opcional)</small></p>
                 {cats.length > 0 ? (
@@ -442,7 +414,8 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
                   <div className="cr-seg" role="group" aria-label="Esforço">{['Baixo', 'Médio', 'Alto'].map((x) => <button key={x} type="button" aria-pressed={h.esforco === x} onClick={() => setHab({ esforco: h.esforco === x ? '' : x })}>{x}</button>)}</div>
                 </div>
               </div>
-            </>)}
+                </div>
+              </details>
           </>) : (<>
             <input ref={tituloRef} className="cr-title" aria-label="Nome do evento" placeholder="Nome do compromisso. Ex.: Prova de Redes" maxLength={120} value={ev.titulo} onChange={(e) => setEvt({ titulo: e.target.value })} />
 
@@ -498,16 +471,7 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
             <b>{(ehHabito ? h.titulo : ev.titulo).trim() || (ehHabito ? 'Novo hábito' : 'Novo evento')}</b>
             {ehHabito ? resumoHabito() : `${ev.diaTodo ? 'Dia inteiro' : `${ev.inicio} às ${ev.termino}`} · ${ev.repetir === 'Nunca' ? 'Não repete' : ev.repetir}`}
           </div>
-          {ehHabito && passoHabito > 1 ? (
-            <button type="button" className="rx-btn ghost tiny" onClick={() => setPassoHabito((s) => Math.max(1, s - 1))}>Voltar</button>
-          ) : (
-            <button type="button" className="rx-btn ghost tiny" onClick={onClose}>Cancelar</button>
-          )}
-          {ehHabito && passoHabito < 3 && (
-            <button type="button" className="rx-btn ghost tiny" onClick={() => setPassoHabito((s) => Math.min(3, s + 1))}>
-              {passoHabito === 2 ? 'Opcional' : 'Continuar'}
-            </button>
-          )}
+          <button type="button" className="rx-btn ghost tiny" onClick={onClose}>Cancelar</button>
           <button type="submit" className="rx-btn tiny" disabled={!pode}><Check size={16} />{ehHabito ? 'Criar hábito' : 'Criar evento'}</button>
         </div>
           </motion.form>

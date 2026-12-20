@@ -34,15 +34,13 @@ describe('Criar hábito', () => {
   it('contador com meta, unidade, dias da semana, subcategoria e prioridade', () => {
     const { onAddHabit } = abrir({ initialMode: 'habit' });
     fireEvent.change(screen.getByLabelText('Nome do hábito'), { target: { value: 'Ler' } });
+    // Tela única (Fase 4): como marcar, meta, categoria e prioridade ficam em "Mais opções"
+    fireEvent.click(screen.getByText('Mais opções'));
     fireEvent.click(screen.getByRole('button', { name: /Contador/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Aumentar a meta' }));
     fireEvent.click(screen.getByRole('button', { name: 'páginas' }));
-    // Passo 2: Quando
-    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
     fireEvent.click(screen.getByRole('button', { name: 'Dias da semana' }));
     fireEvent.click(screen.getByRole('button', { name: 'Sex' }));
-    // Passo 3: Opcional
-    fireEvent.click(screen.getByRole('button', { name: 'Opcional' }));
     fireEvent.click(screen.getByRole('button', { name: /Faculdade/ }));
     fireEvent.click(screen.getByRole('button', { name: 'TCC' }));
     fireEvent.click(screen.getByRole('button', { name: /Alta/ }));
@@ -58,7 +56,6 @@ describe('Criar hábito', () => {
   it('intervalo vira período personalizado', () => {
     const { onAddHabit } = abrir({ initialMode: 'habit' });
     fireEvent.change(screen.getByLabelText('Nome do hábito'), { target: { value: 'Regar plantas' } });
-    fireEvent.click(screen.getByRole('tab', { name: '2. Quando' }));
     fireEvent.click(screen.getByRole('button', { name: 'Intervalo' }));
     fireEvent.change(screen.getByLabelText('Intervalo em dias'), { target: { value: '3' } });
     fireEvent.click(screen.getByRole('button', { name: 'Criar hábito' }));
@@ -68,7 +65,7 @@ describe('Criar hábito', () => {
   it('sem categorias: aviso e atalho para criar', () => {
     const onCreateCategory = vi.fn();
     abrir({ initialMode: 'habit', tags: [], onCreateCategory });
-    fireEvent.click(screen.getByRole('tab', { name: /3\. Opcional/ }));
+    fireEvent.click(screen.getByText('Mais opções'));
     expect(screen.getByRole('note').textContent).toMatch(/sem categoria/);
     fireEvent.click(screen.getByRole('button', { name: 'Criar categoria' }));
     expect(onCreateCategory).toHaveBeenCalled();
