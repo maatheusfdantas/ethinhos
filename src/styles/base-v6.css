@@ -3332,3 +3332,568 @@
     padding: 0 10px;
   }
 }
+
+/* =================== Treino v6 (19/12/2026: "siga para a tela de Treino no mesmo estilo") ===================
+   Só desenho: fichas, editor, biblioteca, histórico e treino em andamento mantêm a lógica de TreinoTab.jsx. */
+:root[data-ui="v6"] body.rx-body .tr {
+  padding-bottom: 110px;
+  color: var(--v6-label);
+}
+
+:root[data-ui="v6"] body.rx-body .tr :focus-visible {
+  outline: 2px solid var(--v6-tint-text);
+  outline-offset: 2px;
+}
+
+/* superfícies: vidro da v6 */
+:root[data-ui="v6"] body.rx-body .tr :is(.tr-panel, .tr-card, .rx-strip, .rx-rail, .tr-libcard) {
+  border: 1px solid var(--v6-sep);
+  color: var(--v6-label);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.02)), var(--v6-mat);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
+  box-shadow: var(--v6-shadow-card);
+}
+
+:root[data-ui="v6"] body.rx-body .tr :is(.tr-panel, .tr-card, .rx-strip, .rx-rail) {
+  border-radius: 24px;
+}
+
+:root[data-ui="v6"] body.rx-body .tr :is(.tr-sub, .tr-panel p, .tr-head p) {
+  color: var(--v6-label-2);
+}
+
+/* cabeçalho com as ações à direita */
+:root[data-ui="v6"] body.rx-body .tr .tr-v6-head {
+  margin-bottom: 24px;
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-v6-head .acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+:root[data-ui="v6"] body.rx-body .tr :is(.tr-v6-head, .tr-head) .acts .rx-btn {
+  height: 36px !important;
+  padding: 0 16px;
+  gap: 7px;
+  border-radius: 999px;
+  font: 600 0.875rem var(--rx-font);
+  box-shadow: none;
+}
+
+:root[data-ui="v6"] body.rx-body .tr :is(.tr-v6-head, .tr-head) .acts .rx-btn.ghost {
+  border: 0;
+  background: var(--v6-fill-2);
+  color: var(--v6-label);
+}
+
+:root[data-ui="v6"] body.rx-body .tr :is(.tr-v6-head, .tr-head) .acts .rx-btn:not(.ghost) {
+  border: 0;
+  background: var(--v6-tint);
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root[data-ui="v6"] body.rx-body .tr :is(.tr-v6-head, .tr-head) .acts .rx-btn.ghost:hover {
+    background: var(--v6-fill);
+  }
+}
+
+/* resumo da semana: um cartão, quatro números separados por linhas finas */
+:root[data-ui="v6"] body.rx-body .tr .rx-strip {
+  margin: 0;
+  overflow: hidden;
+}
+
+:root[data-ui="v6"] body.rx-body .tr .rx-seg {
+  gap: 2px;
+  padding: 18px 20px 20px;
+}
+
+:root[data-ui="v6"] body.rx-body .tr .rx-seg + .rx-seg {
+  border-left: 0.5px solid var(--v6-sep);
+}
+
+:root[data-ui="v6"] body.rx-body .tr .rx-seg h3 {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--v6-label-2);
+}
+
+:root[data-ui="v6"] body.rx-body .tr .rx-seg h3 svg {
+  color: var(--v6-c-treino);
+}
+
+:root[data-ui="v6"] body.rx-body .tr .rx-seg .v {
+  margin-top: 6px;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--v6-label);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:root[data-ui="v6"] body.rx-body .tr .rx-seg .v[style] {
+  font-size: 1.25rem !important;
+  line-height: 1.35;
+  letter-spacing: -0.018em;
+  margin-top: 12px;
+}
+
+:root[data-ui="v6"] body.rx-body .tr .rx-seg .v small {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--v6-label-2);
+}
+
+:root[data-ui="v6"] body.rx-body .tr .rx-seg p {
+  font-size: 0.8125rem;
+  color: var(--v6-label-2);
+}
+
+:root[data-ui="v6"] body.rx-body .tr .rx-ticks {
+  gap: 4px;
+  margin-top: 10px;
+}
+
+:root[data-ui="v6"] body.rx-body .tr .rx-ticks i {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--v6-fill);
+}
+
+:root[data-ui="v6"] body.rx-body .tr .rx-ticks i.on {
+  background: var(--v6-c-treino);
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-section-title {
+  margin-bottom: 14px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--v6-label);
+}
+
+/* fichas: faixa de cor menor, ações numa linha só */
+:root[data-ui="v6"] body.rx-body .tr .tr-cards {
+  gap: 16px;
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-card.tr-card-bannered {
+  overflow: hidden;
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-card-banner {
+  height: 56px;
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-card-body {
+  gap: 8px;
+  padding: 16px 18px 16px;
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-card h3 {
+  font-size: 1.0625rem;
+  font-weight: 650;
+  letter-spacing: -0.014em;
+  color: var(--v6-label);
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-card p {
+  font-size: 0.875rem;
+  color: var(--v6-label-2);
+}
+
+:root[data-ui="v6"] body.rx-body .tr :is(.tr-card, .tr-libcard) .rx-pill {
+  height: 24px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--v6-fill-2);
+  color: var(--v6-label-2);
+  font: 600 0.75rem var(--rx-font);
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-card-details {
+  border-top: 0.5px solid var(--v6-sep);
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-exlist li {
+  border-color: var(--v6-sep);
+  color: var(--v6-label);
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-card .acts {
+  gap: 6px;
+  padding-top: 8px;
+}
+
+:root[data-ui="v6"] body.rx-body .tr :is(.tr-card .acts, .tr-banner, .tr-libcard) .rx-btn {
+  height: 32px;
+  padding: 0 12px;
+  gap: 6px;
+  border: 0;
+  border-radius: 999px;
+  font: 600 0.8125rem var(--rx-font);
+  box-shadow: none;
+}
+
+:root[data-ui="v6"] body.rx-body .tr :is(.tr-card .acts, .tr-banner, .tr-libcard) .rx-btn:not(.ghost) {
+  background: var(--v6-tint);
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+:root[data-ui="v6"] body.rx-body .tr :is(.tr-card .acts, .tr-libcard) .rx-btn.ghost {
+  background: var(--v6-fill-2);
+  color: var(--v6-label);
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-x {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--v6-label-3);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root[data-ui="v6"] body.rx-body .tr :is(.tr-card .acts, .tr-libcard) .rx-btn.ghost:hover {
+    background: var(--v6-fill);
+  }
+
+  :root[data-ui="v6"] body.rx-body .tr .tr-card .acts .tr-x:hover {
+    background: rgba(255, 69, 58, 0.14);
+    color: #FF453A;
+  }
+}
+
+/* fichas em linhas (como no app Fitness): a cor da ficha vira um quadrado à esquerda,
+   título e detalhes no meio, ações à direita numa linha só */
+:root[data-ui="v6"] body.rx-body .tr .tr-cards {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-card.tr-card-bannered {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px 16px 16px 18px;
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-card.tr-card-bannered .tr-card-banner {
+  width: 52px;
+  height: 52px;
+  margin-top: 2px;
+  border-radius: 29%;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.22);
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-card.tr-card-bannered .tr-card-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 16px;
+  row-gap: 4px;
+  align-items: center;
+  min-width: 0;
+  padding: 0;
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-card-body > :is(h3, p, .meta) {
+  grid-column: 1;
+  min-width: 0;
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-card-body > .meta {
+  margin-top: 4px;
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-card-body > .acts {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  flex-wrap: nowrap;
+  margin: 0;
+  padding: 0;
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-card-body > .acts .grow {
+  display: none;
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-card-body > .tr-card-details {
+  grid-column: 1 / -1;
+  margin-top: 10px;
+}
+
+@media (max-width: 1100px) {
+  :root[data-ui="v6"] body.rx-body .tr .tr-card-body > .acts {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  :root[data-ui="v6"] body.rx-body .tr .tr-card-body > .acts .grow {
+    display: block;
+  }
+}
+
+/* editor da ficha: exercícios como linhas agrupadas, com respiro interno */
+:root[data-ui="v6"] body.rx-body .tr .tr-edit-ex-wrap.tr-edit-ex-collapsed {
+  gap: 12px;
+  margin-bottom: 8px;
+  padding: 12px 12px 12px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--v6-fill);
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-edit-ex-wrap.tr-edit-ex-active {
+  margin-bottom: 10px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--v6-tint) 55%, transparent);
+  border-radius: 18px;
+  background: var(--v6-fill);
+}
+
+@media (hover: hover) {
+  :root[data-ui="v6"] body.rx-body .tr .tr-edit-ex-wrap.tr-edit-ex-collapsed:hover {
+    background: var(--v6-fill-2);
+  }
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-edit-ex-summary .rx-pill {
+  background: var(--v6-fill-2);
+  color: var(--v6-label-2);
+}
+
+/* treino em andamento: aviso no material da v6 */
+:root[data-ui="v6"] body.rx-body .tr .tr-banner {
+  border: 0;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--v6-c-treino) 16%, transparent);
+  color: var(--v6-label);
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-banner svg {
+  color: var(--v6-c-treino);
+}
+
+/* coluna da direita: semana e últimas sessões */
+:root[data-ui="v6"] body.rx-body .tr .rx-rail {
+  top: 16px;
+}
+
+:root[data-ui="v6"] body.rx-body .tr .rx-rail > section {
+  padding: 18px 20px;
+}
+
+:root[data-ui="v6"] body.rx-body .tr .rx-rail > section + section {
+  border-top: 0.5px solid var(--v6-sep);
+}
+
+:root[data-ui="v6"] body.rx-body .tr .rx-rail > section.summary {
+  background: none;
+}
+
+:root[data-ui="v6"] body.rx-body .tr .rx-rail h2 {
+  font-size: 0.9375rem;
+  font-weight: 650;
+  color: var(--v6-label);
+}
+
+:root[data-ui="v6"] body.rx-body .tr .rx-rail .rx-sub {
+  font-size: 0.8125rem;
+  color: var(--v6-label-2);
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-week {
+  gap: 2px;
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-day {
+  padding: 8px 2px;
+  border-radius: 14px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--v6-label-3);
+  font-size: 0.6875rem;
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-day b {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--v6-label-3);
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-day.today {
+  background: var(--v6-fill-2);
+  box-shadow: none;
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-day.today b {
+  color: var(--v6-label);
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-day i {
+  width: 26px;
+  height: 26px;
+  margin: 6px auto 5px;
+  border: 0;
+  box-shadow: inset 0 0 0 1.75px var(--v6-label-4);
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-day.done i {
+  background: var(--v6-c-treino);
+  box-shadow: none;
+}
+
+:root[data-ui="v6"] body.rx-body .tr .rx-list {
+  gap: 14px;
+}
+
+:root[data-ui="v6"] body.rx-body .tr .rx-list .ic,
+:root[data-ui="v6"] body.rx-body .tr .rx-list .ic.violet {
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--v6-c-treino) 20%, transparent);
+  color: var(--v6-c-treino);
+}
+
+:root[data-ui="v6"] body.rx-body .tr .rx-list b {
+  font-weight: 600;
+  color: var(--v6-label);
+}
+
+:root[data-ui="v6"] body.rx-body .tr .rx-list p {
+  font-size: 0.8125rem;
+  color: var(--v6-label-2);
+}
+
+/* biblioteca, histórico e editor: mesmos controles */
+:root[data-ui="v6"] body.rx-body .tr .tr-head h1 {
+  font-size: 2.25rem;
+  font-weight: 700;
+  letter-spacing: -0.032em;
+  color: var(--v6-label);
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-chip {
+  height: 32px;
+  border: 0;
+  background: var(--v6-fill-2);
+  color: var(--v6-label-2);
+  font: 600 0.8125rem var(--rx-font);
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-chip[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--v6-tint) 28%, transparent);
+  color: var(--v6-label);
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-libcard {
+  border-radius: 20px;
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-table th {
+  border-bottom: 0.5px solid var(--v6-sep);
+  color: var(--v6-label-3);
+  font-weight: 600;
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-table td {
+  border-bottom: 0.5px solid var(--v6-sep);
+  color: var(--v6-label);
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-table tr:last-child td {
+  border-bottom: 0;
+}
+
+:root[data-ui="v6"] body.rx-body .tr .tr-table td[data-l]::before {
+  color: var(--v6-label-3);
+}
+
+@media (max-width: 1100px) {
+  :root[data-ui="v6"] body.rx-body .tr .rx-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  :root[data-ui="v6"] body.rx-body .tr .rx-seg:nth-child(3) {
+    border-left: 0;
+  }
+
+  :root[data-ui="v6"] body.rx-body .tr .rx-seg:nth-child(n + 3) {
+    border-top: 0.5px solid var(--v6-sep);
+  }
+}
+
+@media (max-width: 760px) {
+  :root[data-ui="v6"] body.rx-body .tr .tr-v6-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  :root[data-ui="v6"] body.rx-body .tr .tr-v6-head .acts .rx-btn:not(.ghost) {
+    order: -1;
+  }
+
+  :root[data-ui="v6"] body.rx-body .tr .rx-seg {
+    padding: 14px 16px 16px;
+  }
+
+  :root[data-ui="v6"] body.rx-body .tr .rx-seg .v {
+    font-size: 1.625rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* três botões não cabem numa linha de 390px: uma fileira que rola de lado */
+  :root[data-ui="v6"] body.rx-body .tr .tr-v6-head .acts {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 -16px;
+    padding: 0 16px 2px;
+    scrollbar-width: none;
+  }
+
+  :root[data-ui="v6"] body.rx-body .tr .tr-v6-head .acts::-webkit-scrollbar {
+    display: none;
+  }
+
+  :root[data-ui="v6"] body.rx-body .tr .tr-v6-head .acts .rx-btn {
+    flex: none;
+  }
+
+  :root[data-ui="v6"] body.rx-body .tr .tr-head h1 {
+    font-size: 1.875rem;
+  }
+}
+
+/* o histórico empilha a partir de 900px (treino.css) */
+@media (max-width: 900px) {
+  /* histórico empilhado: uma linha fina por sessão, nunca uma por célula */
+  :root[data-ui="v6"] body.rx-body .tr .tr-table.resp tr {
+    padding: 14px 0;
+    border-bottom: 0.5px solid var(--v6-sep);
+  }
+
+  :root[data-ui="v6"] body.rx-body .tr .tr-table.resp tr:last-child {
+    border-bottom: 0;
+  }
+
+  :root[data-ui="v6"] body.rx-body .tr .tr-table.resp td {
+    border: 0;
+  }
+
+  :root[data-ui="v6"] body.rx-body .tr .tr-table.resp td:first-child {
+    font-weight: 600;
+  }
+}

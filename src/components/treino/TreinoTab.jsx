@@ -136,6 +136,7 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
   const own = workouts;
   const today = new Date();
   const dow = today.getDay();
+  const dataHoje = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(today).replace(/^./, (c) => c.toUpperCase());
 
   const go = (v) => {
     setView(v);
@@ -842,14 +843,22 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
       const s = stats;
       body = (
         <>
-          <div className="tr-head tr-head-actions-only">
-            <p className="tr-sub" style={{ margin: 0 }}>{s.next ? `Próximo: ${s.next.w.name}, ${s.next.when.toLowerCase().startsWith('hoje') ? s.next.when.toLowerCase() : s.next.when}.` : 'Nenhuma ficha com dia na agenda.'}</p>
+          {/* Cabeçalho v6 (19/12/2026): data, título, resumo da semana e o próximo treino; as mesmas ações. */}
+          <header className="hb-v6-head tr-v6-head">
+            <div>
+              <div className="v6-date">{dataHoje}</div>
+              <h1 className="hb-v6-h1">Treino</h1>
+              <p className="v6-lede">
+                {s.scheduledDays > 0 && <><b>{s.trainedThisWeek} de {s.scheduledDays}</b> dias treinados nesta semana. </>}
+                {s.next ? `Próximo: ${s.next.w.name}, ${s.next.when.toLowerCase().startsWith('hoje') ? s.next.when.toLowerCase() : s.next.when}.` : 'Nenhuma ficha com dia na agenda.'}
+              </p>
+            </div>
             <div className="acts">
               <button type="button" className="rx-btn ghost" style={{ height: 42 }} onClick={() => go('biblioteca')}><BookOpen size={16} />Biblioteca ({unifiedCatalog.length})</button>
               <button type="button" className="rx-btn ghost" style={{ height: 42 }} onClick={() => go('historico')}><History size={16} />Histórico</button>
               <button type="button" className="rx-btn" onClick={() => openEditor()}><Plus size={16} />Nova ficha</button>
             </div>
-          </div>
+          </header>
           {open && (
             <div className="tr-banner" role="status">
               <Play size={18} /><span className="grow"><b>{open.name}</b> em andamento desde {new Date(open.startedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}. As séries feitas estão salvas.</span>
