@@ -13,9 +13,14 @@ describe('ícone em relevo', () => {
     expect(el.querySelector('g').getAttribute('filter')).toBe(`url(#${FILTRO_RELEVO_ID})`);
   });
 
-  it('sem cor do símbolo, o símbolo segue o fundo', () => {
-    render(<IconeRelevo icon={Moon} cor="#2563EB" />);
-    expect(screen.getByTestId('icone-relevo').style.getPropertyValue('--sc')).toBe('');
+  // Pedido do usuário em 19/12/2026: por padrão o símbolo é branco sobre o fundo colorido
+  it('sem cor do símbolo, o símbolo é branco; "fundo" segue a cor do fundo', () => {
+    const { rerender } = render(<IconeRelevo icon={Moon} cor="#2563EB" />);
+    const el = screen.getByTestId('icone-relevo');
+    expect(el.style.getPropertyValue('--sc')).toBe('');
+    expect(el.querySelector('g > svg').style.color).toBe('var(--sc, #fff)');
+    rerender(<IconeRelevo icon={Moon} cor="#2563EB" corSimbolo="fundo" />);
+    expect(screen.getByTestId('icone-relevo').style.getPropertyValue('--sc')).toContain('var(--c)');
   });
 
   it('coloca o filtro do relevo uma única vez na página', () => {
@@ -29,15 +34,15 @@ describe('ícone em relevo', () => {
     expect(coresDoHabito({})).toEqual({ cor: 'var(--rx-m-habitos)', corSimbolo: undefined });
   });
 
-  it('o seletor da cor do símbolo marca a escolha e volta para "igual ao fundo"', () => {
+  it('o seletor começa no branco e permite "igual ao fundo"', () => {
     const onChange = vi.fn();
     const { rerender } = render(<SeletorCorSimbolo valor={null} onChange={onChange} />);
-    expect(screen.getByRole('button', { name: 'Igual ao fundo' })).toHaveAttribute('aria-pressed', 'true');
-    fireEvent.click(screen.getByRole('button', { name: 'Símbolo Branco' }));
-    expect(onChange).toHaveBeenLastCalledWith('#FFFFFF');
-    rerender(<SeletorCorSimbolo valor="#FFFFFF" onChange={onChange} />);
     expect(screen.getByRole('button', { name: 'Símbolo Branco' })).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(screen.getByRole('button', { name: 'Igual ao fundo' }));
+    expect(onChange).toHaveBeenLastCalledWith('fundo');
+    rerender(<SeletorCorSimbolo valor="fundo" onChange={onChange} />);
+    expect(screen.getByRole('button', { name: 'Igual ao fundo' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'Símbolo Branco' }));
     expect(onChange).toHaveBeenLastCalledWith(null);
   });
 });

@@ -52,10 +52,14 @@ export function coresDoHabito(h, padrao = 'var(--rx-m-habitos)') {
   };
 }
 
-/** Opções da cor do símbolo. null = igual ao fundo (só relevo). */
+// Valor salvo quando a pessoa quer o símbolo na cor do fundo (só relevo)
+export const SIMBOLO_DO_FUNDO = 'fundo';
+const COR_DO_FUNDO = 'color-mix(in oklab, var(--c), #fff 12%)';
+
+/** Opções da cor do símbolo. null = branco, o padrão (pedido do usuário em 19/12/2026). */
 export const CORES_SIMBOLO = [
-  { hex: null, label: 'Igual ao fundo' },
-  { hex: '#FFFFFF', label: 'Branco' },
+  { hex: SIMBOLO_DO_FUNDO, label: 'Igual ao fundo' },
+  { hex: null, label: 'Branco' },
   { hex: '#1C1C22', label: 'Preto' },
   { hex: '#7C5CFF', label: 'Roxo' },
   { hex: '#2563EB', label: 'Azul' },
@@ -67,7 +71,7 @@ export const CORES_SIMBOLO = [
 export function IconeRelevo({ icon: Icon, cor, corSimbolo, tamanho = 40, className = '', traco }) {
   useEffect(() => { garantirFiltroRelevo(); }, []);
   const style = { '--c': cor || 'var(--rx-violet)', '--s': `${tamanho}px` };
-  if (corSimbolo) style['--sc'] = corSimbolo;
+  if (corSimbolo) style['--sc'] = corSimbolo === SIMBOLO_DO_FUNDO ? COR_DO_FUNDO : corSimbolo;
   return (
     <span className={`ic-relevo ${className}`.trim()} style={style} aria-hidden="true" data-testid="icone-relevo">
       <svg className="ic-relevo-svg" viewBox="0 0 24 24" focusable="false">
@@ -75,7 +79,7 @@ export function IconeRelevo({ icon: Icon, cor, corSimbolo, tamanho = 40, classNa
           <Icon
             size={24}
             strokeWidth={traco ?? (tamanho < 34 ? 3.1 : 3)}
-            style={{ color: 'var(--sc, color-mix(in oklab, var(--c), #fff 12%))' }}
+            style={{ color: 'var(--sc, #fff)' }}
           />
         </g>
       </svg>
@@ -85,27 +89,28 @@ export function IconeRelevo({ icon: Icon, cor, corSimbolo, tamanho = 40, classNa
 
 /** Fileira para escolher a cor do símbolo (usada ao criar e ao editar hábito). */
 export function SeletorCorSimbolo({ valor, onChange }) {
-  const atual = valor || null;
+  // hábitos salvos com '#FFFFFF' contam como o padrão branco
+  const atual = !valor || valor.toUpperCase() === '#FFFFFF' ? null : valor.toLowerCase();
   return (
     <div className="cr-colors ic-relevo-cores" role="group" aria-label="Cor do símbolo">
-      {CORES_SIMBOLO.map((c) => (c.hex === null ? (
+      {CORES_SIMBOLO.map((c) => (c.hex === SIMBOLO_DO_FUNDO ? (
         <button
-          key="auto"
+          key="fundo"
           type="button"
           className="ic-relevo-auto"
-          aria-pressed={atual === null}
-          onClick={() => onChange(null)}
+          aria-pressed={atual === SIMBOLO_DO_FUNDO}
+          onClick={() => onChange(c.hex)}
         >
           {c.label}
         </button>
       ) : (
         <button
-          key={c.hex}
+          key={c.label}
           type="button"
           className="cr-color-dot"
-          style={{ '--c': c.hex }}
+          style={{ '--c': c.hex || '#FFFFFF' }}
           aria-label={`Símbolo ${c.label}`}
-          aria-pressed={atual?.toLowerCase() === c.hex.toLowerCase()}
+          aria-pressed={atual === (c.hex ? c.hex.toLowerCase() : null)}
           title={c.label}
           onClick={() => onChange(c.hex)}
         />

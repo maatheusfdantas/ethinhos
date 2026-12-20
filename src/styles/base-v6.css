@@ -1962,3 +1962,17 @@
     padding: 0 9px;
   }
 }
+
+/* Ícones: por padrão, símbolo branco sobre fundo colorido (pedido do usuário em 19/12/2026).
+   Vale para os quadrados antigos (.rx-tile); o botão de recolher o menu é controle, não ícone. */
+:root[data-ui="v6"] body.rx-body .rx-tile:not(.rx-collapse .rx-tile) {
+  color: #fff;
+  border: 0;
+  border-radius: 29%;
+  background: linear-gradient(165deg, color-mix(in oklab, var(--c, var(--rx-violet)), #fff 14%) 0%, var(--c, var(--rx-violet)) 52%, color-mix(in oklab, var(--c, var(--rx-violet)), #000 10%) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.22);
+}
+
+:root[data-ui="v6"] body.rx-body .rx-tile:not(.rx-collapse .rx-tile) svg {
+  color: #fff;
+}
