@@ -3340,6 +3340,13 @@
   color: var(--v6-label);
 }
 
+/* O trilho dos anéis também se chama .tr: sem isto ele herdava o padding-bottom de 110px da
+   página de Treino e os anéis pequenos da semana viravam arcos altos (avaliações, 20/12/2026). */
+:root[data-ui="v6"] body.rx-body .v6-rb .tr {
+  padding: 0;
+  color: inherit;
+}
+
 :root[data-ui="v6"] body.rx-body .tr :focus-visible {
   outline: 2px solid var(--v6-tint-text);
   outline-offset: 2px;
