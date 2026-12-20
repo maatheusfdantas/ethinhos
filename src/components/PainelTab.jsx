@@ -89,6 +89,13 @@ async function api(url, method, body) {
 }
 
 const MODE_PRESETS = {
+  // Modo Essencial (aprovado em 20/12/2026): primeira dobra só com hábitos, água, agenda e semana;
+  // o resto do Painel fica em "Mais do seu dia". É o padrão de contas novas.
+  essencial: {
+    id: 'essencial',
+    label: 'Essencial',
+    widgets: ['vitality', 'weekly', 'habits', 'next_event', 'focus_mini', 'workout']
+  },
   padrao: {
     id: 'padrao',
     label: 'Padrão',
@@ -147,6 +154,7 @@ const EXTRA_WIDGETS = ALL_WIDGETS.filter((w) => ['workout', 'focus_mini', 'mood'
 
 // Peso de cada pilar (Hábitos, Corpo, Foco) na nota de vitalidade, conforme o modo (decisão do usuário, 18/12/2026)
 const MODE_WEIGHTS = {
+  essencial: [0.34, 0.33, 0.33],
   padrao: [0.34, 0.33, 0.33],
   foco: [0.25, 0.25, 0.5],
   atleta: [0.25, 0.5, 0.25],
@@ -183,6 +191,11 @@ function loadVitalityHistory() {
   }
 }
 
+/** Modo de quem ainda não escolheu um: conta nova (nada criado ainda) começa no Essencial. */
+export function modoInicial({ habits = [], events = [], workouts = [] } = {}) {
+  return habits.length === 0 && events.length === 0 && workouts.length === 0 ? 'essencial' : 'padrao';
+}
+
 function loadHabitHistory() {
   try {
     const raw = window.localStorage.getItem(HABIT_HISTORY_KEY);
@@ -190,15 +203,6 @@ function loadHabitHistory() {
     return parsed && typeof parsed === 'object' ? parsed : {};
   } catch {
     return {};
-  }
-}
-
-// Fase 3: o Modo Essencial só abre pela prévia (?prototipo=essencial) até o usuário aprovar.
-function prototipoEssencialAtivo() {
-  try {
-    return new URLSearchParams(window.location.search).get('prototipo') === 'essencial';
-  } catch {
-    return false;
   }
 }
 
@@ -231,7 +235,8 @@ export function PainelTab({
   focoDisponivel = true,
   sleepRequest = 0,
   aguaRequest = 0,
-  moodRequest = 0
+  moodRequest = 0,
+  dadosProntos = true
 }) {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -241,7 +246,9 @@ export function PainelTab({
 
   // Preferências de modo, atmosfera e Bento Grid (persistidas)
   const savedPrefs = useMemo(() => loadBentoPrefs(), []);
-  const [mode, setMode] = useState(savedPrefs?.mode || 'padrao');
+  // Sem modo salvo neste aparelho, o modo é decidido quando os dados chegam: conta nova (sem
+  // hábitos, eventos nem treinos) começa no Essencial; quem já usa fica no Padrão.
+  const [mode, setMode] = useState(savedPrefs?.mode || null);
   const [atmoOverride, setAtmoOverride] = useState(savedPrefs?.atmo || 'auto'); // auto | morning | afternoon | night
   const [widgetOrder, setWidgetOrder] = useState(() =>
     Array.isArray(savedPrefs?.order) && savedPrefs.order.length
@@ -254,7 +261,6 @@ export function PainelTab({
       : MODE_PRESETS.padrao.widgets
   );
   const [personalizing, setPersonalizing] = useState(false);
-  const [essencial] = useState(prototipoEssencialAtivo);
   const [maisAberto, setMaisAberto] = useState(false);
   const [habitHistory, setHabitHistory] = useState(loadHabitHistory);
   const [dragId, setDragId] = useState(null);
@@ -285,8 +291,15 @@ export function PainelTab({
   const [widgetPaused, setWidgetPaused] = useState(false);
   const [pinnedSlideId, setPinnedSlideId] = useState(null);
 
-  // Salvar preferências Bento
+  if (mode === null && dadosProntos) {
+    setMode(modoInicial({ habits, events, workouts }));
+  }
+  const modoAtual = mode || 'padrao';
+  const essencial = modoAtual === 'essencial';
+
+  // Salvar preferências Bento (só depois que o modo foi decidido)
   useEffect(() => {
+    if (!mode) return;
     saveBentoPrefs({ mode, atmo: atmoOverride, order: widgetOrder, enabled: enabledWidgets });
   }, [mode, atmoOverride, widgetOrder, enabledWidgets]);
 
@@ -879,7 +892,7 @@ export function PainelTab({
   const envoltorioProps = essencial ? { id: 'ess-mais-conteudo', className: 'ess-mais-conteudo', 'data-testid': 'ess-mais-conteudo' } : {};
 
   return (
-    <div className={`pn-bento-root pv6${essencial ? ' ess' : ''}`} data-atmo={activeAtmo} data-mode={essencial ? 'essencial' : mode}>
+    <div className={`pn-bento-root pv6${essencial ? ' ess' : ''}`} data-atmo={activeAtmo} data-mode={modoAtual}>
       <Ceu periodo={periodoCeu} claro={temaClaro} />
 
       {essencial && (
@@ -1170,7 +1183,7 @@ export function PainelTab({
           <GlassTabs
             aria-label="Modo do painel"
             size="sm"
-            value={mode in MODE_PRESETS ? mode : null}
+            value={modoAtual in MODE_PRESETS ? modoAtual : null}
             onValueChange={applyMode}
             options={Object.values(MODE_PRESETS).map((m) => ({ value: m.id, label: m.label }))}
           />

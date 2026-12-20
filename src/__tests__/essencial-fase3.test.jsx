@@ -1,9 +1,9 @@
-// Fase 3: protótipo do Modo Essencial (decisões do usuário em 20/12/2026). Abre só pela prévia
-// ?prototipo=essencial; o Painel padrão não muda.
+// Fase 3: Modo Essencial (decisões do usuário em 20/12/2026, aprovado e ligado no mesmo dia).
+// É um modo do seletor e o padrão de contas novas; quem já usa continua no modo que tinha.
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { PainelTab } from '../components/PainelTab';
+import { PainelTab, modoInicial } from '../components/PainelTab';
 import { litrosTexto, semanaEssencial } from '../components/painel/EssencialHoje';
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -55,16 +55,16 @@ describe('litros no Modo Essencial', () => {
   });
 });
 
-describe('Painel no Modo Essencial (prévia)', () => {
+const PREFS = 'ethos_painel_bento_v1';
+const prefs = () => JSON.parse(window.localStorage.getItem(PREFS) || 'null');
+
+describe('Painel no Modo Essencial', () => {
   beforeEach(() => {
     window.localStorage.clear();
-    window.history.pushState({}, '', '/?prototipo=essencial');
+    window.localStorage.setItem(PREFS, JSON.stringify({ mode: 'essencial' }));
     vi.stubGlobal('fetch', vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve({}) })));
   });
-  afterEach(() => {
-    window.history.pushState({}, '', '/');
-    vi.unstubAllGlobals();
-  });
+  afterEach(() => vi.unstubAllGlobals());
 
   it('abre com hábitos, água, agenda e semana; anéis só em "Mais do seu dia"', () => {
     render(<PainelTab {...base()} />);
@@ -112,17 +112,61 @@ describe('Painel no Modo Essencial (prévia)', () => {
   });
 });
 
-describe('Painel sem a prévia', () => {
+describe('qual modo o Painel abre', () => {
   beforeEach(() => {
     window.localStorage.clear();
     vi.stubGlobal('fetch', vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve({}) })));
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it('continua no modo de sempre', () => {
+  it('modoInicial: conta sem nada criado é nova; qualquer hábito, evento ou treino não é', () => {
+    expect(modoInicial({})).toBe('essencial');
+    expect(modoInicial({ habits: [{ id: 'h' }] })).toBe('padrao');
+    expect(modoInicial({ events: [{ id: 'e' }] })).toBe('padrao');
+    expect(modoInicial({ workouts: [{ id: 'w' }] })).toBe('padrao');
+  });
+
+  it('conta nova abre no Essencial, oferece criar o primeiro hábito e o modo fica salvo', () => {
+    const p = base();
+    render(<PainelTab {...p} habits={[]} />);
+    const cartao = screen.getByTestId('ess-habitos');
+    expect(within(cartao).getByText('Criar o primeiro hábito')).toBeTruthy();
+    fireEvent.click(within(cartao).getByRole('button', { name: 'Criar hábito' }));
+    expect(p.onOpenAdd).toHaveBeenCalledWith('habit');
+    expect(prefs().mode).toBe('essencial');
+  });
+
+  it('quem já usa, sem modo salvo neste aparelho, continua no Padrão', () => {
     render(<PainelTab {...base()} />);
     expect(screen.queryByTestId('ess-habitos')).toBeNull();
     expect(screen.getByTestId('widget-vitality')).toBeTruthy();
     expect(screen.getByTestId('widget-habits')).toBeTruthy();
+    expect(prefs().mode).toBe('padrao');
+  });
+
+  it('modo salvo vale mais que a regra de conta nova', () => {
+    window.localStorage.setItem(PREFS, JSON.stringify({ mode: 'zen' }));
+    render(<PainelTab {...base()} habits={[]} />);
+    expect(screen.queryByTestId('ess-habitos')).toBeNull();
+  });
+
+  it('não decide antes de os dados chegarem (lista vazia de quem ainda está carregando)', () => {
+    const { rerender } = render(<PainelTab {...base()} habits={[]} dadosProntos={false} />);
+    expect(screen.queryByTestId('ess-habitos')).toBeNull();
+    expect(prefs()).toBeNull();
+    rerender(<PainelTab {...base()} dadosProntos />);
+    expect(screen.queryByTestId('ess-habitos')).toBeNull();
+    expect(prefs().mode).toBe('padrao');
+  });
+
+  it('o seletor oferece o Essencial e permite voltar ao Padrão', () => {
+    render(<PainelTab {...base()} />);
+    fireEvent.click(screen.getByRole('radio', { name: 'Essencial' }));
+    expect(screen.getByTestId('ess-habitos')).toBeTruthy();
+    expect(prefs().mode).toBe('essencial');
+    fireEvent.click(screen.getByTestId('ess-mais'));
+    fireEvent.click(screen.getByRole('radio', { name: 'Padrão' }));
+    expect(screen.queryByTestId('ess-habitos')).toBeNull();
+    expect(prefs().mode).toBe('padrao');
   });
 });

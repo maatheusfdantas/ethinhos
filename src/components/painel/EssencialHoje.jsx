@@ -1,12 +1,12 @@
 import React from 'react';
-import { CalendarDays, ChevronDown, ChevronRight, Droplets, Dumbbell, Pencil, Plus } from 'lucide-react';
+import { CalendarDays, CheckCircle2, ChevronDown, ChevronRight, Droplets, Dumbbell, Pencil, Plus } from 'lucide-react';
 import { getHabitIcon } from '../../utils/habitIcons';
 import { IconeRelevo, coresDoHabito } from '../rx/IconeRelevo';
 import { GlassButton } from '@/components/liquid-glass';
 import '../../styles/essencial.css';
 
 /*
- * Modo Essencial (Fase 3, protótipo): a primeira dobra do Painel para quem quer resolver o dia
+ * Modo Essencial (Fase 3, aprovado e ligado em 20/12/2026): a primeira dobra do Painel para quem quer resolver o dia
  * em 60 segundos. Decisões do usuário em 20/12/2026: hábitos primeiro, depois água, uma linha da
  * agenda e a semana em 7 marcas; anéis e Vitalidade vão para "Mais do seu dia"; céu em faixa fina.
  * Nada é apagado: o resto do Painel continua inteiro dentro de "Mais do seu dia".
@@ -127,7 +127,7 @@ export function EssencialHoje({
             </div>
           ) : (
             <div className="v6-empty">
-              <span className="v6-tile lg" style={{ '--c': 'var(--v6-c-habitos)' }}><CalendarDays size={22} aria-hidden="true" /></span>
+              <span className="v6-tile lg" style={{ '--c': 'var(--v6-c-habitos)' }}><CheckCircle2 size={22} aria-hidden="true" /></span>
               <div>
                 <b>Criar o primeiro hábito</b>
                 <small>Comece por algo pequeno, como beber um copo de água ao acordar.</small>

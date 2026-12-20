@@ -55,6 +55,8 @@ describe('Painel v6', () => {
 
   it('sem hábitos, oferece criar o primeiro', () => {
     const p = base();
+    // Pessoa no modo Padrão (sem dados, a conta seria nova e abriria no Essencial).
+    window.localStorage.setItem('ethos_painel_bento_v1', JSON.stringify({ mode: 'padrao' }));
     render(<PainelTab {...p} habits={[]} />);
     expect(screen.getByText('Criar o primeiro hábito')).toBeTruthy();
     fireEvent.click(within(screen.getByTestId('widget-habits')).getByRole('button', { name: 'Criar hábito' }));

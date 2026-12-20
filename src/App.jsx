@@ -795,6 +795,7 @@ export function App() {
                 aguaRequest={aguaPedido}
                 sleepRequest={sonoPedido}
                 moodRequest={humorPedido}
+                dadosProntos={isHydrated}
                 habits={habits}
                 setHabits={setHabits}
                 events={events}

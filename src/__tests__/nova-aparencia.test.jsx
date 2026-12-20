@@ -75,6 +75,8 @@ describe('menu do "+"', () => {
 
 describe('Painel novo', () => {
   const base = { habits: [], events: [], workouts: [], tags: [], user: { id: 'u1', name: 'Lia Aluna' } };
+  // Sem dados, a conta seria nova e abriria no Modo Essencial (20/12/2026); aqui a pessoa está no Padrão.
+  beforeEach(() => localStorage.setItem('ethos_painel_bento_v1', JSON.stringify({ mode: 'padrao' })));
 
   it('mostra a saudação, as ações rápidas e "Beber água" registra com desfazer', () => {
     const setHealth = vi.fn(); const showToast = vi.fn();
