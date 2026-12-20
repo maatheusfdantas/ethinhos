@@ -24,6 +24,8 @@ import { AnaliseTab } from './components/analise/AnaliseTab'; // eslint-disable-
 import { AnaliseProgresso } from './components/analise/AnaliseProgresso';
 import { useRegistroDiario } from './hooks/useRegistroDiario';
 import { useDiaMinimo } from './hooks/useDiaMinimo';
+import { CaixaComando, TELAS_DO_COMANDO, atalhoTexto } from './components/rx/CaixaComando';
+import { NOTE_MAX, loadNotes, persistNotes } from './utils/postits';
 import { habitosDeHoje } from './domain/pausas';
 import { todayLocal as hojeLocalIso } from './utils/healthDay';
 import { SocialTab } from './components/SocialTab'; // eslint-disable-line no-unused-vars -- tela antiga preservada (proposta 14)
@@ -37,7 +39,7 @@ import { CategoryConfigModal } from './components/CategoryConfigModal';
 import { SupportModal } from './components/SupportModal';
 
 import { INITIAL_TAGS, INITIAL_BADGES } from './data/initialData';
-import { Lock, Grip, Bell, X, Users, Play, CheckCircle2, CalendarPlus, Timer, Droplets, Moon, Dumbbell, StickyNote, ShieldOff, Tag } from 'lucide-react';
+import { Lock, Grip, Bell, X, Users, Play, CheckCircle2, CalendarPlus, Timer, Droplets, Moon, Dumbbell, StickyNote, ShieldOff, Tag, Search } from 'lucide-react';
 import { TemaBotao } from './components/rx/TemaBotao';
 import { AcoesRapidas } from './components/rx/AcoesRapidas';
 import { Toast } from './components/Toast';
@@ -193,15 +195,17 @@ export function App() {
   const [sonoPedido, setSonoPedido] = useState(0);
   const [humorPedido, setHumorPedido] = useState(0);
 
-  const handleQuickWater = () => {
+  const handleQuickWater = (qtd) => {
+    // Fase 5: a caixa ⌘K registra mais de um copo de uma vez; nos botões continua +1.
+    const n = Number.isInteger(qtd) && qtd > 0 ? qtd : 1;
     const before = health?.waterGlasses || 0;
     const target = health?.waterTarget || 10;
-    const next = { ...health, waterGlasses: before + 1 };
+    const next = { ...health, waterGlasses: before + n };
     setHealth(next);
     if (user) {
       apiFetch(`/api/user/${user.id}/health`, { method: 'POST', body: JSON.stringify(next) }).catch(() => {});
     }
-    showToast(`+1 copo de água (${before + 1} de ${target})`, () => {
+    showToast(n === 1 ? `+1 copo de água (${before + 1} de ${target})` : `+${n} copos de água (${before + n} de ${target})`, () => {
       const prev = { ...health, waterGlasses: before };
       setHealth(prev);
       if (user) {
@@ -242,6 +246,28 @@ export function App() {
   const handleOpenAdd = (targetMode = 'event') => {
     setAddModalInitialMode(targetMode);
     setShowAddModal(true);
+  };
+
+  // Fase 5 (decisão do usuário em 20/12/2026): caixa ⌘K. Cada comando chama uma ação que já existe.
+  const [comandoAberto, setComandoAberto] = useState(false);
+  const executarComando = (a) => {
+    if (a.tipo === 'agua') handleQuickWater(a.copos);
+    else if (a.tipo === 'habito') concluirHabitoDeFora(a.id, 'atalho ⌘K');
+    else if (a.tipo === 'novo') handleOpenAdd(a.modo);
+    else if (a.tipo === 'ir') requestLeave(() => setActiveTab(a.tab));
+    else if (a.tipo === 'nota') {
+      if (!a.texto) { requestLeave(() => setActiveTab('notes')); return; }
+      const nota = {
+        id: `pi_${Date.now()}`,
+        title: 'Nota rápida',
+        content: a.texto.slice(0, NOTE_MAX),
+        colorId: 'yellow',
+        pinned: false,
+        createdAt: new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })
+      };
+      persistNotes(user, setUser, [nota, ...loadNotes(user)]);
+      showToast('Nota guardada em Notas.');
+    }
   };
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
@@ -708,6 +734,9 @@ export function App() {
             </button>
             <h1 className="rx-top-title">{TAB_TITLES[activeTab] || 'Ethos'}</h1>
             <span className="rx-spacer" />
+            <button type="button" className="rx-cmdk" onClick={() => setComandoAberto(true)} aria-label={`Buscar ou registrar (${atalhoTexto()})`} title="Buscar ou registrar">
+              <Search size={16} aria-hidden="true" /><span>Buscar ou registrar</span><kbd>{atalhoTexto()}</kbd>
+            </button>
             <TemaBotao />
             <PendenciasBell total={pend.data.total} onOpen={() => { setPendOpen(true); pend.refresh(); }} />
             <button
@@ -1028,6 +1057,17 @@ export function App() {
             </SpringPageTransition>
             </TabErrorBoundary>
           </main>
+
+          {!proMode && (
+            <CaixaComando
+              aberta={comandoAberto}
+              setAberta={setComandoAberto}
+              habitos={habitosHoje}
+              glassMl={health?.glassMl || 250}
+              telas={TELAS_DO_COMANDO.filter((t) => t.id === 'dashboard' || t.id === 'profile' || (permissions[t.id] !== false && user?.pagePreferences?.[t.id] !== false))}
+              onExecutar={executarComando}
+            />
+          )}
 
           {/* DOCK FLUTUANTE CONTEXTUAL ESTILO MACOS (DESKTOP) */}
           {!proMode && (

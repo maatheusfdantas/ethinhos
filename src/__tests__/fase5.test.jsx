@@ -209,3 +209,67 @@ describe('Fase 5: aba Hábitos', () => {
 
   afterEach(() => definirDiaMinimo('u9', null));
 });
+
+describe('Fase 5: caixa ⌘K', () => {
+  it('entende água, nota, hábito e telas', async () => {
+    const { interpretarComando } = await import('../components/rx/CaixaComando');
+    const habitos = [{ id: 'h1', title: 'Ler 10 páginas', completed: false }, { id: 'h2', title: 'Meditar', completed: true }];
+    expect(interpretarComando('agua 500', { glassMl: 250 })[0]).toMatchObject({ tipo: 'agua', copos: 2, rotulo: 'Registrar 500 ml de água' });
+    expect(interpretarComando('água 500', { glassMl: 300 })[0].rotulo).toBe('Registrar 600 ml de água (2 copos de 300 ml)');
+    expect(interpretarComando('nota ligar pro médico')[0]).toMatchObject({ tipo: 'nota', texto: 'ligar pro médico' });
+    expect(interpretarComando('ler', { habitos })[0]).toMatchObject({ tipo: 'habito', id: 'h1' });
+    expect(interpretarComando('medit', { habitos }).some((a) => a.tipo === 'habito')).toBe(false);
+    expect(interpretarComando('agen')[0]).toMatchObject({ tipo: 'ir', tab: 'calendar' });
+    expect(interpretarComando('foco')[0]).toMatchObject({ tipo: 'ir', tab: 'focus' });
+    expect(interpretarComando('evento')[0]).toMatchObject({ tipo: 'novo', modo: 'event' });
+    // texto sem comando vira nota, para nada se perder
+    expect(interpretarComando('comprar pão amanhã')[0]).toMatchObject({ tipo: 'nota', texto: 'comprar pão amanhã' });
+  });
+
+  it('abre com Ctrl+K, escolhe com as setas, executa com Enter e fecha com Esc', async () => {
+    const { CaixaComando } = await import('../components/rx/CaixaComando');
+    const onExecutar = vi.fn();
+    function H() {
+      const [aberta, setAberta] = useState(false);
+      return <CaixaComando aberta={aberta} setAberta={setAberta} onExecutar={onExecutar} glassMl={250} />;
+    }
+    render(<H />);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+    const campo = screen.getByRole('combobox', { name: 'O que você quer fazer?' });
+    fireEvent.change(campo, { target: { value: 'agua 500' } });
+    fireEvent.keyDown(campo, { key: 'Enter' });
+    expect(onExecutar).toHaveBeenCalledWith(expect.objectContaining({ tipo: 'agua', copos: 2 }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.keyDown(window, { key: 'k', metaKey: true });
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowDown' });
+    expect(screen.getAllByRole('option')[1].getAttribute('aria-selected')).toBe('true');
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});
+
+describe('Fase 5: exportar .ics', () => {
+  it('gera eventos com horário, dia inteiro, repetição e texto escapado', async () => {
+    const { gerarIcs, rruleDoEvento } = await import('../utils/ics');
+    const ics = gerarIcs([
+      { id: 'e1', title: 'Consulta; Dr. Ana, sala 2', date: '2026-12-22', endDate: '2026-12-22', startTime: '09:30', endTime: '10:15', location: 'Clínica', description: 'Levar exames\nem jejum' },
+      { id: 'e2', title: 'Natal', date: '2026-12-25', endDate: '2026-12-25', allDay: true },
+      { id: 'e3', title: 'Reunião', date: '2026-12-21', startTime: '08:00', endTime: '09:00', repeat: 'Semanal', repeatConfig: { repeatDays: [1, 3], repeatEndType: 'count', repeatCount: 5, blackoutDates: ['2026-12-23'] } }
+    ], new Date('2026-12-20T12:00:00Z'));
+    expect(ics.startsWith('BEGIN:VCALENDAR\r\n')).toBe(true);
+    expect(ics.trim().endsWith('END:VCALENDAR')).toBe(true);
+    expect(ics).toContain('SUMMARY:Consulta\\; Dr. Ana\\, sala 2');
+    expect(ics).toContain('DTSTART:20261222T093000');
+    expect(ics).toContain('DTEND:20261222T101500');
+    expect(ics).toContain('DESCRIPTION:Levar exames\\nem jejum');
+    expect(ics).toContain('DTSTART;VALUE=DATE:20261225');
+    expect(ics).toContain('DTEND;VALUE=DATE:20261226');
+    expect(ics).toContain('RRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,WE;COUNT=5');
+    expect(ics).toContain('EXDATE:20261223T080000');
+    expect((ics.match(/BEGIN:VEVENT/g) || []).length).toBe(3);
+    expect(rruleDoEvento({ repeat: 'Nunca' })).toBeNull();
+    expect(rruleDoEvento({ repeat: 'Diário', repeatConfig: '{"repeatEndType":"until_date","repeatEndDate":"2027-01-10"}' })).toBe('FREQ=DAILY;UNTIL=20270110T235959');
+    for (const linha of ics.split('\r\n')) expect(linha.length).toBeLessThanOrEqual(75);
+  });
+});

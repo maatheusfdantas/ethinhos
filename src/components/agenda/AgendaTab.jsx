@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from 'framer-motion';
-import { Check, ChevronLeft, ChevronRight, Dumbbell, Edit2, Plus, Repeat, Trash2, Video, X } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Download, Dumbbell, Edit2, Plus, Repeat, Trash2, Video, X } from 'lucide-react';
+import { baixarIcs } from '../../utils/ics';
 import { useUnsavedGuard } from '../../hooks/useUnsavedGuard';
 import { APPLE_SPRINGS, computeReleaseVelocity, projectMomentum, rubberband } from '../../utils/applePhysics';
 import '../../styles/espacos.css';
@@ -284,6 +285,17 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
                 : (<>Agenda livre hoje.{proximoDepois ? ` Próximo: ${proximoDepois.title}, ${quandoProximo(proximoDepois)}.` : ''}</>)}
           </p>
         </div>
+        {/* Fase 5 (decisão do usuário em 20/12/2026): exportar para outras agendas, sem sincronizar */}
+        {events.length > 0 && (
+          <button
+            type="button"
+            className="rx-btn ghost ag-ics"
+            title="Baixa um arquivo .ics para importar no Google Agenda, na Apple Agenda ou no Outlook"
+            onClick={() => { baixarIcs(events); showToast?.(`Arquivo .ics baixado com ${events.length} ${events.length === 1 ? 'compromisso' : 'compromissos'}. Importe na sua agenda.`); }}
+          >
+            <Download size={16} aria-hidden="true" />Exportar .ics
+          </button>
+        )}
       </header>
       <div className="ag-stack">
         <aside className="rx-rail ag-top-summary">

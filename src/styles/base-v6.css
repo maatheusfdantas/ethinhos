@@ -4072,3 +4072,43 @@
   .hb-minimo-btn { height: 36px; padding: 0 12px; font-size: 0.875rem; }
   .hb-minimo-faixa { align-items: flex-start; flex-wrap: wrap; }
 }
+
+/* Fase 5: botão "Exportar .ics" no cabeçalho da Agenda */
+.ag-ics { flex: none; height: 40px; }
+@media (max-width: 760px) { .ag-ics { height: 36px; margin-top: 30px; padding: 0 12px; font-size: 0.875rem; } }
+
+/* Fase 5 (decisão do usuário em 20/12/2026): caixa de comando ⌘K */
+.rx-cmdk {
+  display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 8px 0 12px;
+  border-radius: 12px; border: 1px solid var(--rx-line-2); background: var(--rx-glass, transparent);
+  color: var(--rx-ink-2); font: 500 14px var(--rx-font); cursor: pointer;
+}
+.rx-cmdk kbd, .cx-campo kbd {
+  font: 600 12px var(--rx-font); padding: 2px 6px; border-radius: 6px;
+  border: 1px solid var(--rx-line-2); color: var(--rx-ink-3); background: var(--rx-wash);
+}
+@media (max-width: 900px) { .rx-cmdk { display: none; } }
+.cx-fundo { align-items: flex-start; padding-top: min(16vh, 140px); }
+.cx-caixa {
+  width: min(600px, calc(100vw - 32px)); border-radius: 20px; overflow: hidden;
+  background: var(--rx-glass-strong); border: 1px solid var(--rx-line-2); box-shadow: var(--rx-shadow-pop);
+  color: var(--rx-ink);
+}
+:root[data-theme="dark"] .cx-caixa { background: color-mix(in oklab, var(--rx-bg-2, #17142b) 96%, transparent); }
+.cx-campo { display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid var(--rx-line); }
+.cx-campo svg { flex: none; color: var(--rx-ink-3); }
+.cx-campo input {
+  flex: 1; min-width: 0; height: 56px; border: 0; outline: none; background: transparent;
+  color: var(--rx-ink); font: 500 17px var(--rx-font);
+}
+.cx-lista { list-style: none; margin: 0; padding: 8px; max-height: min(50vh, 380px); overflow-y: auto; }
+.cx-lista li {
+  display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px;
+  border-radius: 12px; cursor: pointer; font-size: 15px; color: var(--rx-ink);
+}
+.cx-lista li svg { flex: none; color: var(--rx-ink-3); }
+.cx-lista li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cx-lista li code { font: 500 12.5px var(--rx-font); color: var(--rx-ink-3); }
+.cx-lista li.sel { background: var(--rx-violet-wash); }
+.cx-lista li.sel svg { color: var(--rx-violet); }
+.cx-rodape { margin: 0; padding: 10px 16px; border-top: 1px solid var(--rx-line); font-size: 12.5px; color: var(--rx-ink-3); }
