@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Plus, Repeat, X } from 'lucide-react';
 import { blankMeal, blankOption, changeLayout, LAYOUT_LABEL, LAYOUTS, LIMITS } from './planoModel';
 import '../../styles/alimentacao.css';
+import { AbasVidro } from '../rx/Vidro';
 
 const UNITS = ['g', 'ml', 'unidade', 'unidades', 'fatia', 'fatias', 'colher de sopa', 'colher de chá', 'xícara', 'concha', 'porção', 'prato', 'copo', 'à vontade'];
 
@@ -40,9 +41,7 @@ export function PlanoEditor({ value, onChange, idPrefix = 'ne' }) {
       </div>
 
       {groups.length > 1 && (
-        <div className="es-tabs-row" role="group" aria-label="Grupo de dias">
-          {groups.map((g) => <button key={g.key} type="button" aria-pressed={g.key === groupKey} onClick={() => setGk(g.key)}>{g.label}</button>)}
-        </div>
+        <AbasVidro rotulo="Grupo de dias" className="es-vidro-abas" valor={groupKey} aoMudar={setGk} opcoes={groups.map((g) => ({ valor: g.key, rotulo: g.label }))} />
       )}
 
       {meals.length === 0 && <div className="es-empty"><p>Nenhuma refeição em {groups.find((g) => g.key === groupKey)?.label.toLowerCase()} ainda.</p></div>}

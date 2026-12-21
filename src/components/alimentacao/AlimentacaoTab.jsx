@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { BotaoVidro, AbasVidro } from '../rx/Vidro';
 import { ChevronLeft, ChevronRight, Lock, Plus, Utensils, X } from 'lucide-react';
 import { alimentacaoApi, fmtDia } from './alimentacaoApi';
 import { DiaRefeicoes, OpcoesRefeicao, RegistroDialog } from './DiaRefeicoes';
@@ -194,7 +195,7 @@ export function AlimentacaoTab({ showToast }) {
     <div className="es">
       <div className="es-head">
         <div><h1>Alimentação</h1><p>Plano de <b>{plano.proName || 'sua nutricionista'}</b>{plano.spaceName ? ` (${plano.spaceName})` : ''}. {plano.status === 'encerrado' ? 'Plano encerrado, só leitura.' : ''}</p></div>
-        <div className="acts"><div className="es-tabs-row" role="group" aria-label="Período" style={{ marginBottom: 0 }}>{['Dia', 'Semana', 'Histórico'].map((t) => <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)}>{t}</button>)}</div></div>
+        <div className="acts"><AbasVidro rotulo="Período" valor={tab} aoMudar={setTab} opcoes={['Dia', 'Semana', 'Histórico'].map((t) => ({ valor: t, rotulo: t }))} /></div>
       </div>
       {planos.length > 1 && (
         <div className="es-chips" role="group" aria-label="Plano" style={{ marginBottom: 16 }}>
@@ -215,7 +216,7 @@ export function AlimentacaoTab({ showToast }) {
             <h2 id="al-ex-t">Refeição extra</h2>
             <p>Algo que você comeu fora das refeições previstas. Não entra na conta do dia.</p>
             <div className="es-field"><label htmlFor="al-ex">O que foi</label><input id="al-ex" className="es-input" maxLength={140} placeholder="Ex.: pipoca no cinema" value={extra} onChange={(e) => setExtra(e.target.value)} /></div>
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}><button type="button" className="rx-btn ghost" onClick={() => setExtra(null)}>Cancelar</button><button type="submit" className="rx-btn" disabled={busy || !extra.trim()}>Registrar</button></div>
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}><button type="button" className="rx-btn ghost" onClick={() => setExtra(null)}>Cancelar</button><BotaoVidro type="submit" disabled={busy || !extra.trim()}>Registrar</BotaoVidro></div>
           </form>
         </div>
       )}

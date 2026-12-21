@@ -95,8 +95,12 @@ describe('Plano da nutricionista', () => {
   it('sem plano: cria o rascunho a partir de um modelo', async () => {
     render(<ProPlano linkId="l1" pessoa={{ name: 'Lia Moreira' }} toast={() => {}} />);
     fireEvent.change(await screen.findByLabelText('Nome do plano'), { target: { value: 'Fase 1' } });
-    await screen.findByRole('option', { name: 'Modelo: Base 1800' });
-    fireEvent.change(screen.getByLabelText('Começar de'), { target: { value: 'm1' } });
+    // seletor de vidro (21/12/2026): abre a lista e escolhe o modelo
+    const base = await screen.findByRole('combobox', { name: 'Começar de' });
+    base.focus();
+    fireEvent.keyDown(base, { key: 'ArrowDown' });
+    fireEvent.click(await screen.findByRole('option', { name: 'Modelo: Base 1800', hidden: true }));
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Começar de' })).toHaveTextContent('Modelo: Base 1800'));
     fireEvent.click(screen.getByRole('button', { name: /Criar rascunho/ }));
     await waitFor(() => expect(calls.find((c) => c.url === '/api/espacos/pessoas/l1/plano' && c.method === 'POST')?.body).toEqual({ name: 'Fase 1', modeloId: 'm1' }));
   });

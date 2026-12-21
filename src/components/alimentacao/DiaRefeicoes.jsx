@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { BotaoVidro, SelectVidro } from '../rx/Vidro';
 import { Repeat } from 'lucide-react';
 import { itemText, LOG_STATUS, subsOf } from './planoModel';
 import '../../styles/alimentacao.css';
@@ -92,8 +93,8 @@ export function RegistroDialog({ meal, log, proName, onClose, onSave, onDelete, 
           ))}
         </div>
         {status === 'alternativa' && subs.length > 0 && (
-          <div className="es-field" style={{ marginTop: 12 }}><label htmlFor="al-sub">Substituição usada</label>
-            <select id="al-sub" className="es-input" value={substitution} onChange={(e) => setSubstitution(e.target.value)}>{subs.map((s) => <option key={s} value={s}>{s}</option>)}</select>
+          <div className="es-field" style={{ marginTop: 12 }}>
+            <SelectVidro rotulo="Substituição usada" valor={substitution} aoMudar={setSubstitution} opcoes={subs} />
           </div>
         )}
         <div className="es-field" style={{ marginTop: 12 }}><label htmlFor="al-note">Observação <span style={{ color: 'var(--rx-ink-3)', fontWeight: 450 }}>(opcional{proName ? `, ${proName} vê` : ''})</span></label>
@@ -102,7 +103,7 @@ export function RegistroDialog({ meal, log, proName, onClose, onSave, onDelete, 
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
           {log && <button type="button" className="es-danger" disabled={busy} onClick={onDelete}>Apagar registro</button>}
           <button type="button" className="rx-btn ghost" onClick={onClose}>Cancelar</button>
-          <button type="submit" className="rx-btn" disabled={busy}>Salvar registro</button>
+          <BotaoVidro type="submit" disabled={busy}>Salvar registro</BotaoVidro>
         </div>
       </form>
     </div>
