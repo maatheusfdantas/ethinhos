@@ -28,6 +28,7 @@ const { ProEspaco } = await import('../components/espacos/ProEspaco');
 const { ProfileModal } = await import('../components/ProfileModal');
 const { PainelTab } = await import('../components/PainelTab');
 const { AgendaTab, ordenarDia } = await import('../components/agenda/AgendaTab');
+const { AddModal } = await import('../components/AddModal');
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -72,6 +73,22 @@ describe('Notificações por e-mail (Resend adiado)', () => {
     expect(chave.getAttribute('aria-checked')).toBe('false');
     expect(screen.getByText(/Indisponível por enquanto/)).toBeInTheDocument();
     expect(screen.queryByText(/Disparos via Resend/)).toBeNull();
+  });
+});
+
+describe('Lembretes do novo compromisso (Resend adiado)', () => {
+  it('e-mail aparece como indisponível e o lembrete novo nasce no app', () => {
+    render(<AddModal isOpen onClose={vi.fn()} onAddHabit={vi.fn()} onAddEvent={vi.fn()} initialMode="event" />);
+    fireEvent.click(screen.getByRole('button', { name: /Opções Avançadas/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Lembretes' }));
+    const email = screen.getByRole('option', { name: 'E-mail (indisponível por enquanto)' });
+    expect(email.disabled).toBe(true);
+    expect(screen.getByRole('option', { name: 'Ambos (e-mail indisponível)' }).disabled).toBe(true);
+    expect(screen.queryByText(/via Resend/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Adicionar outro lembrete/ }));
+    const canais = screen.getAllByRole('combobox').filter((el) => [...el.options].some((o) => o.value === 'email'));
+    expect(canais).toHaveLength(2);
+    expect(canais.every((el) => el.value === 'app')).toBe(true);
   });
 });
 

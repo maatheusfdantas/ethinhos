@@ -36,6 +36,9 @@ import {
   ChevronUp
 } from 'lucide-react';
 
+// Envio de e-mail (Resend) adiado: ligue aqui quando o remetente estiver ativo.
+const EMAIL_DISPONIVEL = false;
+
 // Só paleta de cores para categorias do próprio usuário que não têm cor definida.
 // NÃO são categorias: nunca aparecem quando o usuário não tem categorias (antes apareciam como "fantasmas").
 const DEFAULT_TAG_STYLES = [
@@ -173,7 +176,8 @@ export function AddModal({
     const newRem = {
       id: `rem_${Date.now()}`,
       time: '1 hora antes',
-      channel: 'email'
+      // E-mail (Resend) adiado: o lembrete novo nasce no app até o envio ser ativado.
+      channel: EMAIL_DISPONIVEL ? 'email' : 'app'
     };
     setReminders([...reminders, newRem]);
   };
@@ -906,8 +910,8 @@ export function AddModal({
                                 style={{ padding: '4px', borderRadius: '6px', border: '1px solid #D0D2E0', fontSize: '10.5px', outline: 'none' }}
                               >
                                 <option value="app">Notificação no App</option>
-                                <option value="email">E-mail (via Resend)</option>
-                                <option value="both">Ambos (App + E-mail)</option>
+                                <option value="email" disabled={!EMAIL_DISPONIVEL}>{EMAIL_DISPONIVEL ? 'E-mail (via Resend)' : 'E-mail (indisponível por enquanto)'}</option>
+                                <option value="both" disabled={!EMAIL_DISPONIVEL}>{EMAIL_DISPONIVEL ? 'Ambos (App + E-mail)' : 'Ambos (e-mail indisponível)'}</option>
                               </select>
 
                               <button
