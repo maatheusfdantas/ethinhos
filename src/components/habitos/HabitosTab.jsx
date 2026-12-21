@@ -7,6 +7,8 @@ import { IconeRelevo, coresDoHabito, SeletorCorSimbolo } from '../rx/IconeRelevo
 import { AnelUnico } from '../painel/Aneis';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import { GlassSelect } from '@/components/liquid-glass/glass-select';
+import { apiFetch } from '../../utils/api';
+import { useFecharComEsc } from '../../hooks/useFecharComEsc';
 import '../../styles/espacos.css';
 import '../../styles/telas.css';
 
@@ -16,6 +18,30 @@ const SEM_CATEGORIA = '__sem_categoria__';
 const HISTORY_KEY = 'ethos_habit_history_v1';
 const HABIT_COLORS = ['#16A34A', '#2563EB', '#7C5CFF', '#EA580C', '#EC4899', '#0EA5E9', '#EAB308', '#EF4444'];
 const WEEK_LABELS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+const HABIT_COLOR_NAMES = { '#16A34A': 'verde', '#2563EB': 'azul', '#7C5CFF': 'roxo', '#EA580C': 'laranja', '#EC4899': 'rosa', '#0EA5E9': 'azul-claro', '#EAB308': 'amarelo', '#EF4444': 'vermelho' };
+// Dias para editar a frequência: Seg a Dom, com o número que o app guarda (0 = domingo).
+const DIAS_EDICAO = [[1, 'Seg'], [2, 'Ter'], [3, 'Qua'], [4, 'Qui'], [5, 'Sex'], [6, 'Sáb'], [0, 'Dom']];
+const MARCACOES = [['done', 'Feito ou não'], ['counter', 'Contador'], ['value', 'Valor com unidade']];
+const PRIORIDADES = ['Alta', 'Média', 'Baixa'];
+const diasEditaveis = (h) => (h.periodType || 'day') === 'week' || ((h.periodType || 'day') === 'day' && ['daily', 'weekdays', undefined].includes(h.periodConfig?.dayFrequency));
+
+/**
+ * Junta ao histórico local os dias que o servidor guardou no registro diário (/api/dias).
+ * Só acrescenta: um dia marcado aqui e ainda não enviado nunca é apagado (auditoria de 21/12/2026).
+ */
+export function juntarHistoricoDoServidor(mapa, dias) {
+  const out = { ...(mapa || {}) };
+  let mudou = false;
+  for (const d of Array.isArray(dias) ? dias : []) {
+    if (!d?.date) continue;
+    for (const h of Array.isArray(d.habits) ? d.habits : []) {
+      if (!h?.id || !h.f) continue;
+      const lista = Array.isArray(out[h.id]) ? out[h.id] : [];
+      if (!lista.includes(d.date)) { out[h.id] = [...lista, d.date].sort(); mudou = true; }
+    }
+  }
+  return mudou ? out : mapa;
+}
 const MONTH_NAMES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 
 const trackOf = (h) => h.trackingType || (h.completionStyle === 'numeric' || h.completionStyle === 'increment' ? 'counter' : 'done');
@@ -99,6 +125,26 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
     }, 10000);
     return () => window.clearInterval(id);
   }, [slidePaused]);
+
+  // Histórico lateral alinhado ao Progresso: traz os dias guardados no servidor (últimos 120).
+  useEffect(() => {
+    if (!user?.id) return undefined;
+    let vivo = true;
+    const ate = todayIso;
+    const de = toIsoDate(new Date(new Date(`${ate}T12:00:00`).getTime() - 119 * 86400000));
+    apiFetch(`/api/dias?de=${de}&ate=${ate}`)
+      .then((r) => (r && r.ok ? r.json() : null))
+      .then((j) => {
+        if (!vivo || !j) return;
+        setHistoryMap((prev) => {
+          const next = juntarHistoricoDoServidor(prev, j.days);
+          if (next !== prev) saveHistoryMap(next);
+          return next;
+        });
+      })
+      .catch(() => {});
+    return () => { vivo = false; };
+  }, [user?.id, todayIso]);
 
   const recordDayStatus = (habitId, completed) => {
     setHistoryMap((prev) => {
@@ -228,13 +274,22 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
     showToast?.('Dia mínimo desligado. Todos os hábitos voltaram para hoje.', () => definirDiaMinimo(user?.id, todayIso));
   };
 
-  const abrirEdicao = (h) => setEditingHabit({
+  // Esc fecha a edição e o diálogo do dia mínimo (auditoria de 21/12/2026).
+  useFecharComEsc(Boolean(editingHabit || minimoAberto), () => { if (editingHabit) setEditingHabit(null); else setMinimoAberto(null); });
+
+  const dadosEdicao = (h) => ({
     ...h,
     terminaEm: h.periodConfig?.terminaEm || '',
     iconName: h.iconName || h.icon_name || 'CheckCircle2',
     color: h.color || h.periodConfig?.color || '#16A34A',
-    symbolColor: coresDoHabito(h).corSimbolo || null
+    symbolColor: coresDoHabito(h).corSimbolo || null,
+    trackingType: trackOf(h),
+    target: h.target || 1,
+    unit: h.unit || '',
+    priority: h.priority || 'Média',
+    repeatDays: Array.isArray(h.repeatDays) ? h.repeatDays : (h.periodConfig?.selectedDays || [0, 1, 2, 3, 4, 5, 6])
   });
+  const abrirEdicao = (h) => setEditingHabit(dadosEdicao(h));
 
   const excluir = async (habitId) => {
     const h = habits.find((x) => x.id === habitId);
@@ -255,12 +310,28 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
     e.preventDefault();
     if (!editingHabit || !editingHabit.title.trim()) return;
     const { terminaEm, ...resto } = editingHabit;
+    // Marcação, meta, unidade, dias e prioridade agora se editam aqui, sem apagar o hábito nem o histórico.
+    const tipo = editingHabit.trackingType || 'done';
+    const meta = tipo === 'done' ? 1 : Math.max(1, Number(editingHabit.target) || 1);
+    const dias = diasEditaveis(editingHabit) && Array.isArray(editingHabit.repeatDays) && editingHabit.repeatDays.length
+      ? [...editingHabit.repeatDays].sort((a, b) => a - b)
+      : editingHabit.repeatDays;
+    const cfgDias = diasEditaveis(editingHabit) && (editingHabit.periodType || 'day') === 'day'
+      ? { dayFrequency: dias.length === 7 ? 'daily' : 'weekdays', selectedDays: dias }
+      : diasEditaveis(editingHabit) ? { selectedDays: dias } : {};
     const updated = comConfig({
       ...resto,
       title: editingHabit.title.trim().slice(0, 40),
-      target: Math.max(1, Number(editingHabit.target) || 1),
+      trackingType: tipo,
+      completionStyle: tipo === 'counter' ? 'increment' : tipo === 'value' ? 'numeric' : 'quick',
+      target: meta,
+      current: Math.min(Number(editingHabit.current) || 0, meta),
+      unit: tipo === 'done' ? (editingHabit.unit || 'vez') : (String(editingHabit.unit || '').trim().slice(0, 20) || (tipo === 'value' ? 'min' : 'vezes')),
+      priority: editingHabit.priority || 'Média',
+      repeatDays: dias,
       periodConfig: {
         ...(editingHabit.periodConfig || {}),
+        ...cfgDias,
         color: editingHabit.color || '#16A34A',
         symbolColor: editingHabit.symbolColor || null
       }
@@ -809,12 +880,7 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
                   className="hb-detail-edit-btn"
                   aria-label={`Editar ${activeHabit.title}`}
                   title="Editar hábito"
-                  onClick={() => setEditingHabit({
-                    ...activeHabit,
-                    iconName: activeHabit.iconName || activeHabit.icon_name || 'CheckCircle2',
-                    color: activeColor,
-                    symbolColor: coresDoHabito(activeHabit).corSimbolo || null
-                  })}
+                  onClick={() => setEditingHabit({ ...dadosEdicao(activeHabit), color: activeColor })}
                 >
                   <Pencil size={16} />
                 </button>
@@ -926,6 +992,52 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
               />
             </div>
             <div className="es-field">
+              <span className="lbl">Como marcar</span>
+              <div className="es-chips" role="group" aria-label="Como marcar">
+                {MARCACOES.map(([v, l]) => (
+                  <button key={v} type="button" className="es-chip" aria-pressed={editingHabit.trackingType === v} onClick={() => setEditingHabit({ ...editingHabit, trackingType: v, target: v === 'done' ? 1 : Math.max(Number(editingHabit.target) || 1, v === 'counter' ? 2 : 1) })}>{l}</button>
+                ))}
+              </div>
+            </div>
+            {editingHabit.trackingType !== 'done' && (
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                <div className="es-field">
+                  <label htmlFor="hb-ed-meta">Meta</label>
+                  <input id="hb-ed-meta" type="number" min={1} inputMode="numeric" className="es-input" value={editingHabit.target} onChange={(e) => setEditingHabit({ ...editingHabit, target: e.target.value })} />
+                </div>
+                <div className="es-field">
+                  <label htmlFor="hb-ed-un">Unidade</label>
+                  <input id="hb-ed-un" className="es-input" maxLength={20} placeholder={editingHabit.trackingType === 'value' ? 'min, km, páginas' : 'vezes'} value={editingHabit.unit} onChange={(e) => setEditingHabit({ ...editingHabit, unit: e.target.value })} />
+                </div>
+              </div>
+            )}
+            <div className="es-field">
+              <span className="lbl">Dias</span>
+              {diasEditaveis(editingHabit) ? (
+                <div className="es-chips" role="group" aria-label="Dias da semana" style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 6 }}>
+                  {DIAS_EDICAO.map(([n, l]) => {
+                    const on = (editingHabit.repeatDays || []).includes(n);
+                    return (
+                      <button key={n} type="button" className="es-chip" aria-pressed={on} style={{ padding: 0, justifyContent: 'center' }}
+                        onClick={() => {
+                          const atual = editingHabit.repeatDays || [];
+                          const prox = on ? atual.filter((d) => d !== n) : [...atual, n];
+                          if (prox.length) setEditingHabit({ ...editingHabit, repeatDays: prox });
+                        }}>{l}</button>
+                    );
+                  })}
+                </div>
+              ) : <span className="rx-sub" style={{ fontSize: 13 }}>{periodoTexto(editingHabit)}. Para mudar esse tipo de frequência, crie o hábito de novo.</span>}
+            </div>
+            <div className="es-field">
+              <span className="lbl">Prioridade</span>
+              <div className="es-chips" role="group" aria-label="Prioridade">
+                {PRIORIDADES.map((pr) => (
+                  <button key={pr} type="button" className="es-chip" aria-pressed={editingHabit.priority === pr} onClick={() => setEditingHabit({ ...editingHabit, priority: pr })}>{pr}</button>
+                ))}
+              </div>
+            </div>
+            <div className="es-field">
               <span className="lbl">Cor do fundo</span>
               <div className="cr-colors">
                 {HABIT_COLORS.map((c) => (
@@ -934,6 +1046,7 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
                     type="button"
                     className="cr-color-dot"
                     style={{ '--c': c }}
+                    aria-label={`Cor ${HABIT_COLOR_NAMES[c] || c}`}
                     aria-pressed={editingHabit.color === c}
                     onClick={() => setEditingHabit({ ...editingHabit, color: c })}
                   />
