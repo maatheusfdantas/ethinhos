@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, within } from '@testing-library/react';
+import { render, screen, fireEvent, within, waitFor } from '@testing-library/react';
 import { MausHabitosTab, tempoLimpo, marcos } from '../components/maus/MausHabitosTab';
 import { AgendaTab, expandirRecorrencias, isoDia } from '../components/agenda/AgendaTab';
 
@@ -39,12 +39,16 @@ describe('Maus hábitos (tela nova)', () => {
     expect(global.fetch).not.toHaveBeenCalled();
   });
 
-  it('recaída recomeça a contagem, guarda o recorde e a anotação, e salva no perfil', () => {
+  it('recaída recomeça a contagem, guarda o recorde e a anotação, e salva no perfil', async () => {
     guardar([habito(12, { best_streak_days: 19 })]);
     const showToast = vi.fn();
     render(<MausHabitosTab user={user} showToast={showToast} />);
     fireEvent.click(screen.getByRole('button', { name: 'Registrar recaída' }));
-    fireEvent.change(screen.getByLabelText('O que puxou a vontade?'), { target: { value: 'Tédio' } });
+    const gatilho = screen.getByRole('combobox', { name: 'O que puxou a vontade?' });
+    gatilho.focus();
+    fireEvent.keyDown(gatilho, { key: 'ArrowDown' });
+    fireEvent.click(await screen.findByRole('option', { name: 'Tédio', hidden: true }));
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'O que puxou a vontade?' }).textContent).toContain('Tédio'));
     fireEvent.change(screen.getByLabelText(/O que você quer tentar/), { target: { value: 'Celular fora do quarto.' } });
     fireEvent.click(screen.getByRole('button', { name: 'Recomeçar a contagem' }));
     const salvo = JSON.parse(localStorage.getItem('ethos_bad_habits_u1'))[0];
@@ -183,7 +187,7 @@ describe('Agenda: mês em blocos e próximos em cartões (proposta 11)', () => {
 
   it('dia com até 2 eventos mostra título e horário; com mais, o primeiro e pontos para o resto', () => {
     const { container, rerender } = render(<AgendaTab events={[ev('e1', 'Inglês', '08:00'), ev('e2', 'Revisão', '09:00')]} tags={[{ name: 'Estudo', color: '#A78BFA' }]} showToast={vi.fn()} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Mês' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Mês' }));
     let dia = container.querySelector('.ag-day.today');
     expect([...dia.querySelectorAll('.ag-tick b')].map((b) => b.textContent)).toEqual(['Inglês', 'Revisão']);
     expect(dia.querySelector('.ag-tick small').textContent).toBe('08:00');

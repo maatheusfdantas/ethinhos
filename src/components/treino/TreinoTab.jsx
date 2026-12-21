@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { BotaoVidro, SelectVidro } from '../rx/Vidro';
 import { BookOpen, Calendar, Check, CheckCircle2, ChevronDown, ChevronUp, Clock, Dumbbell, History, ImagePlus, Info, Pencil, Play, Plus, Trash2, X } from 'lucide-react';
 import { TreinoAtivo, TreinoResumo, resolveExerciseWithMuscles } from './TreinoAtivo';
 import { DoSeuPersonal } from './DoSeuPersonal';
@@ -404,7 +405,7 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
       <>
         <div className="tr-head">
           <div><h1>{isNew ? 'Nova ficha' : 'Editar ficha'}</h1><p>Dias na agenda, horário, estilo do card, séries, carga, descanso e mapa muscular.</p></div>
-          <div className="acts"><button type="button" className="rx-btn ghost" style={{ height: 42 }} onClick={() => go('home')}>Voltar para as fichas</button><button type="button" className="rx-btn" onClick={() => saveDraft()}>Salvar ficha</button></div>
+          <div className="acts"><button type="button" className="rx-btn ghost" style={{ height: 42 }} onClick={() => go('home')}>Voltar para as fichas</button><BotaoVidro type="button" onClick={() => saveDraft()}>Salvar ficha</BotaoVidro></div>
         </div>
         <div className="tr-grid">
           <article className="tr-panel tr-editor-panel">
@@ -728,7 +729,7 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
       <>
         <div className="tr-head">
           <div><h1>Biblioteca de exercícios</h1><p>{unifiedCatalog.length} exercícios com mapa anatômico de músculos principais e secundários. Busque em português ou inglês e coloque direto numa ficha.</p></div>
-          <div className="acts"><button type="button" className="rx-btn ghost" style={{ height: 42 }} onClick={() => go('home')}>Voltar</button><button type="button" className="rx-btn" onClick={() => (own.length ? setCustom({ name: '', primary: ['peitoral'], secondary: [], sets: 3, reps: 10, weightKg: 0, restSec: 60, target }) : toast('Crie uma ficha primeiro.'))}><Plus size={16} />Criar exercício personalizado</button></div>
+          <div className="acts"><button type="button" className="rx-btn ghost" style={{ height: 42 }} onClick={() => go('home')}>Voltar</button><BotaoVidro type="button" onClick={() => (own.length ? setCustom({ name: '', primary: ['peitoral'], secondary: [], sets: 3, reps: 10, weightKg: 0, restSec: 60, target }) : toast('Crie uma ficha primeiro.'))}><Plus size={16} />Criar exercício personalizado</BotaoVidro></div>
         </div>
         <div className="tr-field" style={{ maxWidth: 520 }}><label htmlFor="tr-q">Buscar exercício ou músculo</label><input id="tr-q" className="tr-input" value={libQuery} placeholder="Ex.: glúteo, supino, squat, quadríceps…" autoComplete="off" onChange={(e) => setLibQuery(e.target.value)} /></div>
         <div className="tr-chips" style={{ marginBottom: 18 }}>
@@ -762,7 +763,7 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
                   {own.length ? (
                     <div className="go">
                       <select aria-label={`Ficha para ${e.name}`} value={target} onChange={(ev) => setLibTarget(ev.target.value)}>{own.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</select>
-                      <button type="button" className="rx-btn tiny" onClick={() => addFromLibrary(e, target)}>Colocar na ficha</button>
+                      <BotaoVidro type="button" pequeno onClick={() => addFromLibrary(e, target)}>Colocar na ficha</BotaoVidro>
                     </div>
                   ) : <button type="button" className="rx-btn ghost tiny" onClick={() => openEditor()}>Criar uma ficha</button>}
                 </article>
@@ -823,10 +824,11 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
               <p className="tr-sub">Maior carga feita em cada semana, no mesmo exercício.</p>
               {history.exercises.length === 0 ? <p className="tr-sub" style={{ marginTop: 10 }}>Aparece depois do primeiro treino com carga registrada.</p> : (
                 <>
-                  <select className="tr-input" style={{ marginTop: 12, height: 42 }} aria-label="Exercício" value={progressKey} onChange={(e) => setProgressKey(e.target.value)}>
-                    <option value="">Escolha um exercício</option>
-                    {history.exercises.map((e) => <option key={e.key} value={e.key}>{e.name}</option>)}
-                  </select>
+                  <div style={{ marginTop: 12 }}>
+                    {/* o seletor de vidro não aceita valor vazio: "__nenhum__" é o "Escolha um exercício" */}
+                    <SelectVidro rotulo="Exercício" valor={progressKey || '__nenhum__'} aoMudar={(v) => setProgressKey(v === '__nenhum__' ? '' : v)}
+                      opcoes={[{ valor: '__nenhum__', rotulo: 'Escolha um exercício' }, ...history.exercises.map((e) => ({ valor: e.key, rotulo: e.name }))]} />
+                  </div>
                   <div style={{ marginTop: 12 }}>
                     {progress.map((p, i) => (
                       <div className="tr-prog" key={p.week}><span>Semana {i + 1}</span><div className="rx-meter" style={{ maxWidth: 'none', height: 8 }}><div className="rx-fill zero" style={{ width: `${(Number(p.maxKg) / max) * 100}%` }} /></div><span>{fmtKg(p.maxKg)} kg</span></div>
@@ -847,7 +849,7 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
             <h3>Crie sua primeira ficha</h3>
             <p>Escolha os exercícios na biblioteca ({unifiedCatalog.length} prontos com mapa muscular) ou crie os seus. Você define séries, repetições, carga e descanso, e em quais dias ela aparece na agenda.</p>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <button type="button" className="rx-btn" onClick={() => openEditor()}><Plus size={16} />Criar primeira ficha</button>
+              <BotaoVidro type="button" onClick={() => openEditor()}><Plus size={16} />Criar primeira ficha</BotaoVidro>
               <button type="button" className="rx-btn ghost" style={{ height: 42 }} onClick={() => go('biblioteca')}><BookOpen size={16} />Ver a biblioteca</button>
             </div>
           </div>
@@ -872,13 +874,13 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
             <div className="acts">
               <button type="button" className="rx-btn ghost" style={{ height: 42 }} onClick={() => go('biblioteca')}><BookOpen size={16} />Biblioteca ({unifiedCatalog.length})</button>
               <button type="button" className="rx-btn ghost" style={{ height: 42 }} onClick={() => go('historico')}><History size={16} />Histórico</button>
-              <button type="button" className="rx-btn" onClick={() => openEditor()}><Plus size={16} />Nova ficha</button>
+              <BotaoVidro type="button" onClick={() => openEditor()}><Plus size={16} />Nova ficha</BotaoVidro>
             </div>
           </header>
           {open && (
             <div className="tr-banner" role="status">
               <Play size={18} /><span className="grow"><b>{open.name}</b> em andamento desde {new Date(open.startedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}. As séries feitas estão salvas.</span>
-              <button type="button" className="rx-btn tiny" onClick={resume}>Retomar treino</button>
+              <BotaoVidro type="button" pequeno onClick={resume}>Retomar treino</BotaoVidro>
             </div>
           )}
           <div className="rx-strip" style={{ marginTop: 0 }}>
@@ -937,7 +939,7 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
                           </div>
                         )}
                         <div className="acts">
-                          <button type="button" className="rx-btn tiny" disabled={starting} onClick={() => (open ? resume() : startWorkout(w))}><Play size={15} />{open && open.workoutRef === w.id ? 'Retomar treino' : 'Iniciar treino'}</button>
+                          <BotaoVidro type="button" pequeno disabled={starting} onClick={() => (open ? resume() : startWorkout(w))}><Play size={15} />{open && open.workoutRef === w.id ? 'Retomar treino' : 'Iniciar treino'}</BotaoVidro>
                           <button
                             type="button"
                             className="rx-btn ghost tiny"
@@ -1031,16 +1033,16 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
                 <div className="tr-field" key={k}><label htmlFor={`tr-c-${k}`}>{l}</label><input id={`tr-c-${k}`} className="tr-input" inputMode="decimal" value={custom[k]} onChange={(e) => setCustom({ ...custom, [k]: e.target.value })} /></div>
               ))}
             </div>
-            <div className="tr-field"><label htmlFor="tr-ct">Colocar na ficha</label><select id="tr-ct" className="tr-input" value={custom.target} onChange={(e) => setCustom({ ...custom, target: e.target.value })}>{own.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</select></div>
+            <div className="tr-field"><SelectVidro rotulo="Colocar na ficha" valor={custom.target} aoMudar={(v) => setCustom({ ...custom, target: v })} opcoes={own.map((w) => ({ valor: w.id, rotulo: w.name }))} /></div>
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
               <button type="button" className="rx-btn ghost" onClick={() => setCustom(null)}>Cancelar</button>
-              <button type="button" className="rx-btn" onClick={() => {
+              <BotaoVidro type="button" onClick={() => {
                 if (!custom.name.trim()) { toast('Dê um nome ao exercício.'); return; }
                 const kg = Math.max(0, Number(String(custom.weightKg).replace(',', '.')) || 0);
                 const prim = custom.primary?.length ? custom.primary : ['peitoral'];
                 addFromLibrary({ name: custom.name.trim(), primary: prim, secondary: custom.secondary || [], muscle: prim.map((k) => MUSCLES[k]).filter(Boolean).join(', ') || 'Personalizado', sets: Math.max(1, Number(custom.sets) || 1), reps: Math.max(0, Number(custom.reps) || 0), weightKg: kg, restSec: Math.max(0, Number(custom.restSec) || 0) }, custom.target);
                 setCustom(null);
-              }}>Adicionar exercício</button>
+              }}>Adicionar exercício</BotaoVidro>
             </div>
           </div>
         </div>

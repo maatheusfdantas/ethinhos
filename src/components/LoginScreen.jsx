@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { BotaoVidro } from './rx/Vidro';
 import { ArrowLeft, CheckCircle2, AlertCircle, Circle } from 'lucide-react';
 import { normalizeUsername, passwordChecklist, passwordProblem, usernameProblem } from '../domain/credentials';
 import { validateEmail, validatePersonName } from '../domain/validation';
@@ -527,7 +528,7 @@ export function LoginScreen({ onLoginSuccess }) {
                 <label htmlFor="rxPass">Senha</label>
                 <input id="rxPass" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Sua senha" required />
               </div>
-              <button type="submit" className="rx-btn full" disabled={loading}>{loading ? 'Entrando…' : 'Entrar'}</button>
+              <BotaoVidro type="submit" className="full" disabled={loading}>{loading ? 'Entrando…' : 'Entrar'}</BotaoVidro>
               <div className="links">
                 <button type="button" className="rx-text-btn" onClick={() => goto('forgot_request')}>Esqueci minha senha</button>
                 <button type="button" className="rx-text-btn" onClick={() => goto('register_verify')}>Tenho um código de confirmação</button>
@@ -587,7 +588,7 @@ export function LoginScreen({ onLoginSuccess }) {
                 {regPasswordConfirm && regPassword !== regPasswordConfirm && !fieldErrors.passwordConfirm && <span className="rx-field-error" role="alert">As senhas não coincidem.</span>}
                 {fieldError('passwordConfirm')}
               </div>
-              <button type="submit" className="rx-btn full" disabled={loading}>{loading ? 'Criando conta…' : 'Criar conta'}</button>
+              <BotaoVidro type="submit" className="full" disabled={loading}>{loading ? 'Criando conta…' : 'Criar conta'}</BotaoVidro>
               {socialButtons('signup')}
               <p className="rx-switch">Já tem conta? <button type="button" className="rx-text-btn" onClick={() => goto('login')}>Entrar</button></p>
             </form>
@@ -607,7 +608,7 @@ export function LoginScreen({ onLoginSuccess }) {
                 {fieldError('username')}
                 {usernameStatus}
               </div>
-              <button type="submit" className="rx-btn full" disabled={loading || usernameCheck.status === 'checking'}>{loading ? 'Salvando…' : 'Continuar'}</button>
+              <BotaoVidro type="submit" className="full" disabled={loading || usernameCheck.status === 'checking'}>{loading ? 'Salvando…' : 'Continuar'}</BotaoVidro>
             </form>
           )}
 
@@ -624,7 +625,7 @@ export function LoginScreen({ onLoginSuccess }) {
                 <input id="rxCode" className="rx-code" inputMode="numeric" autoComplete="one-time-code" value={tokenInput} onChange={(e) => setTokenInput(e.target.value)} placeholder="000000" required />
                 <span className="hint">O código de 6 dígitos chega por e-mail. Também vale o token de 48h enviado pelo administrador.</span>
               </div>
-              <button type="submit" className="rx-btn full" disabled={loading}>{loading ? 'Confirmando…' : 'Confirmar e entrar'}</button>
+              <BotaoVidro type="submit" className="full" disabled={loading}>{loading ? 'Confirmando…' : 'Confirmar e entrar'}</BotaoVidro>
               <div className="links">
                 <button type="button" className="rx-text-btn" onClick={handleResendRegisterCode} disabled={loading}>Reenviar código</button>
               </div>
@@ -637,7 +638,7 @@ export function LoginScreen({ onLoginSuccess }) {
                 <label htmlFor="rxForgot">E-mail ou usuário</label>
                 <input id="rxForgot" type="text" autoComplete="username" value={loginInput} onChange={(e) => setLoginInput(e.target.value)} placeholder="voce@exemplo.com" required />
               </div>
-              <button type="submit" className="rx-btn full" disabled={loading}>{loading ? 'Enviando…' : 'Enviar código'}</button>
+              <BotaoVidro type="submit" className="full" disabled={loading}>{loading ? 'Enviando…' : 'Enviar código'}</BotaoVidro>
             </form>
           )}
 
@@ -653,7 +654,7 @@ export function LoginScreen({ onLoginSuccess }) {
                 <input id="rxResetPass" type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Escolha uma nova senha" required aria-describedby="rxResetReqs" />
                 {checklist(newPassword, 'rxResetReqs')}
               </div>
-              <button type="submit" className="rx-btn full" disabled={loading}>{loading ? 'Salvando…' : 'Redefinir senha'}</button>
+              <BotaoVidro type="submit" className="full" disabled={loading}>{loading ? 'Salvando…' : 'Redefinir senha'}</BotaoVidro>
             </form>
           )}
         </div>

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { BotaoVidro, SelectVidro, AbasVidro } from '../rx/Vidro';
 import { useUnsavedGuard } from '../../hooks/useUnsavedGuard';
 import { ChevronLeft, ChevronRight, Eye, Plus, Utensils } from 'lucide-react';
 import { alimentacaoApi, fmtDia } from './alimentacaoApi';
@@ -36,7 +37,7 @@ function PreviaPaciente({ content, startsOn, pessoa, onClose }) {
       <div className="rx-dialog" role="dialog" aria-modal="true" aria-labelledby="pa-pv-t" style={{ maxWidth: 520 }} onClick={(e) => e.stopPropagation()}>
         <h2 id="pa-pv-t">Como {firstName(pessoa)} vai ver a partir de {fmtDia(startsOn, { weekday: false })}</h2>
         <p>Prévia da tela Alimentação do paciente, com o rascunho atual. Nada é publicado aqui.</p>
-        {groups.length > 1 && <div className="es-tabs-row" role="group" aria-label="Grupo de dias">{groups.map((g) => <button key={g.key} type="button" aria-pressed={g.key === gk} onClick={() => setGk(g.key)}>{g.label}</button>)}</div>}
+        {groups.length > 1 && <AbasVidro rotulo="Grupo de dias" className="es-vidro-abas" valor={gk} aoMudar={setGk} opcoes={groups.map((g) => ({ valor: g.key, rotulo: g.label }))} />}
         <div className="ne-phone" data-testid="pa-previa">
           <b style={{ fontSize: 18 }}>Registro do dia: 0 de {meals.length} refeições</b>
           <DiaRefeicoes meals={meals} preview />
@@ -104,13 +105,11 @@ export function ProPlano({ linkId, pessoa, toast }) {
           <h2>Plano alimentar de {firstName(nome)}</h2>
           <div className="es-empty" style={{ textAlign: 'left', padding: '8px 0 0' }}><p>Nenhum plano em andamento. Comece um rascunho: {firstName(nome)} só vê o plano depois que você publicar.</p></div>
           <div className="es-field"><label htmlFor="pa-nome">Nome do plano</label><input id="pa-nome" className="es-input" maxLength={80} placeholder="Ex.: Reeducação, fase 1" value={novo.name} onChange={(e) => setNovo({ ...novo, name: e.target.value })} /></div>
-          <div className="es-field"><label htmlFor="pa-base">Começar de</label>
-            <select id="pa-base" className="es-input" value={novo.modeloId} onChange={(e) => setNovo({ ...novo, modeloId: e.target.value })}>
-              <option value="">Em branco (5 refeições, sem alimentos)</option>
-              {modelos.map((m) => <option key={m.id} value={m.id}>Modelo: {m.name}</option>)}
-            </select>
+          <div className="es-field">
+            <SelectVidro rotulo="Começar de" valor={novo.modeloId || '__nenhum__'} aoMudar={(v) => setNovo({ ...novo, modeloId: v === '__nenhum__' ? '' : v })}
+              opcoes={[{ valor: '__nenhum__', rotulo: 'Em branco (5 refeições, sem alimentos)' }, ...modelos.map((m) => ({ valor: m.id, rotulo: `Modelo: ${m.name}` }))]} />
           </div>
-          <button type="button" className="rx-btn" disabled={busy || !novo.name.trim()} onClick={async () => { if (await run(() => alimentacaoApi.criarPlano(linkId, novo.name, novo.modeloId || null), 'Rascunho criado.')) load(); }}><Plus size={16} />Criar rascunho</button>
+          <BotaoVidro type="button" disabled={busy || !novo.name.trim()} onClick={async () => { if (await run(() => alimentacaoApi.criarPlano(linkId, novo.name, novo.modeloId || null), 'Rascunho criado.')) load(); }}><Plus size={16} />Criar rascunho</BotaoVidro>
         </article>
         {data.anteriores.length > 0 && <Anteriores list={data.anteriores} />}
       </div>
@@ -131,7 +130,7 @@ export function ProPlano({ linkId, pessoa, toast }) {
         <div className="es-field" style={{ marginTop: 10 }}><label htmlFor="pa-n">Nome do plano</label><input id="pa-n" className="es-input" maxLength={80} value={name} onChange={(e) => { setName(e.target.value); setDirty(true); }} /></div>
         <PlanoEditor value={draft} onChange={(c) => { setDraft(c); setDirty(true); }} idPrefix="pa" />
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 8 }}>
-          <button type="button" className="rx-btn" disabled={busy || !dirty} onClick={salvar}>Salvar rascunho</button>
+          <BotaoVidro type="button" disabled={busy || !dirty} onClick={salvar}>Salvar rascunho</BotaoVidro>
           <span className="es-sub" style={{ margin: 0 }} role="status">{dirty ? 'Alterações não salvas.' : 'Rascunho salvo.'}</span>
         </div>
       </article>
@@ -142,7 +141,7 @@ export function ProPlano({ linkId, pessoa, toast }) {
           <div className="es-field"><label htmlFor="pa-fim">Termina em <span style={{ color: 'var(--rx-ink-3)', fontWeight: 450 }}>(opcional)</span></label><input id="pa-fim" className="es-input" type="date" min={startsOn} value={endsOn} onChange={(e) => setEndsOn(e.target.value)} /></div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <button type="button" className="rx-btn ghost" style={{ height: 42 }} onClick={() => setPrevia(true)}><Eye size={16} />Ver como {firstName(nome)} vai ver</button>
-            <button type="button" className="rx-btn" disabled={busy} onClick={() => setConfirm('publicar')}>Publicar para {firstName(nome)}</button>
+            <BotaoVidro type="button" disabled={busy} onClick={() => setConfirm('publicar')}>Publicar para {firstName(nome)}</BotaoVidro>
           </div>
         </section>
         <section><h2>Versões</h2>
@@ -303,7 +302,7 @@ export function PlanosModelo({ toast }) {
           <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 8 }}>
             <span className="es-sub" role="status" style={{ marginRight: 'auto', alignSelf: 'center' }}>{modeloDirty ? 'Alterações não salvas.' : ''}</span>
             <button type="button" className="rx-btn ghost" onClick={() => guard.confirm(() => setEdit(null))}>{modeloDirty ? 'Cancelar' : 'Fechar'}</button>
-            <button type="button" className="rx-btn" disabled={busy || !edit.name.trim() || !modeloDirty} onClick={salvarModelo}>{edit.id ? 'Salvar alterações' : 'Salvar modelo'}</button>
+            <BotaoVidro type="button" disabled={busy || !edit.name.trim() || !modeloDirty} onClick={salvarModelo}>{edit.id ? 'Salvar alterações' : 'Salvar modelo'}</BotaoVidro>
           </div>
         </article>
       </>
@@ -312,10 +311,10 @@ export function PlanosModelo({ toast }) {
   return (
     <>
       <div className="es-head"><div><h1>Planos alimentares</h1><p>Modelos para começar os planos dos pacientes.</p></div>
-        <div className="acts"><button type="button" className="rx-btn" onClick={() => abrir({ id: null, name: '', content: starterContent() })}><Plus size={16} />Novo modelo</button></div></div>
+        <div className="acts"><BotaoVidro type="button" onClick={() => abrir({ id: null, name: '', content: starterContent() })}><Plus size={16} />Novo modelo</BotaoVidro></div></div>
       <article className="es-card">
         {list === null ? <p className="es-sub">Carregando…</p> : list.length === 0 ? (
-          <div className="es-empty"><h3>Nenhum modelo ainda</h3><p>Monte um plano base (refeições, opções e substituições) para começar os planos dos pacientes mais rápido.</p><button type="button" className="rx-btn" onClick={() => abrir({ id: null, name: '', content: starterContent() })}><Plus size={16} />Criar modelo</button></div>
+          <div className="es-empty"><h3>Nenhum modelo ainda</h3><p>Monte um plano base (refeições, opções e substituições) para começar os planos dos pacientes mais rápido.</p><BotaoVidro type="button" onClick={() => abrir({ id: null, name: '', content: starterContent() })}><Plus size={16} />Criar modelo</BotaoVidro></div>
         ) : list.map((m) => (
           <div className="es-row" key={m.id}><span className="es-avatar"><Utensils size={15} /></span><div className="grow"><b>{m.name}</b><small>{contentSummary(m.content)}</small></div>
             <span className="rx-pill">versão {m.version}</span>

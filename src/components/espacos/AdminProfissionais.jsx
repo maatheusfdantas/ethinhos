@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { BotaoVidro } from '../rx/Vidro';
 import { Search } from 'lucide-react';
 import { MODEL_OPTIONS, espacosApi, fmtDate, fmtUntil, initialsOf } from './espacosApi';
 import '../../styles/espacos.css';
@@ -119,7 +120,7 @@ export function AdminProfissionais({ showToast }) {
                 <>
                   <div className="es-field"><span className="lbl">Modelo</span><div className="es-chips">{MODEL_OPTIONS.map((m) => <button key={m.id} type="button" className="es-chip" aria-pressed={model === m.id} onClick={() => setModel(m.id)}>{m.label}</button>)}</div><span className="es-sub">Um modelo por conta.</span></div>
                   <div className="es-field"><label htmlFor="es-ad-s">Nome do espaço</label><input id="es-ad-s" className="es-input" value={spaceName} onChange={(e) => setSpaceName(e.target.value)} /></div>
-                  <button type="button" className="rx-btn" style={{ width: '100%' }} disabled={busy} onClick={async () => { if (await run(() => espacosApi.adminAtivar({ userId: found.id, model, spaceName }), `${found.name} agora tem modo profissional.`)) setFound(undefined); }}>Ativar como {MODEL_OPTIONS.find((m) => m.id === model)?.label}</button>
+                  <BotaoVidro type="button" style={{ width: '100%' }} disabled={busy} onClick={async () => { if (await run(() => espacosApi.adminAtivar({ userId: found.id, model, spaceName }), `${found.name} agora tem modo profissional.`)) setFound(undefined); }}>Ativar como {MODEL_OPTIONS.find((m) => m.id === model)?.label}</BotaoVidro>
                 </>
               )}
             </>

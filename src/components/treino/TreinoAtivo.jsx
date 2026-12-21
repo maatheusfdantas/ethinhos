@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { BotaoVidro } from '../rx/Vidro';
 import { Check, CheckCircle2, Droplets, Dumbbell, Info, Pause, Play, Plus, RotateCcw } from 'lucide-react';
 import { fmtClock, fmtKg, metricOf, treinoApi } from './treinoApi';
 import { findExercise, loadBiblioteca } from './bibliotecaApi';
@@ -295,9 +296,9 @@ export function TreinoAtivo({ session, suggestions = {}, onChange, onFinished, o
           {paused ? 'Continuar' : 'Pausar'}
         </button>
         {!allExercisesDone && (
-          <button type="button" className="rx-btn tiny" onClick={abrirFinalizar} disabled={busy}>
+          <BotaoVidro type="button" pequeno onClick={abrirFinalizar} disabled={busy}>
             Finalizar treino
-          </button>
+          </BotaoVidro>
         )}
       </div>
 
@@ -318,7 +319,7 @@ export function TreinoAtivo({ session, suggestions = {}, onChange, onFinished, o
                   <Droplets size={14} aria-hidden="true" />+{mlCopo}{'\u00A0'}ml
                 </button>
               )}
-              <button type="button" className="rx-btn tiny" onClick={() => setRest(null)}>Pular descanso</button>
+              <BotaoVidro type="button" pequeno onClick={() => setRest(null)}>Pular descanso</BotaoVidro>
             </div>
           </div>
         </aside>
@@ -336,9 +337,9 @@ export function TreinoAtivo({ session, suggestions = {}, onChange, onFinished, o
                   <p className="tr-sub">Você completou todos os {exercises.length} exercícios previstos. Se quiser, repita algum abaixo ou finalize a sessão.</p>
                 </div>
               </div>
-              <button type="button" className="rx-btn" onClick={abrirFinalizar} disabled={busy}>
+              <BotaoVidro type="button" onClick={abrirFinalizar} disabled={busy}>
                 Finalizar treino
-              </button>
+              </BotaoVidro>
             </section>
           )}
 
@@ -733,7 +734,7 @@ export function TreinoAtivo({ session, suggestions = {}, onChange, onFinished, o
                 )}
                 <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
                   <button type="button" className="rx-btn ghost" onClick={() => setConfirm(null)}>Continuar treinando</button>
-                  <button type="button" className="rx-btn" onClick={finish} disabled={busy}>Finalizar agora</button>
+                  <BotaoVidro type="button" onClick={finish} disabled={busy}>Finalizar agora</BotaoVidro>
                 </div>
               </>
             ) : (
@@ -762,7 +763,7 @@ export function TreinoResumo({ session, onBack }) {
     <div>
       <div className="tr-head">
         <div><h1>{full ? 'Treino concluído' : 'Treino registrado como incompleto'}</h1><p>{full ? 'Todas as séries foram feitas. Você ganhou 50 pontos.' : 'Ficou registrado só o que você fez. Nenhuma série foi inventada. Você ganhou 50 pontos.'}</p></div>
-        <div className="acts"><button type="button" className="rx-btn" onClick={onBack}>Voltar ao Treino</button></div>
+        <div className="acts"><BotaoVidro type="button" onClick={onBack}>Voltar ao Treino</BotaoVidro></div>
       </div>
       <article className="tr-panel">
         <dl className="tr-kv">

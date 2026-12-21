@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { BotaoVidro, AbasVidro } from '../rx/Vidro';
 import { Calendar, ClipboardList, Copy, Lock, Plus, Ticket, User } from 'lucide-react';
 import { espacosApi, fmtDate, fmtUntil, initialsOf } from './espacosApi';
 import { AtribuirDialog } from './AtribuirDialog';
@@ -129,7 +130,7 @@ export function ProEspaco({ view = 'pro-visao', pro, onNavigate, navParams = nul
         <p className="es-sub" style={{ textAlign: 'center' }}>Vale até {fmtUntil(code.expiresAt)}. Por segurança, o código aparece só agora: anote ou copie.</p>
         <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap', marginTop: 12 }}>
           <button type="button" className="rx-btn ghost" onClick={() => { navigator.clipboard?.writeText(code.code).then(() => toast('Código copiado.'), () => toast('Não foi possível copiar. Selecione o código e copie.')); }}><Copy size={15} />Copiar código</button>
-          <button type="button" className="rx-btn" onClick={() => setCode(null)}>Pronto</button>
+          <BotaoVidro type="button" onClick={() => setCode(null)}>Pronto</BotaoVidro>
         </div>
       </div>
     </div>
@@ -159,15 +160,15 @@ export function ProEspaco({ view = 'pro-visao', pro, onNavigate, navParams = nul
         <p>Turmas organizam grupos. Quem participa não vê os outros participantes.</p>
         <div className="es-field"><label htmlFor="es-tn">Nome da turma</label><input id="es-tn" className="es-input" maxLength={80} value={nova.name} onChange={(e) => setNova({ ...nova, name: e.target.value })} /></div>
         <div className="es-field"><label htmlFor="es-td">Descrição <span style={{ color: 'var(--rx-ink-3)', fontWeight: 450 }}>(opcional)</span></label><input id="es-td" className="es-input" maxLength={240} placeholder="Ex.: terças e quintas, 18:30" value={nova.description} onChange={(e) => setNova({ ...nova, description: e.target.value })} /></div>
-        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}><button type="button" className="rx-btn ghost" onClick={() => setNova(null)}>Cancelar</button><button type="submit" className="rx-btn" disabled={busy}>Criar turma</button></div>
+        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}><button type="button" className="rx-btn ghost" onClick={() => setNova(null)}>Cancelar</button><BotaoVidro type="submit" disabled={busy}>Criar turma</BotaoVidro></div>
       </form>
     </div>
   );
 
   const itemAction = (b, it) => {
-    if (b.action === 'atribuir') return <button type="button" className="rx-btn tiny" onClick={() => setAtribuir({ linkIds: [it.linkId], alvo: it.name })}>Atribuir</button>;
+    if (b.action === 'atribuir') return <BotaoVidro type="button" pequeno onClick={() => setAtribuir({ linkIds: [it.linkId], alvo: it.name })}>Atribuir</BotaoVidro>;
     if (b.action === 'abrir' && it.linkId) return <button type="button" className="rx-btn ghost tiny" onClick={() => openPessoa(it.linkId, model === 'personal' ? 'Registros' : 'Registros')}>Abrir</button>;
-    if (b.action === 'plano' && it.linkId) return <button type="button" className="rx-btn tiny" onClick={() => openPessoa(it.linkId, 'Plano')}>Abrir plano</button>;
+    if (b.action === 'plano' && it.linkId) return <BotaoVidro type="button" pequeno onClick={() => openPessoa(it.linkId, 'Plano')}>Abrir plano</BotaoVidro>;
     if (ext.visaoAction) return ext.visaoAction(b, it, { reload: load, toast, onNavigate });
     return null;
   };
@@ -187,9 +188,9 @@ export function ProEspaco({ view = 'pro-visao', pro, onNavigate, navParams = nul
     body = (
       <>
         <div className="es-head"><div><h1>Turmas e convites</h1><p>Quem participa de uma turma não vê os outros participantes.</p></div>
-          <div className="acts"><button type="button" className="rx-btn ghost" style={{ height: 42 }} onClick={individual}><User size={16} />Convite individual</button><button type="button" className="rx-btn" onClick={() => setNova({ name: '', description: '' })}><Plus size={16} />Nova turma</button></div></div>
+          <div className="acts"><button type="button" className="rx-btn ghost" style={{ height: 42 }} onClick={individual}><User size={16} />Convite individual</button><BotaoVidro type="button" onClick={() => setNova({ name: '', description: '' })}><Plus size={16} />Nova turma</BotaoVidro></div></div>
         {turmas.length === 0 ? (
-          <section className="es-card" style={{ maxWidth: 640 }}><div className="es-empty"><h3>Nenhuma turma ainda</h3><p>Crie uma turma e gere um código de 24 horas para as pessoas entrarem. Para atender alguém sem turma, use o convite individual.</p><button type="button" className="rx-btn" onClick={() => setNova({ name: '', description: '' })}><Plus size={16} />Criar turma</button></div></section>
+          <section className="es-card" style={{ maxWidth: 640 }}><div className="es-empty"><h3>Nenhuma turma ainda</h3><p>Crie uma turma e gere um código de 24 horas para as pessoas entrarem. Para atender alguém sem turma, use o convite individual.</p><BotaoVidro type="button" onClick={() => setNova({ name: '', description: '' })}><Plus size={16} />Criar turma</BotaoVidro></div></section>
         ) : (
           <div className="es-grid list">
             <section className="es-card" style={{ padding: 10 }}>
@@ -203,9 +204,7 @@ export function ProEspaco({ view = 'pro-visao', pro, onNavigate, navParams = nul
             {g && (
               <div className="es-stack">
                 <div className="es-head" style={{ marginBottom: 0 }}><div><h1 style={{ fontSize: 28 }}>{g.name}</h1><p>{g.description || 'Sem descrição'}. {g.members} {g.members === 1 ? 'participante' : 'participantes'}.</p></div></div>
-                <div className="es-tabs-row" role="group" aria-label="Seções da turma">
-                  {turmaTabs.map((t) => <button key={t} type="button" aria-pressed={t === turmaTab} onClick={() => setTurmaTab(t)}>{t}</button>)}
-                </div>
+                <AbasVidro rotulo="Seções da turma" className="es-vidro-abas" valor={turmaTab} aoMudar={setTurmaTab} opcoes={turmaTabs.map((t) => ({ valor: t, rotulo: t }))} />
                 {turmaTab === 'Participantes' && (
                   <article className="es-card">
                     <h3>Convite da turma</h3>
@@ -214,9 +213,9 @@ export function ProEspaco({ view = 'pro-visao', pro, onNavigate, navParams = nul
                         <button type="button" className="rx-btn ghost tiny" onClick={async () => { const r = await act(() => espacosApi.gerarConvite(g.id)); if (r) setCode({ ...r, kind: 'turma', title: `Código da turma ${g.name}` }); }}>Gerar novo</button>
                         <button type="button" className="es-danger" onClick={() => setConfirm({ title: 'Revogar o código?', text: 'Ninguém mais entra com ele. Quem já entrou continua na turma.', button: 'Revogar código', ok: 'Código revogado.', run: () => espacosApi.revogar(g.inviteId) })}>Revogar</button></div>
                     ) : g.status === 'ativa' ? (
-                      <div className="es-row"><div className="grow"><small>Nenhum código válido agora.</small></div><button type="button" className="rx-btn tiny" onClick={async () => { const r = await act(() => espacosApi.gerarConvite(g.id)); if (r) setCode({ ...r, kind: 'turma', title: `Código da turma ${g.name}` }); }}><Ticket size={15} />Gerar código de 24 h</button></div>
+                      <div className="es-row"><div className="grow"><small>Nenhum código válido agora.</small></div><BotaoVidro type="button" pequeno onClick={async () => { const r = await act(() => espacosApi.gerarConvite(g.id)); if (r) setCode({ ...r, kind: 'turma', title: `Código da turma ${g.name}` }); }}><Ticket size={15} />Gerar código de 24 h</BotaoVidro></div>
                     ) : (
-                      <div className="es-row"><div className="grow"><small>Ative a turma para gerar convites.</small></div><button type="button" className="rx-btn tiny" onClick={() => act(() => espacosApi.editarTurma(g.id, { status: 'ativa' }), 'Turma ativada.')}>Ativar turma</button></div>
+                      <div className="es-row"><div className="grow"><small>Ative a turma para gerar convites.</small></div><BotaoVidro type="button" pequeno onClick={() => act(() => espacosApi.editarTurma(g.id, { status: 'ativa' }), 'Turma ativada.')}>Ativar turma</BotaoVidro></div>
                     )}
                     <hr className="es-sep" />
                     <AparenciaTurma turma={g} toast={toast} />
@@ -237,7 +236,7 @@ export function ProEspaco({ view = 'pro-visao', pro, onNavigate, navParams = nul
                 )}
                 {turmaTab === 'Atribuições' && (
                   <article className="es-card">
-                    <h2>Atribuído a esta turma <button type="button" className="rx-btn tiny" onClick={() => setAtribuir({ groupId: g.id, alvo: `a turma ${g.name}` })}><Plus size={15} />Atribuir ficha</button></h2>
+                    <h2>Atribuído a esta turma <BotaoVidro type="button" pequeno onClick={() => setAtribuir({ groupId: g.id, alvo: `a turma ${g.name}` })}><Plus size={15} />Atribuir ficha</BotaoVidro></h2>
                     {turmaAtrib === null ? <p className="es-sub">Carregando…</p> : turmaAtrib.length === 0 ? <div className="es-empty"><p>Nada atribuído a esta turma ainda.</p></div> : turmaAtrib.map((a) => (
                       <div className="es-row" key={a.templateId}><div className="grow"><b>{a.name}</b><small>versão {a.version}, {a.people} {a.people === 1 ? 'pessoa' : 'pessoas'}{a.adapted ? `, ${a.adapted} ${a.adapted === 1 ? 'adaptada' : 'adaptadas'}` : ''}, desde {fmtDate(a.since)}</small></div></div>
                     ))}
@@ -266,7 +265,7 @@ export function ProEspaco({ view = 'pro-visao', pro, onNavigate, navParams = nul
                     <td className="wide"><span style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}><span className="es-avatar">{initialsOf(p.name)}</span><span><b>{p.name}</b><br /><small style={{ color: 'var(--rx-ink-3)' }}>@{p.username}</small></span></span></td>
                     <td data-l="Turmas">{p.turmas.length ? p.turmas.join(', ') : 'Sem turma'}</td>
                     <td data-l="Desde">{fmtDate(p.since)}</td>
-                    <td><button type="button" className="rx-btn tiny" onClick={() => openPessoa(p.linkId)}>Área individual</button></td>
+                    <td><BotaoVidro type="button" pequeno onClick={() => openPessoa(p.linkId)}>Área individual</BotaoVidro></td>
                   </tr>
                 ))}
               </tbody>
@@ -282,7 +281,7 @@ export function ProEspaco({ view = 'pro-visao', pro, onNavigate, navParams = nul
     body = (
       <>
         <div className="es-head"><div><h1>{meu.pro.spaceName}</h1><p>{meu.pro.modelLabel}</p></div>
-          <div className="acts"><button type="button" className="rx-btn ghost" style={{ height: 42 }} onClick={individual}><User size={16} />Convite individual</button><button type="button" className="rx-btn" onClick={() => onNavigate?.('pro-turmas')}><Ticket size={16} />Turmas e convites</button></div></div>
+          <div className="acts"><button type="button" className="rx-btn ghost" style={{ height: 42 }} onClick={individual}><User size={16} />Convite individual</button><BotaoVidro type="button" onClick={() => onNavigate?.('pro-turmas')}><Ticket size={16} />Turmas e convites</BotaoVidro></div></div>
         {blocos.length > 0 ? (
           <div className="es-act" role="group" aria-label="Ações">
             {blocos.map((x) => (
@@ -302,7 +301,7 @@ export function ProEspaco({ view = 'pro-visao', pro, onNavigate, navParams = nul
                 ))}
                 {b.key === 'registros_novos' && b.items.length > 0 && <button type="button" className="rx-btn ghost tiny" style={{ marginTop: 10 }} onClick={async () => { await act(() => espacosApi.visto(), 'Marcado como visto.'); }}>Já vi tudo</button>}
               </>
-            ) : <div className="es-empty"><h3>Comece pelas turmas</h3><p>Crie uma turma e gere um código para as pessoas entrarem.</p><button type="button" className="rx-btn" onClick={() => setNova({ name: '', description: '' })}><Plus size={16} />Criar turma</button></div>}
+            ) : <div className="es-empty"><h3>Comece pelas turmas</h3><p>Crie uma turma e gere um código para as pessoas entrarem.</p><BotaoVidro type="button" onClick={() => setNova({ name: '', description: '' })}><Plus size={16} />Criar turma</BotaoVidro></div>}
           </article>
           <aside className="rx-rail">
             <section className="summary"><h2>Turmas</h2>

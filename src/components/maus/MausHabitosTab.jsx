@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { BotaoVidro, SelectVidro } from '../rx/Vidro';
 import { Check, HeartHandshake, Pencil, Phone, Plus, Trash2, X } from 'lucide-react';
 import { useFecharComEsc } from '../../hooks/useFecharComEsc';
 import '../../styles/espacos.css';
@@ -188,13 +189,13 @@ export function MausHabitosTab({ user, showToast }) {
       <div className="es-head">
         <div><h1>Maus hábitos</h1></div>
         <div className="acts">
-          <button type="button" className="rx-btn" onClick={() => setNovo(formVazio())}><Plus size={16} />Novo acompanhamento</button>
+          <BotaoVidro type="button" onClick={() => setNovo(formVazio())}><Plus size={16} />Novo acompanhamento</BotaoVidro>
         </div>
       </div>
       <div className="es-grid">
         <div className="es-stack">
           {lista.length === 0 ? (
-            <article className="es-card"><div className="es-empty"><h3>Nada sendo acompanhado</h3><p>Escolha algo que você quer largar e marque quando parou. O Ethos conta o tempo desde então e guarda seu recorde se houver uma recaída.</p><button type="button" className="rx-btn" onClick={() => setNovo(formVazio())}><Plus size={16} />Começar um acompanhamento</button></div></article>
+            <article className="es-card"><div className="es-empty"><h3>Nada sendo acompanhado</h3><p>Escolha algo que você quer largar e marque quando parou. O Ethos conta o tempo desde então e guarda seu recorde se houver uma recaída.</p><BotaoVidro type="button" onClick={() => setNovo(formVazio())}><Plus size={16} />Começar um acompanhamento</BotaoVidro></div></article>
           ) : lista.map((h) => {
             const t = tempoLimpo(h.started_at, agora);
             const m = marcos(t.dias);
@@ -212,7 +213,7 @@ export function MausHabitosTab({ user, showToast }) {
                       autoFocus
                       style={{ flex: '1 1 180px' }}
                     />
-                    <button type="submit" className="rx-btn tiny">Salvar nome</button>
+                    <BotaoVidro type="submit" pequeno>Salvar nome</BotaoVidro>
                     <button type="button" className="rx-btn ghost tiny" onClick={() => setEditando(null)}>Cancelar</button>
                   </form>
                 ) : (
@@ -286,7 +287,7 @@ export function MausHabitosTab({ user, showToast }) {
               <div className={`mh-orb ${resp.on ? fase[0] : ''}`} aria-live="polite">{resp.on ? `${fase[1]} ${fase[2]}` : 'Pronto?'}</div>
               <p className="rx-sub" style={{ textAlign: 'center', margin: '0 0 12px' }}>{resp.on ? `Ciclo ${resp.ciclo}` : 'Siga o círculo: ele cresce ao inspirar e diminui ao soltar.'}</p>
               <div style={{ display: 'flex', justifyContent: 'center', gap: 8, flexWrap: 'wrap' }}>
-                <button type="button" className="rx-btn" onClick={() => setResp((r) => ({ ...r, on: !r.on }))}>{resp.on ? 'Pausar' : 'Começar'}</button>
+                <BotaoVidro type="button" onClick={() => setResp((r) => ({ ...r, on: !r.on }))}>{resp.on ? 'Pausar' : 'Começar'}</BotaoVidro>
                 <button type="button" className="rx-btn ghost" onClick={() => setResp({ on: false, s: 0, ciclo: 1 })}>Recomeçar</button>
                 <button type="button" className="rx-btn ghost" onClick={() => setTelaCheia(true)}>Tela cheia</button>
               </div>
@@ -306,7 +307,7 @@ export function MausHabitosTab({ user, showToast }) {
               <div className="mh-timer" aria-live="off">{relogio(onda.s)}</div>
               <p className="rx-sub" style={{ textAlign: 'center', minHeight: 40 }} aria-live="polite">{textoOnda}</p>
               <div style={{ display: 'flex', justifyContent: 'center', gap: 8 }}>
-                <button type="button" className="rx-btn" disabled={onda.s === 0} onClick={() => setOnda((o) => ({ ...o, on: !o.on }))}>{onda.on ? 'Pausar' : onda.s === 900 ? 'Começar' : 'Continuar'}</button>
+                <BotaoVidro type="button" disabled={onda.s === 0} onClick={() => setOnda((o) => ({ ...o, on: !o.on }))}>{onda.on ? 'Pausar' : onda.s === 900 ? 'Começar' : 'Continuar'}</BotaoVidro>
                 <button type="button" className="rx-btn ghost" onClick={() => setOnda({ on: false, s: 900 })}>Recomeçar</button>
               </div>
             </>)}
@@ -315,7 +316,7 @@ export function MausHabitosTab({ user, showToast }) {
               <div className="mh-timer">{relogio(frio.s)}</div>
               {frio.s === 0 && <p className="rx-sub" style={{ textAlign: 'center' }} role="status">Pronto. Respire devagar mais um pouco.</p>}
               <div style={{ display: 'flex', justifyContent: 'center', gap: 8 }}>
-                <button type="button" className="rx-btn" disabled={frio.s === 0} onClick={() => setFrio((o) => ({ ...o, on: !o.on }))}>{frio.on ? 'Pausar' : frio.s === 30 ? 'Começar' : 'Continuar'}</button>
+                <BotaoVidro type="button" disabled={frio.s === 0} onClick={() => setFrio((o) => ({ ...o, on: !o.on }))}>{frio.on ? 'Pausar' : frio.s === 30 ? 'Começar' : 'Continuar'}</BotaoVidro>
                 <button type="button" className="rx-btn ghost" onClick={() => setFrio({ on: false, s: 30 })}>Recomeçar</button>
               </div>
             </>)}
@@ -330,7 +331,7 @@ export function MausHabitosTab({ user, showToast }) {
             <div className={`mh-orb big ${resp.on ? fase[0] : ''}`} aria-live="polite">{resp.on ? `${fase[1]} ${fase[2]}` : 'Pronto?'}</div>
             <p className="rx-sub">{resp.on ? `Ciclo ${resp.ciclo}` : 'Inspire 4, segure 4, solte 4.'}</p>
             <div style={{ display: 'flex', justifyContent: 'center', gap: 8 }}>
-              <button type="button" className="rx-btn" onClick={() => setResp((r) => ({ ...r, on: !r.on }))}>{resp.on ? 'Pausar' : 'Começar'}</button>
+              <BotaoVidro type="button" onClick={() => setResp((r) => ({ ...r, on: !r.on }))}>{resp.on ? 'Pausar' : 'Começar'}</BotaoVidro>
               <button type="button" className="rx-btn ghost" onClick={() => setTelaCheia(false)}>Concluir</button>
             </div>
           </div>
@@ -345,11 +346,11 @@ export function MausHabitosTab({ user, showToast }) {
             <form className="rx-dialog" role="dialog" aria-modal="true" aria-labelledby="mh-r-t" style={{ maxWidth: 480 }} onClick={(e) => e.stopPropagation()} onSubmit={confirmarRecaida}>
               <h2 id="mh-r-t" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>Registrar recaída<button type="button" className="rx-link" aria-label="Fechar" onClick={() => setRecaida(null)}><X size={16} /></button></h2>
               <p>Acontece. Os {t.dias} {t.dias === 1 ? 'dia' : 'dias'} que você fez continuam contando: seu recorde de {best} {best === 1 ? 'dia' : 'dias'} fica guardado e a contagem recomeça agora.</p>
-              <div className="es-field"><label htmlFor="mh-g">O que puxou a vontade?</label><select id="mh-g" className="es-input" value={recaida.gatilho} onChange={(e) => setRecaida({ ...recaida, gatilho: e.target.value })}>{GATILHOS.map((g) => <option key={g} value={g}>{g}</option>)}</select></div>
+              <div className="es-field"><SelectVidro rotulo="O que puxou a vontade?" valor={recaida.gatilho} aoMudar={(v) => setRecaida({ ...recaida, gatilho: v })} opcoes={GATILHOS} /></div>
               <div className="es-field"><label htmlFor="mh-l">O que você quer tentar da próxima vez? <span className="rx-sub">(opcional)</span></label><textarea id="mh-l" className="es-input pf-bio" rows={3} value={recaida.licao} onChange={(e) => setRecaida({ ...recaida, licao: e.target.value })} /></div>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
                 <button type="button" className="rx-btn ghost" onClick={() => setRecaida(null)}>Cancelar</button>
-                <button type="submit" className="rx-btn">Recomeçar a contagem</button>
+                <BotaoVidro type="submit">Recomeçar a contagem</BotaoVidro>
               </div>
             </form>
           </div>
@@ -376,7 +377,7 @@ export function MausHabitosTab({ user, showToast }) {
             </div>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
               <button type="button" className="rx-btn ghost" onClick={() => setNovo(null)}>Cancelar</button>
-              <button type="submit" className="rx-btn">Começar a contar</button>
+              <BotaoVidro type="submit">Começar a contar</BotaoVidro>
             </div>
           </form>
         </div>
@@ -389,7 +390,7 @@ export function MausHabitosTab({ user, showToast }) {
             <p>A contagem, o recorde e as anotações deste acompanhamento serão apagados.</p>
             <div className="opts" style={{ justifyContent: 'flex-end' }}>
               <button type="button" className="rx-btn ghost" onClick={() => setApagar(null)}>Cancelar</button>
-              <button type="button" className="rx-btn" onClick={excluir}>Excluir</button>
+              <BotaoVidro type="button" onClick={excluir}>Excluir</BotaoVidro>
             </div>
           </div>
         </div>
@@ -407,7 +408,7 @@ export function MausHabitosTab({ user, showToast }) {
             </p>
             <div className="opts" style={{ justifyContent: 'flex-end', gap: 8, marginTop: 14 }}>
               <button type="button" className="rx-btn ghost" onClick={() => setAbandonar(null)}>Continuar tentando</button>
-              <button type="button" className="rx-btn" onClick={confirmarAbandono}>Abandonar sem culpa</button>
+              <BotaoVidro type="button" onClick={confirmarAbandono}>Abandonar sem culpa</BotaoVidro>
             </div>
           </div>
         </div>

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { BotaoVidro, AbasVidro } from '../rx/Vidro';
 import { AtSign, Copy, Check, Search, UserPlus, Users, Clock, Inbox, ShieldCheck, X } from 'lucide-react';
 import '../../styles/comunidade.css';
 
@@ -128,8 +129,8 @@ export function ComunidadeTab({ user, friends = [], setFriends }) {
     const st = estadoDe(u);
     if (st === 'approved') return <span className="cm-state ok"><Check size={15} />Conectado</span>;
     if (st === 'pending_sent') return <span className="cm-state"><Clock size={15} />Pedido enviado</span>;
-    if (st === 'pending_received') return <button type="button" className="rx-btn tiny" disabled={ocupado === u.id} onClick={() => aceitar(u.id)}>Aceitar pedido</button>;
-    return <button type="button" className="rx-btn tiny" disabled={ocupado === u.id} onClick={() => conectar(u)}><UserPlus size={15} />Conectar</button>;
+    if (st === 'pending_received') return <BotaoVidro type="button" pequeno disabled={ocupado === u.id} onClick={() => aceitar(u.id)}>Aceitar pedido</BotaoVidro>;
+    return <BotaoVidro type="button" pequeno disabled={ocupado === u.id} onClick={() => conectar(u)}><UserPlus size={15} />Conectar</BotaoVidro>;
   };
 
   return (
@@ -176,10 +177,10 @@ export function ComunidadeTab({ user, friends = [], setFriends }) {
           </section>
 
           <section className="cm-card rx-glass-card">
-            <div className="cm-seg" role="group" aria-label="Lista">
-              <button type="button" aria-pressed={aba === 'conexoes'} onClick={() => setAba('conexoes')}>Conexões <span>{conectados.length}</span></button>
-              <button type="button" aria-pressed={aba === 'pedidos'} onClick={() => setAba('pedidos')}>Pedidos {recebidos.length > 0 ? <em className="cm-badge" aria-label={`${recebidos.length} novos`}>{recebidos.length}</em> : <span>{enviados.length}</span>}</button>
-            </div>
+            <AbasVidro rotulo="Lista" larga className="cm-vidro-abas" valor={aba} aoMudar={setAba} opcoes={[
+              { valor: 'conexoes', rotulo: <>Conexões <span>{conectados.length}</span></>, rotuloAcessivel: `Conexões (${conectados.length})` },
+              { valor: 'pedidos', rotulo: <>Pedidos {recebidos.length > 0 ? <em className="cm-badge">{recebidos.length}</em> : <span>{enviados.length}</span>}</>, rotuloAcessivel: recebidos.length > 0 ? `Pedidos (${recebidos.length} novos)` : `Pedidos (${enviados.length})` },
+            ]} />
             {aba === 'conexoes' ? (
               conectados.length ? (
                 <div className="cm-list">{conectados.map((f) => (
@@ -192,7 +193,7 @@ export function ComunidadeTab({ user, friends = [], setFriends }) {
               <>
                 {recebidos.length > 0 && (<><p className="cm-grp">Recebidos</p><div className="cm-list">{recebidos.map((f) => (
                   <Pessoa key={f.id} pessoa={f}>
-                    <button type="button" className="rx-btn tiny" disabled={ocupado === f.id} onClick={() => aceitar(f.id)}><Check size={15} />Aceitar</button>
+                    <BotaoVidro type="button" pequeno disabled={ocupado === f.id} onClick={() => aceitar(f.id)}><Check size={15} />Aceitar</BotaoVidro>
                     <button type="button" className="rx-btn ghost tiny" disabled={ocupado === f.id} onClick={() => desfazer(f.id)}>Recusar</button>
                   </Pessoa>
                 ))}</div></>)}
@@ -226,7 +227,7 @@ export function ComunidadeTab({ user, friends = [], setFriends }) {
             <h2 id="cmRemT">Desconectar de {remover.name || remover.username}?</h2>
             <p>A pessoa sai da sua lista de conexões. Para voltar, é preciso enviar um novo pedido.</p>
             <div className="opts">
-              <button type="button" className="rx-btn" onClick={() => desfazer(remover.id)} disabled={ocupado === remover.id}>Desconectar</button>
+              <BotaoVidro type="button" onClick={() => desfazer(remover.id)} disabled={ocupado === remover.id}>Desconectar</BotaoVidro>
               <button type="button" className="rx-btn ghost" onClick={() => setRemover(null)} autoFocus>Cancelar</button>
             </div>
           </div>

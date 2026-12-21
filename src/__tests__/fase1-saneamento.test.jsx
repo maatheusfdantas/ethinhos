@@ -137,7 +137,7 @@ describe('Agenda do dia em ordem de horário', () => {
         showToast={vi.fn()}
       />
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Dia' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Dia' }));
     const linhas = [...document.querySelectorAll('[data-testid="ag-evento"], [data-testid="ag-ficha"]')];
     expect(linhas.map((l) => l.getAttribute('data-testid'))).toEqual(['ag-ficha', 'ag-evento']);
   });

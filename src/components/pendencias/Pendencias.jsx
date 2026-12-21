@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { BotaoVidro } from '../rx/Vidro';
 import { Bell, CalendarClock, Megaphone, Utensils, X } from 'lucide-react';
 import { espacosApi, fmtUntil } from '../espacos/espacosApi';
 import '../../styles/espacos.css';
@@ -73,7 +74,7 @@ export function PendenciasDrawer({ open, onClose, data, onChanged, toast, onOpen
                 {c.changed && <p>Você tinha respondido. Confirme de novo para manter na agenda.</p>}
                 {c.lembrete && <p>Lembrete de {c.proName}.</p>}
                 <div className="btns">
-                  <button type="button" className="rx-btn tiny" disabled={busy} onClick={() => responder(c, 'aceito')}>Aceitar</button>
+                  <BotaoVidro type="button" pequeno disabled={busy} onClick={() => responder(c, 'aceito')}>Aceitar</BotaoVidro>
                   <button type="button" className="rx-btn ghost tiny" disabled={busy} onClick={() => responder(c, 'recusado')}>Recusar</button>
                 </div>
               </div>
@@ -98,7 +99,7 @@ export function PendenciasDrawer({ open, onClose, data, onChanged, toast, onOpen
                   <p>{v.detail}</p>
                   <div className="btns">
                     {v.aviso && <button type="button" className="rx-btn ghost tiny" onClick={() => abrirAviso(v.aviso)}>Abrir</button>}
-                    {v.tab && onOpenTab && <button type="button" className="rx-btn tiny" onClick={() => onOpenTab(v.tab)}>Abrir Alimentação</button>}
+                    {v.tab && onOpenTab && <BotaoVidro type="button" pequeno onClick={() => onOpenTab(v.tab)}>Abrir Alimentação</BotaoVidro>}
                     <button type="button" className="rx-btn ghost tiny" onClick={async () => { try { await espacosApi.lidas([o.id]); await onChanged?.(); } catch (e) { toast?.(e.message); } }}>Marcar como lida</button>
                   </div>
                 </div>
@@ -116,10 +117,10 @@ export function PendenciasDrawer({ open, onClose, data, onChanged, toast, onOpen
               <>
                 <div className="es-field" style={{ marginTop: 12 }}><label htmlFor="pend-c">Comentar (só você e {aviso.aviso.proName} veem)</label><textarea id="pend-c" className="es-input" style={{ height: 80, paddingTop: 10 }} maxLength={1000} value={texto} onChange={(e) => setTexto(e.target.value)} /></div>
                 <div className="btns" style={{ display: 'flex', gap: 8 }}>
-                  <button type="button" className="rx-btn tiny" disabled={busy || !texto.trim()} onClick={async () => {
+                  <BotaoVidro type="button" pequeno disabled={busy || !texto.trim()} onClick={async () => {
                     setBusy(true);
                     try { await espacosApi.comentar(aviso.aviso.postId, texto); setTexto(''); setAviso(await espacosApi.meuAviso(aviso.aviso.postId)); toast?.('Comentário enviado.'); } catch (e) { toast?.(e.message); } finally { setBusy(false); }
-                  }}>Enviar</button>
+                  }}>Enviar</BotaoVidro>
                   <button type="button" className="rx-btn ghost tiny" onClick={() => setAviso(null)}>Voltar</button>
                 </div>
               </>

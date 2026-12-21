@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { BotaoVidro } from '../rx/Vidro';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { X, Check, CheckCircle2, Gauge, Calendar as CalendarIcon, Minus, Plus, ChevronDown, Info, Pencil } from 'lucide-react';
@@ -472,7 +473,7 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
             {ehHabito ? resumoHabito() : `${ev.diaTodo ? 'Dia inteiro' : `${ev.inicio} às ${ev.termino}`} · ${ev.repetir === 'Nunca' ? 'Não repete' : ev.repetir}`}
           </div>
           <button type="button" className="rx-btn ghost tiny" onClick={onClose}>Cancelar</button>
-          <button type="submit" className="rx-btn tiny" disabled={!pode}><Check size={16} />{ehHabito ? 'Criar hábito' : 'Criar evento'}</button>
+          <BotaoVidro type="submit" pequeno disabled={!pode}><Check size={16} />{ehHabito ? 'Criar hábito' : 'Criar evento'}</BotaoVidro>
         </div>
           </motion.form>
         </motion.div>

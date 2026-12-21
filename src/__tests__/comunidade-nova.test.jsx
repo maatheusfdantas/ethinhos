@@ -37,7 +37,7 @@ describe('Comunidade nova', () => {
   it('pedidos: aceitar e recusar chamam o servidor; cancelar pedido enviado também', async () => {
     render(<Tela />);
     await waitFor(() => expect(screen.getByText('Ana Ribeiro')).toBeTruthy());
-    fireEvent.click(screen.getByRole('button', { name: /Pedidos/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Pedidos/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Aceitar' }));
     await waitFor(() => expect(global.fetch).toHaveBeenCalledWith('/api/user/u1/connect/u3/accept', { method: 'PUT' }));
     fireEvent.click(screen.getByRole('button', { name: 'Recusar' }));

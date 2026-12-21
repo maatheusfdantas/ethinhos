@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { BotaoVidro } from '../rx/Vidro';
 import { ArrowLeft, Bell, CalendarClock, Dumbbell, Flag, Megaphone, Ticket } from 'lucide-react';
 import { espacosApi, fmtUntil, initialsOf } from './espacosApi';
 import { prepararImagem } from './imagem';
@@ -31,7 +32,7 @@ export function TurmaCard({ espaco, turma, onOpen, onLeave }) {
           <div><b>Notificações</b>{espaco.notificacoes ? `${espaco.notificacoes} sem ler` : 'Nada novo'}</div>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <button type="button" className="rx-btn" onClick={onOpen}><Ticket size={16} />Abrir turma</button>
+          <BotaoVidro type="button" onClick={onOpen}><Ticket size={16} />Abrir turma</BotaoVidro>
           <button type="button" className="rx-btn ghost tiny" onClick={onLeave}>Sair da turma</button>
         </div>
       </div>
@@ -73,7 +74,7 @@ export function TurmaAluno({ memberId, onBack, onOpenTab, toast }) {
             {d.treinos.length === 0 ? <div className="es-empty"><p>Nenhum treino atribuído ainda.</p></div> : d.treinos.map((t) => (
               <div className="es-row" key={t.id}><span className="es-avatar"><Dumbbell size={15} /></span><div className="grow"><b>{t.name}</b><small>{t.exercises} {t.exercises === 1 ? 'exercício' : 'exercícios'}{t.daTurma ? ', da turma' : ', individual'}{t.adapted ? ', adaptado para você' : ''}</small></div></div>
             ))}
-            {d.treinos.length > 0 && <button type="button" className="rx-btn tiny" style={{ marginTop: 10 }} onClick={() => onOpenTab?.('workouts')}>Treinar em “Do seu personal”</button>}
+            {d.treinos.length > 0 && <BotaoVidro type="button" pequeno style={{ marginTop: 10 }} onClick={() => onOpenTab?.('workouts')}>Treinar em “Do seu personal”</BotaoVidro>}
           </article>
           <article className="es-card">
             <h2>Avisos</h2>
@@ -117,7 +118,7 @@ export function TurmaAluno({ memberId, onBack, onOpenTab, toast }) {
               {d.espaco.fotoUrl && <button type="button" className="es-chip" aria-pressed={den.kind === 'foto'} onClick={() => setDen({ ...den, kind: 'foto' })}>Foto do profissional</button>}
             </div>
             <div className="es-field"><label htmlFor="ta-den-r">Motivo (opcional)</label><textarea id="ta-den-r" className="es-input" style={{ height: 70, paddingTop: 10 }} maxLength={280} value={den.reason} onChange={(e) => setDen({ ...den, reason: e.target.value })} /></div>
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}><button type="button" className="rx-btn ghost" onClick={() => setDen(null)}>Cancelar</button><button type="submit" className="rx-btn">Enviar denúncia</button></div>
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}><button type="button" className="rx-btn ghost" onClick={() => setDen(null)}>Cancelar</button><BotaoVidro type="submit">Enviar denúncia</BotaoVidro></div>
           </form>
         </div>
       )}

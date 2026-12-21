@@ -13,15 +13,16 @@ describe('SupportModal (Central de Ajuda e Suporte)', () => {
     const onClose = vi.fn();
     render(<SupportModal isOpen onClose={onClose} user={{ id: 'u1', name: 'Ana', email: 'ana@teste.com' }} />);
 
-    expect(screen.getByText('Central de Ajuda & Suporte')).toBeDefined();
-    expect(screen.getByRole('button', { name: /\+ Abrir Novo Chamado/i })).toBeDefined();
-    expect(screen.getByRole('button', { name: /Meus Chamados/i })).toBeDefined();
+    expect(screen.getByRole('heading', { name: 'Ajuda' })).toBeDefined();
+    expect(screen.getByRole('radio', { name: /Abrir chamado/i })).toBeDefined();
+    expect(screen.getByRole('radio', { name: /Meus chamados/i })).toBeDefined();
+    expect(screen.getByRole('radio', { name: /Guia rápido/i })).toBeDefined();
 
     // Categorias de ticket
-    expect(screen.getByText('Bug / Erro no Sistema')).toBeDefined();
-    expect(screen.getByText('Dúvida sobre Funcionalidade')).toBeDefined();
-    expect(screen.getByText('Minha Conta & Acesso')).toBeDefined();
-    expect(screen.getByText('Sugestão de Melhoria')).toBeDefined();
+    expect(screen.getByText('Erro no sistema')).toBeDefined();
+    expect(screen.getByText('Dúvida sobre uma função')).toBeDefined();
+    expect(screen.getByText('Minha conta e acesso')).toBeDefined();
+    expect(screen.getByText('Sugestão de melhoria')).toBeDefined();
   });
 
   it('permite selecionar categoria, preencher assunto e enviar ticket', async () => {
@@ -41,17 +42,17 @@ describe('SupportModal (Central de Ajuda e Suporte)', () => {
       />
     );
 
-    // Selecionar categoria "Bug / Erro no Sistema"
-    fireEvent.click(screen.getByText('Bug / Erro no Sistema'));
+    // Selecionar categoria "Erro no sistema"
+    fireEvent.click(screen.getByText('Erro no sistema'));
 
     // Preencher campos
-    const inputAssunto = screen.getByLabelText(/Assunto Resumido/i);
-    const textareaDesc = screen.getByLabelText(/Descrição Detalhada/i);
+    const inputAssunto = screen.getByLabelText(/^Assunto/i);
+    const textareaDesc = screen.getByLabelText(/^Descrição/i);
     fireEvent.change(inputAssunto, { target: { value: 'Erro ao sincronizar copo' } });
     fireEvent.change(textareaDesc, { target: { value: 'Ao registrar água no painel, o valor demorou para salvar.' } });
 
     // Enviar formulário
-    const btnSubmit = screen.getByRole('button', { name: /Enviar Chamado ao Suporte/i });
+    const btnSubmit = screen.getByRole('button', { name: /Enviar chamado/i });
     fireEvent.click(btnSubmit);
 
     await waitFor(() => {
@@ -92,7 +93,7 @@ describe('SupportModal (Central de Ajuda e Suporte)', () => {
       />
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Meus Chamados/i }));
+    fireEvent.click(screen.getByRole('radio', { name: /Meus chamados/i }));
 
     await waitFor(() => {
       expect(screen.getByText('Meu chamado anterior')).toBeDefined();

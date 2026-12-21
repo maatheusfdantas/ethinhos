@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { BotaoVidro } from '../rx/Vidro';
 import { Check, Lock, Plus } from 'lucide-react';
 import { espacosApi } from './espacosApi';
 
@@ -49,7 +50,7 @@ export function TarefasPage({ pro, toast }) {
   return (
     <>
       <div className="es-head"><div><h1>Pendências administrativas</h1><p>Tarefas internas de {pro?.spaceName || 'seu espaço'}. Não ficam visíveis para os participantes.</p></div>
-        <div className="acts"><button type="button" className="rx-btn" onClick={() => setForm({ id: null, title: '', dueOn: '', note: '' })}><Plus size={16} />Nova tarefa</button></div></div>
+        <div className="acts"><BotaoVidro type="button" onClick={() => setForm({ id: null, title: '', dueOn: '', note: '' })}><Plus size={16} />Nova tarefa</BotaoVidro></div></div>
       <article className="es-card" style={{ maxWidth: 760 }}>
         <h2>Abertas <span className="rx-pill">{abertas?.length ?? 0}</span></h2>
         {abertas === null ? <p className="es-sub">Carregando…</p> : abertas.length === 0 ? <div className="es-empty"><p>Nenhuma pendência aberta.</p></div> : abertas.map(row)}
@@ -75,7 +76,7 @@ export function TarefasPage({ pro, toast }) {
             <div className="es-field"><label htmlFor="tk-n">O que fazer</label><input id="tk-n" className="es-input" maxLength={140} placeholder="Ex.: confirmar a sala de sábado" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
             <div className="es-field"><label htmlFor="tk-d">Prazo <span style={{ color: 'var(--rx-ink-3)', fontWeight: 450 }}>(opcional)</span></label><input id="tk-d" className="es-input" type="date" value={form.dueOn} onChange={(e) => setForm({ ...form, dueOn: e.target.value })} /></div>
             <div className="es-field"><label htmlFor="tk-o">Observação <span style={{ color: 'var(--rx-ink-3)', fontWeight: 450 }}>(opcional, sem dados clínicos)</span></label><textarea id="tk-o" className="es-input" style={{ height: 70, paddingTop: 10 }} maxLength={500} value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} /></div>
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}><button type="button" className="rx-btn ghost" onClick={() => setForm(null)}>Cancelar</button><button type="submit" className="rx-btn" disabled={busy || !form.title.trim()}>{form.id ? 'Salvar' : 'Criar tarefa'}</button></div>
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}><button type="button" className="rx-btn ghost" onClick={() => setForm(null)}>Cancelar</button><BotaoVidro type="submit" disabled={busy || !form.title.trim()}>{form.id ? 'Salvar' : 'Criar tarefa'}</BotaoVidro></div>
           </form>
         </div>
       )}

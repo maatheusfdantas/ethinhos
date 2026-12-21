@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { BotaoVidro } from '../rx/Vidro';
 import { Megaphone } from 'lucide-react';
 import { espacosApi, fmtUntil } from './espacosApi';
 
@@ -36,10 +37,10 @@ export function AvisosRecebidos({ toast }) {
             ) : <p className="es-sub">Este aviso é só para leitura.</p>}
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
               <button type="button" className="rx-btn ghost" onClick={() => setAberto(null)}>Fechar</button>
-              {aberto.aviso.allowComments && <button type="button" className="rx-btn" disabled={busy || !texto.trim()} onClick={async () => {
+              {aberto.aviso.allowComments && <BotaoVidro type="button" disabled={busy || !texto.trim()} onClick={async () => {
                 setBusy(true);
                 try { await espacosApi.comentar(aberto.aviso.postId, texto); setTexto(''); setAberto(await espacosApi.meuAviso(aberto.aviso.postId)); toast?.('Comentário enviado.'); } catch (e) { toast?.(e.message); } finally { setBusy(false); }
-              }}>Enviar</button>}
+              }}>Enviar</BotaoVidro>}
             </div>
           </div>
         </div>

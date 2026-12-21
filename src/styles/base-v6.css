@@ -4131,3 +4131,60 @@
 :root[data-ui] body.rx-body .rx-side .rx-side-cmdk .rx-tile { background: transparent; box-shadow: none; color: var(--rx-ink-2); }
 :root[data-ui] body.rx-body .rx-side .rx-side-cmdk .rx-tile svg { color: var(--rx-ink-2); }
 .rx-side.mini .rx-side-cmdk { border-color: transparent; }
+
+/* Ajuda (21/12/2026): abas de vidro (Liquid Glass UI) na largura toda, como em Hábitos no celular */
+:root[data-ui="v6"] body.rx-body .hlp-glass-tabs {
+  display: flex;
+  width: 100%;
+}
+
+:root[data-ui="v6"] body.rx-body .hlp-glass-tabs [role="radio"] {
+  flex: 1 1 0;
+  min-height: 40px;
+  gap: 7px;
+}
+
+:root[data-ui="v6"] body.rx-body .hlp-glass-n {
+  margin-left: 6px;
+  color: var(--v6-label-3);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 520px) {
+  /* três abas num celular estreito: só o texto, sem ícone */
+  :root[data-ui="v6"] body.rx-body .hlp-glass-tabs [role="radio"] svg { display: none; }
+}
+
+@media (max-width: 520px) {
+  /* as três abas cabem em 358 px sem empurrar a janela para fora da tela */
+  :root[data-ui="v6"] body.rx-body .hlp-glass-tabs { max-width: 100%; min-width: 0; }
+  :root[data-ui="v6"] body.rx-body .hlp-glass-tabs [role="radio"] { min-width: 0; padding-inline: 6px; font-size: 13px; white-space: nowrap; }
+  :root[data-ui="v6"] body.rx-body .hlp-dialog { min-width: 0; max-width: 100%; }
+}
+
+/* seletores de vidro da Ajuda: largura do campo, texto numa linha só e rótulo igual aos outros campos */
+:root[data-ui="v6"] body.rx-body .hlp-glass-select { width: 100%; }
+:root[data-ui="v6"] body.rx-body .hlp-glass-select > :first-child { font-size: 14px; font-weight: 560; color: var(--rx-ink-2); }
+:root[data-ui="v6"] body.rx-body .hlp-glass-select button > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; text-align: left; }
+:root[data-ui="v6"] body.rx-body .hlp-dialog .rx-form-acts { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+
+@media (max-width: 520px) {
+  /* celular: um pouco mais de largura útil para as três abas caberem com folga */
+  :root[data-ui="v6"] body.rx-body .hlp-overlay { padding-inline: 8px; }
+  :root[data-ui="v6"] body.rx-body .hlp-dialog { padding-inline: 14px; }
+  :root[data-ui="v6"] body.rx-body .hlp-glass-tabs [role="radio"] { padding-inline: 4px; font-size: 12.5px; }
+}
+
+/* Peças de vidro de todas as telas (rx/Vidro.jsx, 21/12/2026), no padrão aprovado na Ajuda */
+:root[data-ui="v6"] body.rx-body .rx-vidro-select { width: 100%; }
+:root[data-ui="v6"] body.rx-body .rx-vidro-select > :first-child { font-size: 14px; font-weight: 560; color: var(--rx-ink-2); }
+:root[data-ui="v6"] body.rx-body .rx-vidro-select button > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; text-align: left; }
+:root[data-ui="v6"] body.rx-body .rx-vidro-abas [role="radio"] { gap: 7px; }
+:root[data-ui="v6"] body.rx-body .rx-vidro-abas.larga { display: flex; width: 100%; }
+:root[data-ui="v6"] body.rx-body .rx-vidro-abas.larga [role="radio"] { flex: 1 1 0; min-width: 0; }
+/* botão de vidro com classe antiga de tela (nt-btn, ps-btn): o kit tinge o vidro com a cor sólida do botão e não desenha sobre degradê; pílula como os outros */
+:root[data-ui="v6"] body.rx-body .rx-vidro-btn { background: var(--v6-tint-btn); border-radius: 999px; }
+@media (max-width: 520px) {
+  :root[data-ui="v6"] body.rx-body .rx-vidro-abas [role="radio"] { padding-inline: 8px; }
+}
