@@ -4188,3 +4188,12 @@
 @media (max-width: 520px) {
   :root[data-ui="v6"] body.rx-body .rx-vidro-abas [role="radio"] { padding-inline: 8px; }
 }
+
+/* Lista aberta do seletor de vidro (auditoria de 21/12/2026): o vidro sozinho deixava ler
+   o que estava atrás das opções. A lista ganha o mesmo fundo forte dos diálogos. */
+:root[data-ui="v6"] body.rx-body [data-glass-popup][data-slot="select-content"] [data-slot="select-list"] {
+  background: var(--rx-glass-strong);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
+  color: var(--rx-ink);
+}
