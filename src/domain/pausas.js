@@ -44,6 +44,16 @@ export function habitosDeHoje(habits, hoje, diaMinimo = false) {
   return ativos.length === habits.length ? habits : ativos;
 }
 
+/**
+ * Tipo do dia para o registro diário: 'minimo' com o dia mínimo ligado; 'folga' quando a pessoa tem
+ * hábitos mas nenhum vale hoje (todos de folga ou encerrados); senão 'normal'.
+ */
+export function tipoDoDia(habits, habitosHoje, diaMinimo = false) {
+  if (diaMinimo) return 'minimo';
+  if (Array.isArray(habits) && habits.length > 0 && Array.isArray(habitosHoje) && habitosHoje.length === 0) return 'folga';
+  return 'normal';
+}
+
 /** Devolve o hábito com o period_config alterado (null apaga a chave). */
 export function comConfig(h, patch) {
   const next = { ...cfg(h) };

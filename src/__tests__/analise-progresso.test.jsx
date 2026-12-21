@@ -3,7 +3,8 @@ import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { AnaliseProgresso } from '../components/analise/AnaliseProgresso';
-import { consistencia, datasDoPeriodo, horasDeSono, isoDia, mesclarHoje, montarAnalise, sequencias, variacaoDeitar } from '../components/analise/analiseCalc';
+import { consistencia, datasDoPeriodo, descricaoDoDia, horasDeSono, isoDia, mesclarHoje, montarAnalise, sequencias, variacaoDeitar } from '../components/analise/analiseCalc';
+import { tipoDoDia } from '../domain/pausas';
 import { habitsSnapshot, normalizeHabitsForToday, stampProgressDates } from '../utils/habitDay';
 import { resumoDoDia } from '../hooks/useRegistroDiario';
 
@@ -58,6 +59,54 @@ describe('cálculos da Análise', () => {
     expect(consistencia([...m.values()])).toBe(76);
     // hoje (1 de 5) ainda em andamento: conta a partir de ontem
     expect(sequencias(m, HOJE)).toEqual({ atual: 2, rec: 2 });
+  });
+
+  it('dia de folga é ponte: não soma nem quebra a sequência; dia sem registro continua quebrando', () => {
+    const datas = datasDoPeriodo(7, HOJE);
+    const m = new Map([
+      [datas[0], dia(datas[0], 5, 5)],
+      [datas[1], dia(datas[1], 0, 0, { tipo: 'folga' })],
+      [datas[2], dia(datas[2], 4, 5)],
+      [datas[3], dia(datas[3], 0, 0)], // todos os hábitos encerrados: também neutro
+      [datas[4], dia(datas[4], 5, 5)],
+      [datas[5], dia(datas[5], 0, 0, { tipo: 'folga' })]
+      // hoje ainda sem registro
+    ]);
+    expect(sequencias(m, HOJE)).toEqual({ atual: 3, rec: 3 });
+    m.delete(datas[1]); // lacuna sem registro
+    expect(sequencias(m, HOJE)).toEqual({ atual: 2, rec: 2 });
+    // hoje de folga não zera a sequência
+    const n = new Map([[datas[5], dia(datas[5], 5, 5)], [HOJE, dia(HOJE, 0, 0, { tipo: 'folga' })]]);
+    expect(sequencias(n, HOJE)).toEqual({ atual: 1, rec: 1 });
+    // dia que falhou continua quebrando
+    const f = new Map([[datas[4], dia(datas[4], 5, 5)], [datas[5], dia(datas[5], 1, 5)], [HOJE, dia(HOJE, 0, 0, { tipo: 'folga' })]]);
+    expect(sequencias(f, HOJE)).toEqual({ atual: 0, rec: 1 });
+  });
+
+  it('dia mínimo conta pelos essenciais e aparece como "dia mínimo cumprido"', () => {
+    const datas = datasDoPeriodo(3, HOJE);
+    const m = new Map([
+      [datas[0], dia(datas[0], 4, 5)],
+      [datas[1], dia(datas[1], 1, 1, { tipo: 'minimo' })],
+      [HOJE, dia(HOJE, 0, 2, { tipo: 'minimo' })]
+    ]);
+    expect(sequencias(m, HOJE)).toEqual({ atual: 2, rec: 2 });
+    expect(descricaoDoDia(m.get(datas[1]))).toBe('dia mínimo cumprido, 1 de 1 essenciais');
+    expect(descricaoDoDia(m.get(HOJE))).toBe('dia mínimo, 0 de 2 essenciais');
+    expect(descricaoDoDia(dia(HOJE, 0, 0, { tipo: 'folga' }))).toMatch(/^folga/);
+    const A = montarAnalise({ porData: m, hoje: HOJE, n: 7 });
+    expect(A.diasMinimos).toBe(1);
+  });
+
+  it('tipo do dia: mínimo, folga (nenhum hábito vale hoje) ou normal; o resumo leva o tipo', () => {
+    const hs = [{ id: 'a' }, { id: 'b' }];
+    expect(tipoDoDia(hs, [hs[0]], true)).toBe('minimo');
+    expect(tipoDoDia(hs, [], false)).toBe('folga');
+    expect(tipoDoDia([], [], false)).toBe('normal');
+    expect(tipoDoDia(hs, hs, false)).toBe('normal');
+    expect(resumoDoDia({ habits: [], health: {}, focusMin: 0, tipo: 'folga' }).tipo).toBe('folga');
+    expect(resumoDoDia({ habits: [], health: {}, focusMin: 0, tipo: 'x' }).tipo).toBeUndefined(); // normal: o servidor lê a falta como normal
+    expect(mesclarHoje([], HOJE, resumoDoDia({ habits: [], health: {}, tipo: 'minimo' })).get(HOJE).tipo).toBe('minimo');
   });
 
   it('sono: horas atravessando a meia-noite e variação do horário de deitar', () => {
@@ -163,6 +212,23 @@ describe('tela da Análise', () => {
     expect(document.querySelectorAll('[data-testid=an-mapa] .an-cel[aria-label*="sem registro"]').length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole('button', { name: '7 dias' }));
     expect(screen.getByText(/Nos últimos 7 dias/)).toBeTruthy();
+  });
+
+  it('o mapa mostra dia mínimo cumprido e folga, com a legenda', async () => {
+    const hoje = isoDia(new Date());
+    const datas = datasDoPeriodo(4, hoje);
+    const dias = [dia(datas[0], 3, 3), dia(datas[1], 0, 0, { tipo: 'folga' }), dia(datas[2], 2, 2, { tipo: 'minimo' })];
+    global.fetch = vi.fn((url) => {
+      const json = (b) => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(b) });
+      if (String(url).startsWith('/api/dias')) return json({ days: dias, since: datas[0] });
+      return json({ sessions: [] });
+    });
+    render(<AnaliseProgresso user={{ id: 'u1' }} habits={[]} health={{}} events={[]} tipoHoje="folga" />);
+    await waitFor(() => expect(screen.getByTestId('an-tipos').textContent).toContain('1 dia mínimo cumprido'));
+    expect(screen.getByTestId('an-tipos').textContent).toContain('2 dias de folga');
+    expect(document.querySelector('[data-testid=an-mapa] .an-cel.min[aria-label*="dia mínimo cumprido, 2 de 2 essenciais"]')).toBeTruthy();
+    expect(document.querySelectorAll('[data-testid=an-mapa] .grade .an-cel.folga').length).toBe(2);
+    expect(screen.getByText(/folga não quebra/)).toBeTruthy();
   });
 
   it('sem o registro no servidor, avisa e não inventa números', async () => {

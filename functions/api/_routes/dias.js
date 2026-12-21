@@ -5,6 +5,8 @@
  * - PUT /api/dias/:data  grava (ou regrava) o resumo de um dia. Só aceita datas próximas de hoje
  *   (de 2 dias atrás a 1 dia à frente, por causa do fuso da pessoa): o histórico antigo não é reescrito.
  * - GET /api/dias?de=AAAA-MM-DD&ate=AAAA-MM-DD  devolve os dias registrados no intervalo (até 400).
+ * - O tipo do dia ('minimo', 'folga' ou 'normal') fica na tabela daily_log_tipo (migração 0017).
+ *   Sem essa tabela, o registro continua funcionando e todo dia volta como 'normal'.
  */
 import { jsonResponse } from '../_lib/http.js';
 
@@ -12,6 +14,8 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_RE = /^\d{2}:\d{2}$/;
 
 const isMissingTable = (e) => /no such table/i.test(String(e?.message || e));
+const TIPOS = ['minimo', 'folga'];
+export const tipoValido = (t) => (TIPOS.includes(t) ? t : 'normal');
 const int = (v, min, max) => {
   const n = Math.round(Number(v));
   return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : min;
@@ -30,7 +34,7 @@ export function cleanHabits(list) {
   }));
 }
 
-function out(r) {
+function out(r, tipo = 'normal') {
   let habits = [];
   try { habits = JSON.parse(r.habits_json || '[]'); } catch { habits = []; }
   return {
@@ -44,7 +48,8 @@ function out(r) {
     sleepLogged: r.sleep_logged === 1,
     sleepBed: r.sleep_bed || null,
     sleepWake: r.sleep_wake || null,
-    focusMin: Number(r.focus_min || 0)
+    focusMin: Number(r.focus_min || 0),
+    tipo: tipoValido(tipo)
   };
 }
 
@@ -65,7 +70,14 @@ export async function handleDiasRoutes(ctx) {
       const de = validDate(url.searchParams.get('de')) ? url.searchParams.get('de') : padraoDe;
       const rows = (await db.prepare('SELECT * FROM daily_log WHERE user_id = ? AND date >= ? AND date <= ? ORDER BY date LIMIT 400').bind(userId, de, ate).all()).results || [];
       const first = await db.prepare('SELECT MIN(date) AS d FROM daily_log WHERE user_id = ?').bind(userId).first();
-      return reply({ days: rows.map(out), since: first?.d || null });
+      const tipos = new Map();
+      try {
+        const t = (await db.prepare('SELECT date, tipo FROM daily_log_tipo WHERE user_id = ? AND date >= ? AND date <= ? LIMIT 400').bind(userId, de, ate).all()).results || [];
+        t.forEach((x) => tipos.set(x.date, x.tipo));
+      } catch (e) {
+        if (!isMissingTable(e)) throw e;
+      }
+      return reply({ days: rows.map((r) => out(r, tipos.get(r.date))), since: first?.d || null });
     }
 
     const m = pathname.match(/^\/api\/dias\/([^/]+)$/);
@@ -91,7 +103,17 @@ export async function handleDiasRoutes(ctx) {
         TIME_RE.test(String(body.sleepWake || '')) ? body.sleepWake : null,
         int(body.focusMin, 0, 1440), nowIso, nowIso
       ).run();
-      return reply({ ok: true, date });
+      const tipo = tipoValido(body.tipo);
+      try {
+        if (tipo === 'normal') await db.prepare('DELETE FROM daily_log_tipo WHERE user_id = ? AND date = ?').bind(userId, date).run();
+        else await db.prepare(
+          `INSERT INTO daily_log_tipo (user_id, date, tipo, updated_at) VALUES (?, ?, ?, ?)
+           ON CONFLICT(user_id, date) DO UPDATE SET tipo = excluded.tipo, updated_at = excluded.updated_at`
+        ).bind(userId, date, tipo, nowIso).run();
+      } catch (e) {
+        if (!isMissingTable(e)) throw e;
+      }
+      return reply({ ok: true, date, tipo });
     }
 
     return reply({ error: 'Rota não encontrada.' }, 404);

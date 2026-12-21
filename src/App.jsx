@@ -26,7 +26,7 @@ import { useRegistroDiario } from './hooks/useRegistroDiario';
 import { useDiaMinimo } from './hooks/useDiaMinimo';
 import { CaixaComando, TELAS_DO_COMANDO, atalhoTexto } from './components/rx/CaixaComando';
 import { NOTE_MAX, loadNotes, persistNotes } from './utils/postits';
-import { habitosDeHoje } from './domain/pausas';
+import { habitosDeHoje, tipoDoDia } from './domain/pausas';
 import { todayLocal as hojeLocalIso } from './utils/healthDay';
 import { SocialTab } from './components/SocialTab'; // eslint-disable-line no-unused-vars -- tela antiga preservada (proposta 14)
 import { ComunidadeTab } from './components/comunidade/ComunidadeTab';
@@ -316,7 +316,8 @@ export function App() {
   const hojeIso = hojeLocalIso();
   const diaMinimo = useDiaMinimo(user?.id, hojeIso);
   const habitosHoje = useMemo(() => habitosDeHoje(habits, hojeIso, diaMinimo), [habits, hojeIso, diaMinimo]);
-  useRegistroDiario({ user, habits: habitosHoje, health, isHydrated });
+  const tipoHoje = tipoDoDia(habits, habitosHoje, diaMinimo);
+  useRegistroDiario({ user, habits: habitosHoje, health, isHydrated, tipo: tipoHoje });
 
   // Falha ao salvar não fica mais escondida (J12): cada ação que não foi salva gera um aviso.
   useEffect(() => {
@@ -969,7 +970,8 @@ export function App() {
             {/* TAB: ANÁLISE DE PROGRESSO (proposta 15: registro diário; o bloqueio pelo admin continua igual) */}
             {activeTab === 'telemetry' && permissions.telemetry !== false && (
               <AnaliseProgresso
-                habits={habits}
+                habits={habitosHoje}
+                tipoHoje={tipoHoje}
                 health={health}
                 events={events}
                 user={user}

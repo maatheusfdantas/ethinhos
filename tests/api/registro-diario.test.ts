@@ -62,6 +62,29 @@ describe('Registro diário', () => {
     expect(byId.hab_dia_1.doneDate).toBe(hoje);
     expect(byId.hab_dia_2.doneDate).toBeNull();
   });
+
+  it('guarda o tipo do dia (mínimo ou folga); dia normal volta como normal e apaga o tipo anterior', async () => {
+    const ontem = diasAtras(1);
+    expect((await dia(A, hoje, { habits: [{ id: 'h1', t: 'Ler', c: 'Estudo', f: true }], tipo: 'minimo' })).json.tipo).toBe('minimo');
+    expect((await dia(A, ontem, { habits: [], tipo: 'folga' })).status).toBe(200);
+    let got = await call(env, '/api/dias', { token: A });
+    const porDia = (j: { days: Array<{ date: string; tipo: string }> }) => Object.fromEntries(j.days.map((d) => [d.date, d.tipo]));
+    expect(porDia(got.json)).toMatchObject({ [hoje]: 'minimo', [ontem]: 'folga' });
+    await dia(A, hoje, { habits: [{ id: 'h1', t: 'Ler', c: 'Estudo', f: true }], tipo: 'qualquer coisa' });
+    got = await call(env, '/api/dias', { token: A });
+    expect(porDia(got.json)[hoje]).toBe('normal');
+    expect((await call(env, '/api/dias', { token: B })).json.days).toHaveLength(0);
+  });
+});
+
+describe('Registro diário sem a tabela do tipo do dia (migração 0017 ainda não aplicada)', () => {
+  it('grava e lê normalmente; todo dia volta como normal', async () => {
+    env.DB.raw.exec('DROP TABLE daily_log_tipo');
+    expect((await dia(A, hoje, { habits: [{ id: 'h1', t: 'Ler', c: 'Estudo', f: false }], tipo: 'minimo' })).status).toBe(200);
+    const got = await call(env, '/api/dias', { token: A });
+    expect(got.status).toBe(200);
+    expect(got.json.days.find((d: { date: string }) => d.date === hoje)).toMatchObject({ habitsDone: 0, tipo: 'normal' });
+  });
 });
 
 describe('Registro diário sem a migração', () => {

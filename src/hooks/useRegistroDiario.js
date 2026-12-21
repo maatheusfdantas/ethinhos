@@ -13,8 +13,8 @@ export function focoMinutos(userId, dia = todayLocal()) {
   }
 }
 
-/** O que vai para /api/dias: hábitos de hoje, água, sono e foco. */
-export function resumoDoDia({ habits, health, focusMin }) {
+/** O que vai para /api/dias: hábitos de hoje, água, sono, foco e o tipo do dia (normal, mínimo ou folga). */
+export function resumoDoDia({ habits, health, focusMin, tipo = 'normal' }) {
   const sono = health?.sleep || {};
   return {
     habits: habitsSnapshot(habits),
@@ -24,7 +24,9 @@ export function resumoDoDia({ habits, health, focusMin }) {
     sleepLogged: Boolean(sono.logged),
     sleepBed: sono.bedTime || null,
     sleepWake: sono.wakeTime || null,
-    focusMin: Number(focusMin || 0)
+    focusMin: Number(focusMin || 0),
+    // Dia normal não leva o campo: o servidor entende a falta como 'normal'.
+    ...(tipo === 'minimo' || tipo === 'folga' ? { tipo } : {})
   };
 }
 
@@ -34,11 +36,11 @@ export function resumoDoDia({ habits, health, focusMin }) {
  * A data é a do momento da mudança: uma alteração às 23:59 vai para aquele dia, mesmo enviada depois.
  * Falhas são silenciosas: a próxima mudança regrava o dia inteiro.
  */
-export function useRegistroDiario({ user, habits, health, isHydrated }) {
+export function useRegistroDiario({ user, habits, health, isHydrated, tipo = 'normal' }) {
   const timer = useRef(null);
   const ultimo = useRef('');
-  const latest = useRef({ habits, health });
-  useEffect(() => { latest.current = { habits, health }; }, [habits, health]);
+  const latest = useRef({ habits, health, tipo });
+  useEffect(() => { latest.current = { habits, health, tipo }; }, [habits, health, tipo]);
 
   useEffect(() => {
     if (!user?.id || !isHydrated) return undefined;
@@ -59,7 +61,7 @@ export function useRegistroDiario({ user, habits, health, isHydrated }) {
     agendar();
     const t = setInterval(agendar, 120000);
     return () => { clearInterval(t); };
-  }, [user?.id, isHydrated, habits, health]);
+  }, [user?.id, isHydrated, habits, health, tipo]);
 
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 }

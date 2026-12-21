@@ -32,21 +32,48 @@ export function consistencia(dias) {
 
 export const diaCumprido = (d) => Boolean(d && d.habitsTotal > 0 && d.habitsDone / d.habitsTotal >= LIMIAR_DIA);
 
-/** Sequência atual e recorde de dias seguidos com 80% ou mais. Hoje ainda em andamento não quebra a sequência. */
+/** Dia registrado sem hábitos que valham (folga, ou todos encerrados): não soma nem quebra a sequência. */
+export const diaNeutro = (d) => Boolean(d && (d.tipo === 'folga' || !(d.habitsTotal > 0)));
+/** Dia mínimo com 80% ou mais dos hábitos essenciais. */
+export const diaMinimoCumprido = (d) => Boolean(d && d.tipo === 'minimo' && diaCumprido(d));
+
+/**
+ * Sequência atual e recorde de dias seguidos com 80% ou mais. Hoje ainda em andamento não quebra a sequência.
+ * Dia de folga (registrado sem hábitos) é uma ponte: não conta e não quebra. Dia sem registro quebra.
+ * Dia mínimo conta como os outros, sobre os hábitos essenciais daquele dia.
+ */
 export function sequencias(porData, hoje) {
   const datas = [...porData.keys()].sort();
   let rec = 0; let run = 0; let anterior = null;
   for (const s of datas) {
     const seguido = anterior && Math.round((deIso(s) - deIso(anterior)) / 86400000) === 1;
-    run = diaCumprido(porData.get(s)) ? (seguido ? run + 1 : 1) : 0;
+    const d = porData.get(s);
+    if (!seguido) run = 0;
+    if (diaCumprido(d)) run++;
+    else if (!diaNeutro(d)) run = 0;
     rec = Math.max(rec, run);
     anterior = s;
   }
   let atual = 0;
   const d = deIso(hoje);
-  if (!diaCumprido(porData.get(hoje))) d.setDate(d.getDate() - 1);
-  while (diaCumprido(porData.get(isoDia(d)))) { atual++; d.setDate(d.getDate() - 1); }
+  const h = porData.get(hoje);
+  if (!diaCumprido(h) && !diaNeutro(h)) d.setDate(d.getDate() - 1);
+  for (;;) {
+    const x = porData.get(isoDia(d));
+    if (diaCumprido(x)) atual++;
+    else if (!diaNeutro(x)) break;
+    d.setDate(d.getDate() - 1);
+  }
   return { atual, rec };
+}
+
+/** Como o dia aparece no mapa (texto do quadrado e da linha de informação). */
+export function descricaoDoDia(d) {
+  if (!d) return 'sem registro';
+  if (d.tipo === 'folga') return 'folga (não quebra a sequência)';
+  if (!d.habitsTotal) return 'sem hábitos no dia';
+  if (d.tipo === 'minimo') return `${diaMinimoCumprido(d) ? 'dia mínimo cumprido' : 'dia mínimo'}, ${d.habitsDone} de ${d.habitsTotal} essenciais`;
+  return `${d.habitsDone} de ${d.habitsTotal} hábitos`;
 }
 
 export function porHabito(dias) {
@@ -123,7 +150,8 @@ export function mesclarHoje(dias, hoje, resumoHoje) {
       date: hoje, habits: h, habitsTotal: h.length, habitsDone: h.filter((x) => x.f).length,
       waterGlasses: resumoHoje.waterGlasses, waterTarget: resumoHoje.waterTarget, glassMl: resumoHoje.glassMl,
       sleepLogged: resumoHoje.sleepLogged, sleepBed: resumoHoje.sleepBed, sleepWake: resumoHoje.sleepWake,
-      focusMin: Math.max(antes?.focusMin || 0, resumoHoje.focusMin || 0)
+      focusMin: Math.max(antes?.focusMin || 0, resumoHoje.focusMin || 0),
+      tipo: resumoHoje.tipo || 'normal'
     });
   }
   return m;
@@ -143,6 +171,8 @@ export function montarAnalise({ porData, hoje, n, focoLocal = {}, focoSessoesLis
   const cAnt = diasAnt.length >= MIN_DIAS ? consistencia(diasAnt) : null;
   const delta = c != null && cAnt != null ? c - cAnt : null;
   const seq = sequencias(porData, hoje);
+  const diasMinimos = dias.filter(diaMinimoCumprido).length;
+  const diasFolga = dias.filter((d) => d.tipo === 'folga').length;
   const pouco = diasHab.length < MIN_DIAS;
   const habitos = porHabito(diasHab);
   const categorias = porCategoria(diasHab);
@@ -231,7 +261,7 @@ export function montarAnalise({ porData, hoje, n, focoLocal = {}, focoSessoesLis
   }
 
   return {
-    datas, dias, diasHab, registrados: dias.length, pouco, c, delta, seq, habitos, top, low, categorias, diaSem, melhorDia, piorDia, sem8,
+    datas, dias, diasHab, registrados: dias.length, pouco, c, delta, seq, diasMinimos, diasFolga, habitos, top, low, categorias, diaSem, melhorDia, piorDia, sem8,
     fds, util, diasPerfeitos, totalHabitosFeitos, mediaHabitosDia,
     agua, diasAgua, mediaAgua, totalLitrosAgua, naMeta, metaAgua, noites, mediaSono, noitesIdeais, varDeitar,
     foco, focoTot, focoDias, mediaFocoDia, melhorDiaFoco, focoSessoes,

@@ -5,13 +5,14 @@ import { treinoApi } from '../treino/treinoApi';
 import { loadState as loadFoco } from '../rx/focoStore';
 import { focoMinutos, resumoDoDia } from '../../hooks/useRegistroDiario';
 import { Barras } from './Barras';
-import { DIAS_SEM, MIN_DIAS, dataBR, datasDoPeriodo, decimal, deIso, horasDeSono, isoDia, mesclarHoje, montarAnalise, pct } from './analiseCalc';
+import { DIAS_SEM, MIN_DIAS, dataBR, datasDoPeriodo, decimal, deIso, descricaoDoDia, diaMinimoCumprido, horasDeSono, isoDia, mesclarHoje, montarAnalise, pct } from './analiseCalc';
 import '../../styles/analise.css';
 
 const PERIODOS = [7, 30, 90];
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 const nivel = (d) => {
   if (!d) return 'fora';
+  if (d.tipo === 'folga') return 'folga';
   if (!d.habitsTotal) return '';
   const p = d.habitsDone / d.habitsTotal;
   return p === 0 ? '' : p < 0.4 ? 'v1' : p < 0.7 ? 'v2' : p < 1 ? 'v3' : 'v4';
@@ -29,7 +30,7 @@ function Titulo({ cor, icone: Icone, children, extra }) {
  * Análise de progresso (proposta 15, aprovada em 22/11/2026). Substitui na tela a AnaliseTab do lote 2
  * (que continua no código). Tudo vem do que a pessoa registrou; ver analiseCalc.js.
  */
-export function AnaliseProgresso({ user, habits = [], health = {}, events = [] }) {
+export function AnaliseProgresso({ user, habits = [], health = {}, events = [], tipoHoje = 'normal' }) {
   const [n, setN] = useState(30);
   const [registro, setRegistro] = useState({ estado: 'carregando', dias: [], since: null });
   const [sessoes, setSessoes] = useState(null);
@@ -68,8 +69,8 @@ export function AnaliseProgresso({ user, habits = [], health = {}, events = [] }
   }, [uid]);
 
   const porData = useMemo(
-    () => mesclarHoje(registro.dias, hoje, resumoDoDia({ habits, health, focusMin: uid ? focoMinutos(uid, hoje) : 0 })),
-    [registro.dias, hoje, habits, health, uid]
+    () => mesclarHoje(registro.dias, hoje, resumoDoDia({ habits, health, focusMin: uid ? focoMinutos(uid, hoje) : 0, tipo: tipoHoje })),
+    [registro.dias, hoje, habits, health, uid, tipoHoje]
   );
   const A = useMemo(
     () => montarAnalise({ porData, hoje, n, focoLocal, focoSessoesList: focoState?.sessions || [], sessoes, eventos: events, maus }),
@@ -102,7 +103,7 @@ export function AnaliseProgresso({ user, habits = [], health = {}, events = [] }
         <div className="an-kpis">
           <div className="an-kpi" data-testid="an-consistencia"><span><CheckCircle2 size={14} />Consistência</span><b>{A.pouco || A.c == null ? '–' : `${A.c}%`}</b>
             {A.delta == null || A.pouco ? <em>sem período anterior para comparar</em> : <em className={A.delta >= 0 ? 'up' : 'down'}>{A.delta >= 0 ? <ChevronUp size={13} /> : <ChevronDown size={13} />}{plural(Math.abs(A.delta), 'ponto', 'pontos')} vs {n} dias antes</em>}</div>
-          <div className="an-kpi"><span><Flame size={14} />Sequência atual</span><b>{A.seq.atual}<small> {A.seq.atual === 1 ? 'dia' : 'dias'}</small></b><em>dias seguidos com 80% ou mais</em></div>
+          <div className="an-kpi"><span><Flame size={14} />Sequência atual</span><b>{A.seq.atual}<small> {A.seq.atual === 1 ? 'dia' : 'dias'}</small></b><em>dias seguidos com 80% ou mais; folga não quebra</em></div>
           <div className="an-kpi"><span><Trophy size={14} />Recorde</span><b>{A.seq.rec}<small> {A.seq.rec === 1 ? 'dia' : 'dias'}</small></b><em>desde {dataBR(desde)}</em></div>
           <div className="an-kpi"><span><CalendarDays size={14} />Dias registrados</span><b>{A.registrados}<small> de {n}</small></b><em>{A.registrados < n ? 'dias sem registro não entram na conta' : 'todos os dias do período'}</em></div>
         </div>
@@ -161,16 +162,23 @@ export function AnaliseProgresso({ user, habits = [], health = {}, events = [] }
               {Array.from({ length: vazios }, (_, i) => <span key={`v${i}`} className="an-cel nada" aria-hidden="true" />)}
               {A.datas.map((s) => {
                 const d = porData.get(s);
-                const txt = d ? (d.habitsTotal ? `${nomeDia(s)}, ${dataBR(s)}: ${d.habitsDone} de ${d.habitsTotal} hábitos` : `${nomeDia(s)}, ${dataBR(s)}: sem hábitos no dia`) : `${nomeDia(s)}, ${dataBR(s)}: sem registro`;
-                return <span key={s} className={`an-cel ${nivel(d)} ${s === hoje ? 'hoje' : ''}`} tabIndex={0} role="img" aria-label={txt} title={txt}
+                const txt = `${nomeDia(s)}, ${dataBR(s)}: ${descricaoDoDia(d)}`;
+                return <span key={s} className={`an-cel ${nivel(d)} ${diaMinimoCumprido(d) ? 'min' : ''} ${s === hoje ? 'hoje' : ''}`} tabIndex={0} role="img" aria-label={txt} title={txt}
                   onMouseEnter={() => setCelula(s)} onFocus={() => setCelula(s)} onMouseLeave={() => setCelula(null)} onBlur={() => setCelula(null)} />;
               })}
             </div>
           </div>
           <div className="an-escala">
-            <span className="an-info" aria-live="polite">{celula ? (cel ? (cel.habitsTotal ? `${nomeDia(celula)}, ${dataBR(celula)}: ${cel.habitsDone} de ${cel.habitsTotal} hábitos` : `${dataBR(celula)}: sem hábitos no dia`) : `${dataBR(celula)}: sem registro`) : ''}</span>
+            <span className="an-info" aria-live="polite">{celula ? `${nomeDia(celula)}, ${dataBR(celula)}: ${descricaoDoDia(cel)}` : ''}</span>
             Menos <span className="an-cel" /><span className="an-cel v1" /><span className="an-cel v2" /><span className="an-cel v3" /><span className="an-cel v4" /> Mais
           </div>
+          {(A.diasMinimos > 0 || A.diasFolga > 0) && (
+            <p className="an-tipos" data-testid="an-tipos">
+              {A.diasMinimos > 0 && <span><span className="an-cel v4 min" aria-hidden="true" />{plural(A.diasMinimos, 'dia mínimo cumprido', 'dias mínimos cumpridos')}</span>}
+              {A.diasFolga > 0 && <span><span className="an-cel folga" aria-hidden="true" />{plural(A.diasFolga, 'dia de folga', 'dias de folga')}</span>}
+              <em>nenhum dos dois quebra a sequência</em>
+            </p>
+          )}
         </section>
 
         <section className="an-card rx-glass-card" data-testid="an-ranking">
