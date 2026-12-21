@@ -210,7 +210,7 @@ describe('tela da Análise', () => {
     expect(screen.getByTestId('an-agua-graf')).toBeTruthy();
     expect(screen.getByTestId('an-sono-graf')).toBeTruthy();
     expect(document.querySelectorAll('[data-testid=an-mapa] .an-cel[aria-label*="sem registro"]').length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole('button', { name: '7 dias' }));
+    fireEvent.click(screen.getByRole('radio', { name: '7 dias' }));
     expect(screen.getByText(/Nos últimos 7 dias/)).toBeTruthy();
   });
 

@@ -7,6 +7,7 @@ import { focoMinutos, resumoDoDia } from '../../hooks/useRegistroDiario';
 import { Barras } from './Barras';
 import { DIAS_SEM, MIN_DIAS, dataBR, datasDoPeriodo, decimal, deIso, descricaoDoDia, diaMinimoCumprido, horasDeSono, isoDia, mesclarHoje, montarAnalise, pct } from './analiseCalc';
 import '../../styles/analise.css';
+import { AbasVidro } from '../rx/Vidro';
 
 const PERIODOS = [7, 30, 90];
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
@@ -88,9 +89,7 @@ export function AnaliseProgresso({ user, habits = [], health = {}, events = [], 
     <div className="an">
       <div className="an-head">
         <div><h1>Análise de progresso</h1><p>Calculada só com o que você registrou no Ethos.</p></div>
-        <div className="an-seg" role="group" aria-label="Período">
-          {PERIODOS.map((p) => <button key={p} type="button" aria-pressed={n === p} onClick={() => setN(p)}>{p} dias</button>)}
-        </div>
+        <AbasVidro rotulo="Período" valor={String(n)} aoMudar={(v) => setN(Number(v))} opcoes={PERIODOS.map((p) => ({ valor: String(p), rotulo: `${p} dias` }))} />
       </div>
 
       {registro.estado !== 'ok' && registro.estado !== 'carregando' && (
