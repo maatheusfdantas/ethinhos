@@ -18,6 +18,19 @@ const DIA = 24 * 60 * 60 * 1000;
 export const isoDia = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 /**
+ * Junta compromissos e treinos do dia numa fila só, pelo horário.
+ * Compromisso sem horário e "Dia todo" vêm primeiro, como antes; treino sem horário vai para o fim. Empate: compromisso antes do treino.
+ */
+export function ordenarDia(eventos = [], fichas = []) {
+  const chave = (h, padrao) => (h && /^\d{1,2}:\d{2}/.test(h) ? h.padStart(5, '0') : padrao);
+  const fila = [
+    ...eventos.map((ev, i) => ({ ev, h: ev.allDay ? '00:00' : chave(ev.startTime, ''), o: 0, i })),
+    ...fichas.map((w, i) => ({ w, h: chave(w.scheduledTime, '99:99'), o: 1, i })),
+  ];
+  return fila.sort((a, b) => a.h.localeCompare(b.h) || a.o - b.o || a.i - b.i);
+}
+
+/**
  * Treinos feitos (20/12/2026): "ficha|data local" de cada sessão encerrada do histórico.
  * Serve para a Agenda mostrar como feito o treino agendado daquele dia.
  */
@@ -256,8 +269,10 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
     const lista = doDia(k);
     const fichas = fichasDo(d);
     if (!lista.length && !fichas.length) return <div className="es-empty"><p>Nada marcado para este dia.</p></div>;
+    // Compromissos e treinos numa só fila, pelo horário (auditoria de 21/12/2026: treino das 18:00 aparecia depois das 20:00).
+    const fila = ordenarDia(lista, fichas);
     return (<>
-      {lista.map((ev) => (
+      {fila.map(({ ev, w }) => (ev ? (
         <div key={ev.id} className={`ag-row ${ev.completed || ev.cancelled ? 'done' : ''}`} data-testid="ag-evento">
           <span className="hr">{ev.allDay ? 'Dia todo' : ev.startTime}{!ev.allDay && ev.endTime && <><br /><small className="rx-sub">{ev.endTime}</small></>}</span>
           {ev.readOnly || ev.isRecurrence ? <span aria-hidden="true" /> : <button type="button" className="rx-check" aria-pressed={Boolean(ev.completed)} aria-label={`${ev.completed ? 'Reabrir' : 'Concluir'} ${ev.title}`} onClick={() => alternar(ev)}><Check size={16} strokeWidth={2.6} /></button>}
@@ -279,14 +294,13 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
             </div>
           )}
         </div>
-      ))}
-      {fichas.map((w) => (
+      ) : (
         <div key={`${w.id}_${k}`} className={`ag-row ${fichaFeita(w, k) ? 'done' : ''}`} data-testid="ag-ficha">
           <span className="hr">{w.scheduledTime || 'Treino'}</span><span aria-hidden="true" />
           <div style={{ minWidth: 0 }}><div className="t">{w.name}</div><div className="m">{fichaFeita(w, k) && <span className="ag-feito"><Check size={12} strokeWidth={2.6} /> Treino feito</span>}<span><Dumbbell size={12} /> {w.exercises?.length || 0} exercícios</span></div></div>
           <button type="button" className="rx-link" onClick={() => onSwitchTab?.('workouts')}>Abrir treino</button>
         </div>
-      ))}
+      )))}
     </>);
   };
 
@@ -393,8 +407,9 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
                 return (
                   <div key={k} className={`ag-col ${k === hoje ? 'today' : ''}`}>
                     <button type="button" className="h" onClick={() => abrirDia(k)}>{SEM[d.getDay()]}<b>{d.getDate()}</b></button>
-                    {doDia(k).map((ev) => <button key={ev.id} type="button" className={`ag-ev ${ev.completed || ev.cancelled ? 'done' : ''}`} style={{ '--c': cor(ev) }} onClick={() => abrirDia(k)}>{ev.title}<small>{hora(ev)}{ev.readOnly ? `, ${ev.spaceName}` : ''}</small></button>)}
-                    {fichasDo(d).map((w) => <button key={`${w.id}_${k}`} type="button" className={`ag-ev wo ${fichaFeita(w, k) ? 'done' : ''}`} onClick={() => onSwitchTab?.('workouts')}>{w.name}<small>{fichaFeita(w, k) ? 'Treino feito' : 'Treino'}</small></button>)}
+                    {ordenarDia(doDia(k), fichasDo(d)).map(({ ev, w }) => (ev
+                      ? <button key={ev.id} type="button" className={`ag-ev ${ev.completed || ev.cancelled ? 'done' : ''}`} style={{ '--c': cor(ev) }} onClick={() => abrirDia(k)}>{ev.title}<small>{hora(ev)}{ev.readOnly ? `, ${ev.spaceName}` : ''}</small></button>
+                      : <button key={`${w.id}_${k}`} type="button" className={`ag-ev wo ${fichaFeita(w, k) ? 'done' : ''}`} onClick={() => onSwitchTab?.('workouts')}>{w.name}<small>{fichaFeita(w, k) ? 'Treino feito' : 'Treino'}</small></button>))}
                     <button type="button" className="ag-add" onClick={() => novo(k)}>+ Adicionar</button>
                   </div>
                 );
