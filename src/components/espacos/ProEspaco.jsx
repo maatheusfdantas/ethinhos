@@ -196,13 +196,13 @@ export function ProEspaco({ view = 'pro-visao', pro, onNavigate, navParams = nul
               {turmas.map((t) => (
                 <button key={t.id} type="button" className="es-sel" aria-current={t.id === sel ? 'true' : undefined} onClick={() => setSel(t.id)}>
                   <span className="grow"><b>{t.name}</b><small>{t.description || 'Sem descrição'}</small></span>
-                  <span className={`rx-pill ${t.status === 'ativa' ? 'es-pill-on' : ''}`}>{t.status === 'ativa' ? `${t.members} {t.members === 1 ? 'pessoa' : 'pessoas'}` : 'Rascunho'}</span>
+                  <span className={`rx-pill ${t.status === 'ativa' ? 'es-pill-on' : ''}`}>{t.status === 'ativa' ? `${t.members} ${t.members === 1 ? 'pessoa' : 'pessoas'}` : 'Rascunho'}</span>
                 </button>
               ))}
             </section>
             {g && (
               <div className="es-stack">
-                <div className="es-head" style={{ marginBottom: 0 }}><div><h1 style={{ fontSize: 28 }}>{g.name}</h1><p>{g.description || 'Sem descrição'}. {g.members} participantes.</p></div></div>
+                <div className="es-head" style={{ marginBottom: 0 }}><div><h1 style={{ fontSize: 28 }}>{g.name}</h1><p>{g.description || 'Sem descrição'}. {g.members} {g.members === 1 ? 'participante' : 'participantes'}.</p></div></div>
                 <div className="es-tabs-row" role="group" aria-label="Seções da turma">
                   {turmaTabs.map((t) => <button key={t} type="button" aria-pressed={t === turmaTab} onClick={() => setTurmaTab(t)}>{t}</button>)}
                 </div>
