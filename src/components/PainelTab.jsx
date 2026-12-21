@@ -533,7 +533,7 @@ export function PainelTab({
     showToast?.(nextCompleted ? `Hábito "${h?.title || 'Rotina'}" concluído` : `Hábito "${h?.title || 'Rotina'}" desmarcado`, () => toggleHabit(id));
     if (user) {
       api(`/api/user/${user.id}/habit/${id}`, 'PUT', { current: nextCurrent, completed: nextCompleted });
-      api(`/api/user/${user.id}/checkin`, 'POST', { habitId: id, value: nextCurrent, statusOverride: nextCompleted ? 'done' : 'missed', note: nextCompleted ? 'Concluído no Painel' : 'Desmarcado' });
+      // O PUT acima é o registro do hábito. A rota /checkin não existe no servidor (dava 404, auditoria de 21/12/2026).
     }
   };
 

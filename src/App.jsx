@@ -215,7 +215,7 @@ export function App() {
   };
 
   // Fase 4 (20/12/2026): marcar um hábito como feito a partir de outro módulo (ex.: fim do treino).
-  // Mesmo efeito do Painel: salva no servidor, registra o check-in e grava o dia no histórico local.
+  // Mesmo efeito do Painel: salva no servidor e grava o dia no histórico local.
   const concluirHabitoDeFora = (habitId, origem = 'Treino') => {
     const h = habits.find((x) => x.id === habitId);
     if (!h || h.completed) return;
@@ -234,7 +234,7 @@ export function App() {
     marcarHistorico(true);
     if (user) {
       apiFetch(`/api/user/${user.id}/habit/${habitId}`, { method: 'PUT', body: JSON.stringify({ current: valor, completed: true }) }).catch(() => {});
-      apiFetch(`/api/user/${user.id}/checkin`, { method: 'POST', body: JSON.stringify({ habitId, value: valor, statusOverride: 'done', note: `Concluído pelo ${origem}` }) }).catch(() => {});
+      // O registro do hábito fica no PUT acima. Não existe rota /checkin no servidor (dava 404, auditoria de 21/12/2026).
     }
     showToast(`Atualizado: hábito "${h.title}" ✓`, () => {
       setHabits((prev) => prev.map((x) => (x.id === habitId ? { ...x, completed: false, current: 0 } : x)));
