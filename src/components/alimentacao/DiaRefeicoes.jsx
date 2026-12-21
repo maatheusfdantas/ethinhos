@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Repeat } from 'lucide-react';
+import { Repeat, X } from 'lucide-react';
+import { useFecharComEsc } from '../../hooks/useFecharComEsc';
 import { itemText, LOG_STATUS, subsOf } from './planoModel';
 import '../../styles/alimentacao.css';
 
@@ -29,13 +30,17 @@ export function DiaRefeicoes({ meals = [], registros = {}, isToday = false, pode
   const pending = meals.filter((m) => !registros[m.key]);
   const live = isToday ? (pending.find((m) => (m.time || '00:00') >= now) || pending[pending.length - 1]) : null;
   const done = meals.filter((m) => registros[m.key]).length;
+  // Qualquer refeição abre as opções num toque (auditoria de 21/12/2026); a atual já vem aberta.
+  const [abertas, setAbertas] = useState(() => new Set());
+  const alternar = (key) => setAbertas((prev) => { const n = new Set(prev); if (n.has(key)) n.delete(key); else n.add(key); return n; });
   return (
     <ul className="rx-spine" style={{ marginTop: 18, '--lived': `${Math.max(0, done * 62 - 10)}px` }}>
       {meals.map((m) => {
         const lg = registros[m.key];
         const st = lg ? LOG_STATUS[lg.status] : null;
         const isLive = !preview && live?.key === m.key;
-        const open = preview || isLive;
+        const open = preview || isLive || abertas.has(m.key);
+        const temOpcoes = (m.options || []).length > 0;
         const opt = lg ? (m.options || []).find((o) => o.key === lg.optionKey) : null;
         return (
           <li key={m.key} className={`rx-row ${lg ? 'done' : ''} ${isLive ? 'live' : ''}`} data-testid="al-refeicao">
@@ -50,9 +55,14 @@ export function DiaRefeicoes({ meals = [], registros = {}, isToday = false, pode
                     <span>{[(m.options || []).length > 1 ? opt?.name : null, lg.substitution].filter(Boolean).join(', ')}</span>
                   </>
                 ) : isLive ? (
-                  <><span className="rx-pill now">Agora</span><span>{(m.options || []).length > 1 ? `${m.options.length} opções` : 'Opção única'}</span></>
+                  <><span className="rx-pill now">{(m.time || '00:00') <= now ? 'Agora' : 'Próxima'}</span><span>{(m.options || []).length > 1 ? `${m.options.length} opções` : 'Opção única'}</span></>
                 ) : <span>{(m.options || []).length > 1 ? `${m.options.length} opções` : 'Opção única'}{subsOf(m).length ? ', com substituição' : ''}</span>}
               </div>
+              {!preview && !isLive && temOpcoes && (
+                <button type="button" className="rx-link" style={{ height: 'auto', padding: '4px 0 0' }} aria-expanded={open} onClick={() => alternar(m.key)}>
+                  {open ? 'Ocultar opções' : 'Ver opções'}
+                </button>
+              )}
               {open && <OpcoesRefeicao meal={m} single={preview} />}
             </div>
             <div className="rx-act">
@@ -75,11 +85,12 @@ export function RegistroDialog({ meal, log, proName, onClose, onSave, onDelete, 
   const [substitution, setSubstitution] = useState(log?.substitution || subs[0] || '');
   const [note, setNote] = useState(log?.note || '');
   const statuses = Object.entries(LOG_STATUS).filter(([k]) => k !== 'alternativa' || subs.length);
+  useFecharComEsc(true, () => onClose?.());
   return (
     <div className="rx-overlay" onClick={onClose}>
       <form className="rx-dialog" role="dialog" aria-modal="true" aria-labelledby="al-reg-t" style={{ maxWidth: 480 }} onClick={(e) => e.stopPropagation()}
         onSubmit={(e) => { e.preventDefault(); onSave({ status, optionKey: status === 'nao_realizada' ? null : optionKey, substitution: status === 'alternativa' ? substitution : null, note }); }}>
-        <h2 id="al-reg-t">{meal.name}{meal.time ? `, ${meal.time}` : ''}</h2>
+        <h2 id="al-reg-t" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>{meal.name}{meal.time ? `, ${meal.time}` : ''}<button type="button" className="es-x" aria-label="Fechar" onClick={onClose}><X size={18} /></button></h2>
         <p>Como foi esta refeição?</p>
         {(meal.options || []).length > 1 && status !== 'nao_realizada' && (
           <div className="es-field"><span className="lbl">Opção</span>
