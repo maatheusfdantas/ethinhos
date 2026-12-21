@@ -97,3 +97,39 @@ describe('⌘K: barra lateral e "+" do celular', () => {
     expect(onOpenAdd).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('pontas antes de publicar (20/12/2026)', () => {
+  it('treinosFeitos: marca ficha e dia local das sessões encerradas; ignora em andamento e sem ficha', async () => {
+    const { treinosFeitos, isoDia } = await import('../components/agenda/AgendaTab');
+    const fim = new Date(2026, 11, 20, 8, 15);
+    const s = treinosFeitos([
+      { workoutRef: 'w1', status: 'concluida', startedAt: new Date(2026, 11, 20, 7).toISOString(), endedAt: fim.toISOString() },
+      { workoutRef: 'w2', status: 'em_andamento', startedAt: fim.toISOString() },
+      { workoutRef: null, status: 'incompleta', endedAt: fim.toISOString() },
+      { workoutRef: 'w3', status: 'incompleta', endedAt: 'quebrado' }
+    ]);
+    expect([...s]).toEqual([`w1|${isoDia(fim)}`]);
+    expect(treinosFeitos(undefined).size).toBe(0);
+  });
+
+  it('a Agenda mostra "Treino feito" na ficha agendada que já foi concluída hoje', async () => {
+    const { AgendaTab } = await import('../components/agenda/AgendaTab');
+    const hoje = new Date();
+    global.fetch = vi.fn((url) => Promise.resolve({
+      ok: true, status: 200,
+      json: () => Promise.resolve(String(url).includes('/api/treino/historico')
+        ? { sessions: [{ workoutRef: 'w1', status: 'concluida', startedAt: hoje.toISOString(), endedAt: hoje.toISOString() }] }
+        : {})
+    }));
+    const workouts = [
+      { id: 'w1', name: 'Treino A', scheduledDays: [hoje.getDay()], scheduledTime: '07:00', exercises: [] },
+      { id: 'w2', name: 'Treino B', scheduledDays: [hoje.getDay()], scheduledTime: '23:59', exercises: [] }
+    ];
+    render(<AgendaTab user={{ id: 'u1' }} events={[]} workouts={workouts} showToast={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Dia' }));
+    await screen.findByText('Treino feito');
+    const fichas = screen.getAllByTestId('ag-ficha');
+    expect(fichas[0].className).toContain('done');
+    expect(fichas[1].className).not.toContain('done');
+  });
+});

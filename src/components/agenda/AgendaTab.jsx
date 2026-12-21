@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from 'framer-motion';
 import { Check, ChevronLeft, ChevronRight, Download, Dumbbell, Edit2, Plus, Repeat, Trash2, Video, X } from 'lucide-react';
 import { baixarIcs } from '../../utils/ics';
+import { treinoApi } from '../treino/treinoApi';
 import { useUnsavedGuard } from '../../hooks/useUnsavedGuard';
 import { APPLE_SPRINGS, computeReleaseVelocity, projectMomentum, rubberband } from '../../utils/applePhysics';
 import '../../styles/espacos.css';
@@ -15,6 +16,20 @@ const CORES = ['#A78BFA', '#60A5FA', '#F5B971', '#F38B8B', '#C4B5FD', '#34D399']
 const DIA = 24 * 60 * 60 * 1000;
 
 export const isoDia = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/**
+ * Treinos feitos (20/12/2026): "ficha|data local" de cada sessão encerrada do histórico.
+ * Serve para a Agenda mostrar como feito o treino agendado daquele dia.
+ */
+export function treinosFeitos(sessions) {
+  const out = new Set();
+  for (const s of Array.isArray(sessions) ? sessions : []) {
+    const quando = Date.parse(s?.endedAt || s?.startedAt || '');
+    if (!s?.workoutRef || !Number.isFinite(quando) || s.status === 'em_andamento') continue;
+    out.add(`${s.workoutRef}|${isoDia(new Date(quando))}`);
+  }
+  return out;
+}
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /**
@@ -139,12 +154,21 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
     }
   };
 
+  const [feitos, setFeitos] = useState(() => new Set());
+  const temFichas = workouts.some((w) => (w.scheduledDays || []).length > 0);
+  useEffect(() => {
+    if (!user?.id || !temFichas) return undefined;
+    let vivo = true;
+    treinoApi.historico(60).then((r) => { if (vivo) setFeitos(treinosFeitos(r?.sessions)); }, () => {});
+    return () => { vivo = false; };
+  }, [user?.id, temFichas]);
   const categorias = useMemo(() => (Array.isArray(tags) ? tags : []).filter((t) => t?.name).map((t, i) => ({ name: t.name, color: t.color || CORES[i % CORES.length] })), [tags]);
   const amigos = useMemo(() => (Array.isArray(friends) ? friends.filter((f) => f.status === 'approved') : []), [friends]);
   const todos = useMemo(() => expandirRecorrencias([...events, ...spaceEvents], cursor), [events, spaceEvents, cursor]);
   const doDia = (k) => todos.filter((e) => e.date === k).sort((a, b) => (a.allDay ? '00:00' : a.startTime || '').localeCompare(b.allDay ? '00:00' : b.startTime || ''));
   const cor = (ev) => ev.customColor || categorias.find((c) => c.name === ev.category)?.color || 'var(--rx-violet)';
   const fichasDo = (d) => workouts.filter((w) => (w.scheduledDays || []).includes(d.getDay()));
+  const fichaFeita = (w, k) => feitos.has(`${w.id}|${k}`);
   const hora = (ev) => (ev.allDay ? 'Dia todo' : `${ev.startTime || '09:00'}${ev.endTime ? ` às ${ev.endTime}` : ''}`);
   const original = (ev) => (ev.isRecurrence ? events.find((e) => e.id === ev.originalEventId) || ev : ev);
 
@@ -220,8 +244,8 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
   const hojeAtivos = doDia(hoje).filter((e) => !e.cancelled);
   // Treinos agendados contam no resumo de hoje e aparecem no mês (J05: "Agenda livre" com treino às 18h).
   const treinosHoje = fichasDo(new Date(`${hoje}T12:00:00`));
-  const proximoTreinoHoje = treinosHoje.filter((w) => (w.scheduledTime || '') >= agoraHm).sort((a, b) => (a.scheduledTime || '').localeCompare(b.scheduledTime || ''))[0];
-  const fichasComoEventos = (d) => fichasDo(d).map((w) => ({ id: `ficha_${w.id}_${isoDia(d)}`, title: w.name, startTime: w.scheduledTime || '', readOnly: true, customColor: 'var(--rx-m-treino)' }));
+  const proximoTreinoHoje = treinosHoje.filter((w) => !fichaFeita(w, hoje) && (w.scheduledTime || '') >= agoraHm).sort((a, b) => (a.scheduledTime || '').localeCompare(b.scheduledTime || ''))[0];
+  const fichasComoEventos = (d) => fichasDo(d).map((w) => ({ id: `ficha_${w.id}_${isoDia(d)}`, title: w.name, startTime: w.scheduledTime || '', readOnly: true, completed: fichaFeita(w, isoDia(d)), customColor: 'var(--rx-m-treino)' }));
   const proximoHoje = pendentesHoje.find((e) => !e.allDay && (e.startTime || '') >= agoraHm);
   const proximoDepois = proximos.find((e) => e.date > hoje);
   const dataHoje = (() => { const d = new Date(); return `${cap(SEMF[d.getDay()])}, ${d.getDate()} de ${MES[d.getMonth()]}`; })();
@@ -257,9 +281,9 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
         </div>
       ))}
       {fichas.map((w) => (
-        <div key={`${w.id}_${k}`} className="ag-row">
+        <div key={`${w.id}_${k}`} className={`ag-row ${fichaFeita(w, k) ? 'done' : ''}`} data-testid="ag-ficha">
           <span className="hr">{w.scheduledTime || 'Treino'}</span><span aria-hidden="true" />
-          <div style={{ minWidth: 0 }}><div className="t">{w.name}</div><div className="m"><span><Dumbbell size={12} /> {w.exercises?.length || 0} exercícios</span></div></div>
+          <div style={{ minWidth: 0 }}><div className="t">{w.name}</div><div className="m">{fichaFeita(w, k) && <span className="ag-feito"><Check size={12} strokeWidth={2.6} /> Treino feito</span>}<span><Dumbbell size={12} /> {w.exercises?.length || 0} exercícios</span></div></div>
           <button type="button" className="rx-link" onClick={() => onSwitchTab?.('workouts')}>Abrir treino</button>
         </div>
       ))}
@@ -370,7 +394,7 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
                   <div key={k} className={`ag-col ${k === hoje ? 'today' : ''}`}>
                     <button type="button" className="h" onClick={() => abrirDia(k)}>{SEM[d.getDay()]}<b>{d.getDate()}</b></button>
                     {doDia(k).map((ev) => <button key={ev.id} type="button" className={`ag-ev ${ev.completed || ev.cancelled ? 'done' : ''}`} style={{ '--c': cor(ev) }} onClick={() => abrirDia(k)}>{ev.title}<small>{hora(ev)}{ev.readOnly ? `, ${ev.spaceName}` : ''}</small></button>)}
-                    {fichasDo(d).map((w) => <button key={`${w.id}_${k}`} type="button" className="ag-ev wo" onClick={() => onSwitchTab?.('workouts')}>{w.name}<small>Treino</small></button>)}
+                    {fichasDo(d).map((w) => <button key={`${w.id}_${k}`} type="button" className={`ag-ev wo ${fichaFeita(w, k) ? 'done' : ''}`} onClick={() => onSwitchTab?.('workouts')}>{w.name}<small>{fichaFeita(w, k) ? 'Treino feito' : 'Treino'}</small></button>)}
                     <button type="button" className="ag-add" onClick={() => novo(k)}>+ Adicionar</button>
                   </div>
                 );

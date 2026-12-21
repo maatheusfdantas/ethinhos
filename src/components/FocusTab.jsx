@@ -493,6 +493,26 @@ export function FocusTab({
   const pct = shownTotal ? 1 - shownLeft / shownTotal : 0;
   const moonsOn = phase === 'done' && last?.full && g.cycle === 0 ? CYCLE : g.cycle;
   const running = phase === 'focus' || phase === 'paused';
+  // 20/12/2026: no celular, ao começar o foco, rola só o necessário para Pausar e Parar não ficarem atrás do dock
+  // (112 px = altura do dock com folga). Não rola se os botões fossem parar sob o topo.
+  const btnsRef = useRef(null);
+  const fasePrev = useRef(phase);
+  useEffect(() => {
+    const antes = fasePrev.current;
+    fasePrev.current = phase;
+    if (phase !== 'focus' || antes === 'focus' || antes === 'paused') return;
+    if (typeof window === 'undefined' || !window.matchMedia?.('(max-width: 900px)').matches) return;
+    const suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Espera o formulário encolher (ver J04 em start) e só então mede quanto falta para sair de trás do dock.
+    const t = setTimeout(() => {
+      const el = btnsRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const falta = r.bottom - ((window.innerHeight || 0) - 112);
+      if (falta > 0 && r.top - falta > 70) window.scrollBy({ top: falta, behavior: suave ? 'smooth' : 'auto' });
+    }, 500);
+    return () => clearTimeout(t);
+  }, [phase]);
   const planetA = -Math.PI / 2 + pct * 2 * Math.PI;
   // Na pausa entre sessões, mostra a planta da última sessão; parada, sem balanço.
   const estagio = phase === 'break'
@@ -977,7 +997,7 @@ export function FocusTab({
                     </div>
                   )}
                   <p className="rf-text">{phase === 'paused' ? <><b>Pausa livre · {fmt(pausaTotal)}</b>. Beba água e volte quando puder.</> : 'Celular longe, uma coisa de cada vez.'}</p>
-                  <div className="rf-btns">
+                  <div className="rf-btns" ref={btnsRef}>
                     {phase === 'paused' ? <button type="button" className="rf-btn" onClick={resume}>Retomar foco</button> : <button type="button" className="rf-btn ghost" onClick={pause}>Pausar</button>}
                     <button type="button" className={phase === 'paused' ? 'rf-btn link' : 'rf-btn ghost'} onClick={askStop}>{phase === 'paused' ? 'Encerrar' : 'Parar sessão'}</button>
                   </div>

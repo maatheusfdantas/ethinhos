@@ -1048,3 +1048,7 @@
   .tl-seg.mh-sos-abas { display: grid; grid-template-columns: 1fr 1fr; overflow: visible; }
   .tl-seg.mh-sos-abas button { width: 100%; }
 }
+
+/* Treino agendado já feito no dia (20/12/2026): o histórico do Treino marca a linha da Agenda. */
+.ag-row .m .ag-feito { display: inline-flex; align-items: center; gap: 4px; font-weight: 650; color: var(--rx-ink-2); text-decoration: none; }
+.ag-row .m .ag-feito svg { color: var(--rx-m-treino); }

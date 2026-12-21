@@ -736,9 +736,12 @@ export function App() {
             </button>
             <h1 className="rx-top-title">{TAB_TITLES[activeTab] || 'Ethos'}</h1>
             <span className="rx-spacer" />
-            <button type="button" className="rx-cmdk" onClick={() => setComandoAberto(true)} aria-label={`Buscar ou registrar (${atalhoTexto()})`} title="Buscar ou registrar">
-              <Search size={16} aria-hidden="true" /><span>Buscar ou registrar</span><kbd>{atalhoTexto()}</kbd>
-            </button>
+            {/* 20/12/2026: fora do modo profissional, a barra lateral já tem "Buscar ou registrar"; aqui ficaria repetido. */}
+            {proMode && (
+              <button type="button" className="rx-cmdk" onClick={() => setComandoAberto(true)} aria-label={`Buscar ou registrar (${atalhoTexto()})`} title="Buscar ou registrar">
+                <Search size={16} aria-hidden="true" /><span>Buscar ou registrar</span><kbd>{atalhoTexto()}</kbd>
+              </button>
+            )}
             <TemaBotao />
             <PendenciasBell total={pend.data.total} onOpen={() => { setPendOpen(true); pend.refresh(); }} />
             <button
