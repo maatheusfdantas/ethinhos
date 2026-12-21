@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { BotaoVidro, SelectVidro } from '../rx/Vidro';
 import ProfileBiometricsCard from './ProfileBiometricsCard';
 import { normalizeUsername, usernameProblem } from '../../domain/credentials';
 import { SpotifyConnectCard } from './SpotifyConnectCard';
@@ -264,10 +265,10 @@ export function ProfileAccountSections({ user, setUser, health, setHealth, showT
             </label>
           </div>
           <div className="ps-row">
-            <label>Objetivo principal<select value={hp.goal} onChange={(e) => setHp({ ...hp, goal: e.target.value })}>{GOALS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
-            <label>Nível de atividade<select value={hp.activityLevel} onChange={(e) => setHp({ ...hp, activityLevel: e.target.value })}>{ACTIVITY.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
+            <SelectVidro rotulo="Objetivo principal" valor={hp.goal} aoMudar={(v) => setHp({ ...hp, goal: v })} opcoes={GOALS.map(([k, l]) => ({ valor: k, rotulo: l }))} />
+            <SelectVidro rotulo="Nível de atividade" valor={hp.activityLevel} aoMudar={(v) => setHp({ ...hp, activityLevel: v })} opcoes={ACTIVITY.map(([k, l]) => ({ valor: k, rotulo: l }))} />
           </div>
-          <button type="submit" className="ps-btn" disabled={hpState === 'saving'}>{hpState === 'saving' ? 'Salvando…' : 'Salvar dados de saúde'}</button>
+          <BotaoVidro type="submit" base="ps-btn" disabled={hpState === 'saving'}>{hpState === 'saving' ? 'Salvando…' : 'Salvar dados de saúde'}</BotaoVidro>
           {hpState === 'saved' && <span className="ps-ok" role="status">Salvo.</span>}
           {hpError && <span className="ps-error" role="alert">{hpError}</span>}
         </form>
@@ -279,13 +280,13 @@ export function ProfileAccountSections({ user, setUser, health, setHealth, showT
         <div className="ps-account">
           <div><b>Google</b><span>{google.loading ? 'Verificando…' : google.linked ? `Conectado${google.email ? ` · ${google.email}` : ''}` : 'Entrar no Ethos com sua conta Google'}</span></div>
           {!google.loading && google.linked && !unlinking && <button type="button" className="ps-btn ghost" onClick={() => setUnlinking(true)}>Desconectar</button>}
-          {!google.loading && !google.linked && google.available && <button type="button" className="ps-btn" onClick={linkGoogle}>Conectar Google</button>}
+          {!google.loading && !google.linked && google.available && <BotaoVidro type="button" base="ps-btn" onClick={linkGoogle}>Conectar Google</BotaoVidro>}
           {!google.loading && !google.linked && !google.available && <span className="ps-muted">Indisponível no momento</span>}
         </div>
         {unlinking && (
           <div className="ps-confirm" role="alertdialog" aria-label="Confirmar desconexão do Google">
             <p>Desconectar o Google? Você continua entrando com e-mail e senha. Se essa for sua única forma de entrar, a desconexão é recusada.</p>
-            <button type="button" className="ps-btn" onClick={unlinkGoogle}>Sim, desconectar</button>
+            <BotaoVidro type="button" base="ps-btn" onClick={unlinkGoogle}>Sim, desconectar</BotaoVidro>
             <button type="button" className="ps-btn ghost" onClick={() => setUnlinking(false)}>Cancelar</button>
           </div>
         )}
@@ -307,7 +308,7 @@ export function ProfileAccountSections({ user, setUser, health, setHealth, showT
               <input id="psArrobaIn" aria-label="Novo @" type="text" autoComplete="username" autoCapitalize="none" spellCheck="false" maxLength={21} autoFocus value={arroba.valor}
                 onChange={(e) => setArroba({ ...arroba, valor: e.target.value.replace(/^@+/, ''), erro: '' })} aria-invalid={!!arroba.erro} aria-describedby={arroba.erro ? 'psArrobaErr' : undefined} />
             </div>
-            <button type="submit" className="ps-btn" disabled={arroba.salvando}>{arroba.salvando ? 'Salvando…' : 'Salvar @'}</button>
+            <BotaoVidro type="submit" base="ps-btn" disabled={arroba.salvando}>{arroba.salvando ? 'Salvando…' : 'Salvar @'}</BotaoVidro>
             <button type="button" className="ps-btn ghost" onClick={() => setArroba(null)}>Cancelar</button>
             {arroba.erro && <p id="psArrobaErr" className="ps-error" role="alert" style={{ flexBasis: '100%', margin: 0 }}>{arroba.erro}</p>}
           </form>

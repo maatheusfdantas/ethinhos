@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { BotaoVidro } from '../rx/Vidro';
 import { Camera, Check, Copy, ExternalLink, Music, Plus, Settings, Settings2, Target, Trash2, X } from 'lucide-react';
 import { calculateUserLevelAndXp } from '../../utils/biometricsAndAnalytics';
 import '../../styles/espacos.css';
@@ -214,7 +215,7 @@ export function PerfilTab({ user, setUser, habits = [], workouts = [], events = 
                   <span className="rx-sub">{bio.length} de 150</span>
                   <span style={{ display: 'flex', gap: 8 }}>
                     <button type="button" className="rx-btn ghost" onClick={() => { setBio(user?.bio || ''); setEditBio(false); }}>Cancelar</button>
-                    <button type="button" className="rx-btn" onClick={salvarBio}>Salvar bio</button>
+                    <BotaoVidro type="button" onClick={salvarBio}>Salvar bio</BotaoVidro>
                   </span>
                 </div>
               </div>
@@ -329,7 +330,7 @@ export function PerfilTab({ user, setUser, habits = [], workouts = [], events = 
             <div className="es-chips" style={{ marginBottom: 16 }}>{SUGESTOES.map((s) => <button type="button" key={s.title} className="es-chip" onClick={() => setEditMusica({ title: s.title, artist: s.artist, album: s.album, duration: s.duration })}>{s.title}</button>)}</div>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
               <button type="button" className="rx-btn ghost" onClick={() => setEditMusica(null)}>Cancelar</button>
-              <button type="submit" className="rx-btn">Salvar música</button>
+              <BotaoVidro type="submit">Salvar música</BotaoVidro>
             </div>
           </form>
         </div>
@@ -346,7 +347,7 @@ export function PerfilTab({ user, setUser, habits = [], workouts = [], events = 
             <div className="rx-field"><label htmlFor="pf-pd">Descrição <span className="rx-sub">(opcional)</span></label><input id="pf-pd" value={novaPl.description} onChange={(e) => setNovaPl({ ...novaPl, description: e.target.value })} /></div>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
               <button type="button" className="rx-btn ghost" onClick={() => setNovaPl(null)}>Cancelar</button>
-              <button type="submit" className="rx-btn">Adicionar playlist</button>
+              <BotaoVidro type="submit">Adicionar playlist</BotaoVidro>
             </div>
           </form>
         </div>
@@ -366,7 +367,7 @@ export function PerfilTab({ user, setUser, habits = [], workouts = [], events = 
               <p style={{ margin: '0 0 8px' }}>Hábitos mostrados (até 4; sem escolha, aparecem os primeiros)</p>
               <div className="es-chips" style={{ marginBottom: 16 }}>{habits.map((h) => <button type="button" key={h.id} className="es-chip" aria-pressed={(shared.selectedHabitIds || []).includes(h.id)} onClick={() => alternarFixado(h.id)}>{h.title}</button>)}</div>
             </>)}
-            <div style={{ display: 'flex', justifyContent: 'flex-end' }}><button type="button" className="rx-btn" onClick={() => setEditShared(false)}>Fechar</button></div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}><BotaoVidro type="button" onClick={() => setEditShared(false)}>Fechar</BotaoVidro></div>
           </div>
         </div>
       )}

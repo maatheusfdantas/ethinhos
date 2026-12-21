@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { BotaoVidro } from './rx/Vidro';
 import { Pin, PinOff, Pencil, Trash2, Plus, StickyNote } from 'lucide-react';
 import { NOTE_MAX, POSTIT_COLORS, loadNotes, persistNotes, sortNotes } from '../utils/postits';
 
@@ -45,7 +46,7 @@ export function NotesTab({ user, setUser, showToast }) {
           <h2>Notas</h2>
           <p>Lembretes rápidos e ideias soltas. Fixe as mais importantes no topo.</p>
         </div>
-        <button type="button" className="nt-btn" onClick={() => open(null)}><Plus size={18} aria-hidden="true" /> Nova nota</button>
+        <BotaoVidro type="button" base="nt-btn" onClick={() => open(null)}><Plus size={18} aria-hidden="true" /> Nova nota</BotaoVidro>
       </div>
 
       {notes.length > 3 && (
@@ -56,7 +57,7 @@ export function NotesTab({ user, setUser, showToast }) {
         <div className="nt-empty">
           <StickyNote size={28} aria-hidden="true" />
           <p>Você ainda não tem notas.</p>
-          <button type="button" className="nt-btn" onClick={() => open(null)}>Criar primeira nota</button>
+          <BotaoVidro type="button" base="nt-btn" onClick={() => open(null)}>Criar primeira nota</BotaoVidro>
         </div>
       ) : visible.length === 0 ? (
         <p className="nt-muted">Nenhuma nota encontrada para “{query}”.</p>
@@ -101,7 +102,7 @@ export function NotesTab({ user, setUser, showToast }) {
             </div>
             <label className="nt-check"><input type="checkbox" checked={pinned} onChange={(e) => setPinned(e.target.checked)} /> Fixar no topo</label>
             <div className="nt-form-btns">
-              <button type="submit" className="nt-btn" disabled={!content.trim()}>Salvar</button>
+              <BotaoVidro type="submit" base="nt-btn" disabled={!content.trim()}>Salvar</BotaoVidro>
               <button type="button" className="nt-btn ghost" onClick={() => setEditing(null)}>Cancelar</button>
             </div>
           </form>

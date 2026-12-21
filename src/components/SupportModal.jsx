@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { BotaoVidro } from './rx/Vidro';
 import { SupportAccessPanel } from './support/SupportAccessPanel';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import { GlassSelect } from '@/components/liquid-glass/glass-select';
@@ -391,14 +392,14 @@ export function SupportModal({ isOpen, onClose, user, showToast }) {
                 <span style={{ fontSize: '13.5px', color: 'var(--rx-ink-2)', display: 'block' }}>
                   Quando precisar de ajuda, abra um chamado para acompanhar tudo por aqui.
                 </span>
-                <button
+                <BotaoVidro
                   type="button"
-                  className="rx-btn tiny"
+                  pequeno
                   style={{ marginTop: 8 }}
                   onClick={() => setActiveTab('new')}
                 >
                   <Send size={14} /> Abrir primeiro chamado
-                </button>
+                </BotaoVidro>
               </div>
             ) : (
               myTickets.map((t) => {

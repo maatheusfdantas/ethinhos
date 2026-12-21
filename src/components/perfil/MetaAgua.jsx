@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { BotaoVidro } from '../rx/Vidro';
 import { Droplets, Check, Sparkles } from 'lucide-react';
 
 const COPOS_EXEMPLO = [200, 250, 300, 350, 500, 750];
@@ -228,9 +229,9 @@ export function MetaAgua({ user, health = {}, setHealth, showToast }) {
         <p className="pf-note">
           Meta ativa: <b>{litrosMeta} L por dia ({coposMeta} copos)</b> • Copo configurado: <b>{copoValido} ml</b>
         </p>
-        <button type="button" className="rx-btn tiny" onClick={salvar} disabled={!mudou}>
+        <BotaoVidro type="button" pequeno onClick={salvar} disabled={!mudou}>
           <Check size={16} />Salvar alterações
-        </button>
+        </BotaoVidro>
       </div>
     </section>
   );
