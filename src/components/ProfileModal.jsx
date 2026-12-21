@@ -31,6 +31,9 @@ import { VaulModalSheet } from './ui/MotionPrimitives';
 import { calculateDailyWaterTarget } from '../utils/biometricsAndAnalytics';
 import { ProfileAccountSections } from './profile/ProfileAccountSections';
 
+// Envio de e-mail (Resend) adiado: ligue aqui quando o remetente estiver ativo.
+const EMAIL_DISPONIVEL = false;
+
 export function ProfileModal({ isOpen, onClose, user, onUpdateUser, onLogout, health = {}, setHealth, showToast }) {
   // Dados Pessoais & Identidade
   const [name, setName] = useState(user?.name || '');
@@ -707,26 +710,31 @@ export function ProfileModal({ isOpen, onClose, user, onUpdateUser, onLogout, he
             </div>
           </div>
 
-          {/* Toggle Notificações por E-mail (Resend) */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', borderRadius: '12px', backgroundColor: 'var(--rx-wash)', border: '1px solid var(--rx-line)' }}>
+          {/* Toggle Notificações por E-mail (Resend). O envio está adiado (AGENTS.md, seção 8): a chave aparece
+              desligada e bloqueada, sem fingir que funciona. A preferência salva e o código continuam. */}
+          <div data-testid="email-notif-indisponivel" style={{ opacity: EMAIL_DISPONIVEL ? 1 : 0.6, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', borderRadius: '12px', backgroundColor: 'var(--rx-wash)', border: '1px solid var(--rx-line)' }}>
             <div>
               <span style={{ fontSize: '12px', color: 'var(--rx-ink)', fontWeight: 500, display: 'block' }}>
                 Notificações por E-mail
               </span>
               <span style={{ fontSize: '10.5px', color: 'var(--rx-ink-3)' }}>
-                Disparos via Resend para lembretes de agenda e alertas
+                {EMAIL_DISPONIVEL ? 'Disparos via Resend para lembretes de agenda e alertas' : 'Indisponível por enquanto: o envio de e-mails ainda não foi ativado.'}
               </span>
             </div>
 
             <div
-              onClick={() => setEmailNotifications(!emailNotifications)}
+              role="switch"
+              aria-label="Notificações por e-mail"
+              aria-checked={EMAIL_DISPONIVEL && emailNotifications}
+              aria-disabled={!EMAIL_DISPONIVEL}
+              onClick={() => { if (EMAIL_DISPONIVEL) setEmailNotifications(!emailNotifications); }}
               style={{
                 width: '38px',
                 height: '22px',
                 borderRadius: '999px',
-                backgroundColor: emailNotifications ? 'var(--rx-violet)' : 'var(--rx-line-2)',
+                backgroundColor: EMAIL_DISPONIVEL && emailNotifications ? 'var(--rx-violet)' : 'var(--rx-line-2)',
                 position: 'relative',
-                cursor: 'pointer',
+                cursor: EMAIL_DISPONIVEL ? 'pointer' : 'not-allowed',
                 transition: 'background-color 0.2s ease',
                 flexShrink: 0
               }}
@@ -739,7 +747,7 @@ export function ProfileModal({ isOpen, onClose, user, onUpdateUser, onLogout, he
                   backgroundColor: 'var(--rx-on-accent)',
                   position: 'absolute',
                   top: '3px',
-                  left: emailNotifications ? '19px' : '3px',
+                  left: EMAIL_DISPONIVEL && emailNotifications ? '19px' : '3px',
                   transition: 'left 0.2s ease'
                 }}
               />
