@@ -66,7 +66,7 @@ export function NotesTab({ user, setUser, showToast }) {
           {visible.map((n) => {
             const c = POSTIT_COLORS.find((x) => x.id === n.colorId) || POSTIT_COLORS[0];
             return (
-              <li key={n.id} className="nt-note" style={{ background: c.bg, borderColor: c.border, color: c.text }}>
+              <li key={n.id} className="nt-note" style={{ '--nt-bg': c.bg, '--nt-bd': c.border, '--nt-tx': c.text }}>
                 <div className="nt-note-head">
                   <b>{n.title}</b>
                   {n.pinned && <Pin size={15} aria-label="Fixada" style={{ color: c.pin }} />}

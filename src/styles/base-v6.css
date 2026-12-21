@@ -4197,3 +4197,16 @@
   backdrop-filter: blur(22px) saturate(140%);
   color: var(--rx-ink);
 }
+
+/* Notas (auditoria de 21/12/2026): a cor de cada nota vem em variáveis. No claro, o papel colorido
+   de sempre; no escuro, um tom da mesma cor sobre o cartão, sem amarelo fluorescente sobre preto. */
+body.rx-body .nt-note { background: var(--nt-bg); border-color: var(--nt-bd); color: var(--nt-tx); }
+:root[data-theme="dark"] body.rx-body .nt-note {
+  background: color-mix(in srgb, var(--nt-bd) 16%, var(--rx-card-2));
+  border-color: color-mix(in srgb, var(--nt-bd) 55%, transparent);
+  color: var(--rx-ink);
+}
+:root[data-theme="dark"] body.rx-body .nt-note .nt-note-foot { color: var(--rx-ink-2); opacity: 1; }
+:root[data-theme="dark"] body.rx-body .nt-actions button { background: rgba(255, 255, 255, 0.08); }
+/* Busca das notas legível no escuro (o token de campo do tema escuro não resolve). */
+:root[data-theme="dark"] body.rx-body .nt-search { background: var(--rx-wash); border-color: var(--rx-line-2); }
