@@ -9,14 +9,14 @@ import { GlassSelect } from '@/components/liquid-glass/glass-select';
 
 /**
  * Botão principal: vidro tingido com o roxo do botão (contraste 7,8:1). Aceita tudo o que um <button> aceita.
- * Mantém a classe rx-btn para herdar a altura, o espaçamento e a ordem que cada tela já define para o botão principal.
+ * Mantém a classe da tela (rx-btn, ou rf-btn no Foco, em `base`) para herdar a altura, o espaçamento e a ordem que cada tela já define para o botão principal.
  */
-export function BotaoVidro({ children, className = '', pequeno = false, icone, ...rest }) {
+export function BotaoVidro({ children, className = '', pequeno = false, icone, base = 'rx-btn', ...rest }) {
   return (
     <GlassButton
       material="tinted"
       size={pequeno ? 'sm' : 'md'}
-      className={`rx-btn ${pequeno ? 'tiny ' : ''}rx-vidro-btn bg-[var(--v6-tint-btn)] text-white ${className}`}
+      className={`${base} ${pequeno ? 'tiny ' : ''}rx-vidro-btn bg-[var(--v6-tint-btn)] text-white ${className}`}
       iconPosition="start"
       icon={icone}
       {...rest}

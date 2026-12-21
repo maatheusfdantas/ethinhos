@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { BotaoVidro } from './rx/Vidro';
 import { X, Download, Lock, ShieldAlert, Trophy, Clock, MessageSquarePlus, Droplets, Check } from 'lucide-react';
 import { NOTE_MAX, loadNotes, persistNotes } from '../utils/postits';
 import '../styles/foco.css';
@@ -131,7 +132,7 @@ export function CapturaDoFoco({ user, setUser, assunto }) {
             placeholder="Anote e volte ao foco"
             aria-label="Pensamento para guardar em Notas"
           />
-          <button type="submit" className="rf-btn">Guardar</button>
+          <BotaoVidro type="submit" base="rf-btn">Guardar</BotaoVidro>
         </form>
       ) : (
         <button type="button" className="rf-btn ghost rf-captura-btn" onClick={() => setAberta(true)} title="Atalho: tecla N">
@@ -803,9 +804,9 @@ export function FocusTab({
                     </div>
 
                     <div className="rf-btns" style={{ justifyContent: 'flex-end', marginTop: 14 }}>
-                      <button type="button" className="rf-btn" onClick={() => setShowCatalogo(false)}>
+                      <BotaoVidro type="button" base="rf-btn" onClick={() => setShowCatalogo(false)}>
                         Cultivar {especie.nome}
-                      </button>
+                      </BotaoVidro>
                     </div>
                   </div>
                 )}
@@ -975,9 +976,9 @@ export function FocusTab({
                   )}
 
                   <div className="rf-btns">
-                    <button type="button" className="rf-btn" onClick={start} disabled={abaixoDoMinimo}>
+                    <BotaoVidro type="button" base="rf-btn" onClick={start} disabled={abaixoDoMinimo}>
                       Começar sessão
-                    </button>
+                    </BotaoVidro>
                   </div>
                   {plantaOn && (
                     <p className="rf-hint">{murcha
@@ -998,7 +999,7 @@ export function FocusTab({
                   )}
                   <p className="rf-text">{phase === 'paused' ? <><b>Pausa livre · {fmt(pausaTotal)}</b>. Beba água e volte quando puder.</> : 'Celular longe, uma coisa de cada vez.'}</p>
                   <div className="rf-btns" ref={btnsRef}>
-                    {phase === 'paused' ? <button type="button" className="rf-btn" onClick={resume}>Retomar foco</button> : <button type="button" className="rf-btn ghost" onClick={pause}>Pausar</button>}
+                    {phase === 'paused' ? <BotaoVidro type="button" base="rf-btn" onClick={resume}>Retomar foco</BotaoVidro> : <button type="button" className="rf-btn ghost" onClick={pause}>Pausar</button>}
                     <button type="button" className={phase === 'paused' ? 'rf-btn link' : 'rf-btn ghost'} onClick={askStop}>{phase === 'paused' ? 'Encerrar' : 'Parar sessão'}</button>
                   </div>
                   <p className="rf-hint">{phase === 'paused' ? `Até ${MAX_PAUSE_SECONDS / 60} min de pausa não aparecem no certificado. O tempo focado já está guardado.` : 'Precisou parar? O tempo focado fica no seu histórico.'}</p>
@@ -1028,8 +1029,8 @@ export function FocusTab({
                   )}
                   <div className="rf-btns">
                     {longNext ? (
-                      <><button type="button" className="rf-btn" onClick={() => startBreak(true)}>Pausa longa · 20 min</button><button type="button" className="rf-btn ghost" onClick={() => startBreak(false)}>Pausa curta · 5 min</button></>
-                    ) : <button type="button" className="rf-btn" onClick={() => startBreak(false)}>Pausa de 5 min</button>}
+                      <><BotaoVidro type="button" base="rf-btn" onClick={() => startBreak(true)}>Pausa longa · 20 min</BotaoVidro><button type="button" className="rf-btn ghost" onClick={() => startBreak(false)}>Pausa curta · 5 min</button></>
+                    ) : <BotaoVidro type="button" base="rf-btn" onClick={() => startBreak(false)}>Pausa de 5 min</BotaoVidro>}
                     <button type="button" className="rf-btn ghost" onClick={skipBreak}>Pular pausa</button>
                     {last.full && <button type="button" className="rf-btn link" onClick={() => setShowCert(true)}>Ver certificado</button>}
                   </div>
@@ -1050,7 +1051,7 @@ export function FocusTab({
                     ))}
                   </div>
                   <div className="rf-btns">
-                    <button type="button" className="rf-btn" disabled={!breakInfo.act} onClick={() => finishBreak(true)}>Fiz a pausa</button>
+                    <BotaoVidro type="button" base="rf-btn" disabled={!breakInfo.act} onClick={() => finishBreak(true)}>Fiz a pausa</BotaoVidro>
                     <button type="button" className="rf-btn ghost" onClick={() => finishBreak(true)}>Encerrar pausa</button>
                   </div>
                 </>
@@ -1349,7 +1350,7 @@ export function FocusTab({
             <p>{stopAsk.done > 0 ? `Você já focou ${stopAsk.done} min em ${subject}. Esse tempo continua salvo no seu dia.` : 'Ainda não deu um minuto. Nada é perdido se você parar.'}</p>
             <div className="rf-btns col">
               {/* Pendências (20/12/2026, caderno): continuar fica em destaque; encerrar vem abaixo, neutro */}
-              <button type="button" className="rf-btn" autoFocus onClick={stopBack}>Continuar focando</button>
+              <BotaoVidro type="button" base="rf-btn" autoFocus onClick={stopBack}>Continuar focando</BotaoVidro>
               {stopAsk.done > 0 && <button type="button" className="rf-btn ghost" onClick={stopKeep}>Salvar {stopAsk.done} min e encerrar</button>}
               <button type="button" className={stopAsk.done > 0 ? 'rf-btn link' : 'rf-btn ghost'} onClick={stopDrop}>{stopAsk.done > 0 ? 'Parar sem guardar' : 'Parar'}</button>
               {plantaOn && estagio !== especie.estagios[0] && <p className="rf-hint">Guardar deixa a planta onde chegou. Parar sem guardar faz ela murchar.</p>}
@@ -1364,7 +1365,7 @@ export function FocusTab({
             <div className="rf-card-head"><h2 id="rfCert">Certificado da sessão</h2>
               <button type="button" className="x" aria-label="Fechar" onClick={() => setShowCert(false)}><X size={18} /></button></div>
             <canvas ref={certRef} width="500" height="400" />
-            <div className="rf-btns"><button type="button" className="rf-btn" onClick={downloadCert}><Download size={16} />Baixar imagem</button></div>
+            <div className="rf-btns"><BotaoVidro type="button" base="rf-btn" onClick={downloadCert}><Download size={16} />Baixar imagem</BotaoVidro></div>
           </div>
         </div>
       )}
