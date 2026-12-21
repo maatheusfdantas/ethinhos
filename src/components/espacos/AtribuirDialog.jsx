@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { BotaoVidro, SelectVidro } from '../rx/Vidro';
 import { Info } from 'lucide-react';
 import { espacosApi } from './espacosApi';
 
@@ -76,8 +77,8 @@ export function AtribuirDialog({ groupId = null, linkIds = null, onClose, onDone
           <div className="es-note"><Info size={16} /><span>Você ainda não tem fichas. Crie uma em “Fichas e programas”.</span></div>
         ) : step === 1 ? (
           <>
-            <div className="es-field"><label htmlFor="atr-f">Ficha</label>
-              <select id="atr-f" className="es-input" value={fichaId} onChange={(e) => setFichaId(e.target.value)}>{fichas.map((f) => <option key={f.id} value={f.id}>{f.name} (versão {f.version})</option>)}</select>
+            <div className="es-field">
+              <SelectVidro rotulo="Ficha" valor={fichaId} aoMudar={setFichaId} opcoes={fichas.map((f) => ({ valor: f.id, rotulo: `${f.name} (versão ${f.version})` }))} />
             </div>
             <div className="es-radio" role="radiogroup" aria-label="Destino">
               <label><input type="radio" name="atr-d" checked={dest === 'turma'} disabled={!turmas.length} onChange={() => setDest('turma')} /><span>Turma inteira<small>Uma cópia por pessoa da turma.{turmas.length ? '' : ' Você ainda não tem turma ativa.'}</small></span></label>
@@ -85,11 +86,11 @@ export function AtribuirDialog({ groupId = null, linkIds = null, onClose, onDone
               <label><input type="radio" name="atr-d" checked={dest === 'individual'} onChange={() => { setDest('individual'); setSel([]); }} /><span>Uma pessoa<small>Só para um aluno.</small></span></label>
             </div>
             {dest === 'turma' && turmas.length > 0 && (
-              <div className="es-field" style={{ marginTop: 12 }}><label htmlFor="atr-g">Turma</label><select id="atr-g" className="es-input" value={turmaId} onChange={(e) => setTurmaId(e.target.value)}>{turmas.map((t) => <option key={t.id} value={t.id}>{t.name} ({t.members} {t.members === 1 ? 'pessoa' : 'pessoas'})</option>)}</select></div>
+              <div className="es-field" style={{ marginTop: 12 }}><SelectVidro rotulo="Turma" valor={turmaId} aoMudar={setTurmaId} opcoes={turmas.map((t) => ({ valor: t.id, rotulo: `${t.name} (${t.members} ${t.members === 1 ? 'pessoa' : 'pessoas'})` }))} /></div>
             )}
             {dest === 'selecao' && (
               <>
-                {turmas.length > 0 && <div className="es-field" style={{ marginTop: 12 }}><label htmlFor="atr-ft">Mostrar alunos de</label><select id="atr-ft" className="es-input" value={filtroTurma} onChange={(e) => setFiltroTurma(e.target.value)}><option value="">Todos os vínculos</option>{turmas.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></div>}
+                {turmas.length > 0 && <div className="es-field" style={{ marginTop: 12 }}><SelectVidro rotulo="Mostrar alunos de" valor={filtroTurma || '__nenhum__'} aoMudar={(v) => setFiltroTurma(v === '__nenhum__' ? '' : v)} opcoes={[{ valor: '__nenhum__', rotulo: 'Todos os vínculos' }, ...turmas.map((t) => ({ valor: t.id, rotulo: t.name }))]} /></div>}
                 {visiveis.length === 0 ? <p className="es-sub">Ninguém aqui ainda.</p> : (
                   <div className="es-radio" style={{ marginTop: 8 }}>{visiveis.map((p) => (
                     <label key={p.linkId}><input type="checkbox" checked={sel.includes(p.linkId)} onChange={(e) => setSel(e.target.checked ? [...sel, p.linkId] : sel.filter((x) => x !== p.linkId))} /><span>{p.name}<small>@{p.username}</small></span></label>
@@ -98,7 +99,7 @@ export function AtribuirDialog({ groupId = null, linkIds = null, onClose, onDone
               </>
             )}
             {dest === 'individual' && (
-              <div className="es-field" style={{ marginTop: 12 }}><label htmlFor="atr-p">Pessoa</label><select id="atr-p" className="es-input" value={sel[0] || ''} onChange={(e) => setSel(e.target.value ? [e.target.value] : [])}><option value="">Escolha…</option>{pessoas.map((p) => <option key={p.linkId} value={p.linkId}>{p.name} (@{p.username})</option>)}</select></div>
+              <div className="es-field" style={{ marginTop: 12 }}><SelectVidro rotulo="Pessoa" valor={sel[0] || '__nenhum__'} aoMudar={(v) => setSel(v === '__nenhum__' ? [] : [v])} opcoes={[{ valor: '__nenhum__', rotulo: 'Escolha…' }, ...pessoas.map((p) => ({ valor: p.linkId, rotulo: `${p.name} (@${p.username})` }))]} /></div>
             )}
           </>
         ) : step === 2 ? (
@@ -116,9 +117,9 @@ export function AtribuirDialog({ groupId = null, linkIds = null, onClose, onDone
         {erro && <div className="es-error" role="alert" style={{ marginTop: 12 }}>{erro}</div>}
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 14, flexWrap: 'wrap' }}>
           <button type="button" className="rx-btn ghost" onClick={step === 1 ? onClose : () => setStep(step - 1)}>{step === 1 ? 'Cancelar' : 'Voltar'}</button>
-          {step === 1 && <button type="button" className="rx-btn" disabled={busy || !valid} onClick={revisar}>Revisar destinatários</button>}
-          {step === 2 && <button type="button" className="rx-btn" disabled={!previa || previa.novos === 0} onClick={() => setStep(3)}>{previa && previa.novos === 0 ? 'Todos já têm' : 'Continuar'}</button>}
-          {step === 3 && <button type="button" className="rx-btn" disabled={busy} onClick={enviar}>Enviar para {previa?.novos || 0}</button>}
+          {step === 1 && <BotaoVidro type="button" disabled={busy || !valid} onClick={revisar}>Revisar destinatários</BotaoVidro>}
+          {step === 2 && <BotaoVidro type="button" disabled={!previa || previa.novos === 0} onClick={() => setStep(3)}>{previa && previa.novos === 0 ? 'Todos já têm' : 'Continuar'}</BotaoVidro>}
+          {step === 3 && <BotaoVidro type="button" disabled={busy} onClick={enviar}>Enviar para {previa?.novos || 0}</BotaoVidro>}
         </div>
       </div>
     </div>

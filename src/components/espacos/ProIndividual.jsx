@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { BotaoVidro, AbasVidro } from '../rx/Vidro';
 import { ArrowLeft, Check, Lock, Plus } from 'lucide-react';
 import { espacosApi, fmtDate } from './espacosApi';
 import { AtribuirDialog } from './AtribuirDialog';
@@ -79,15 +80,13 @@ export function ProIndividual({ linkId, pro, onBack, toast, extraTabs = [], init
     <div className="es">
       <button type="button" className="rx-btn ghost tiny" onClick={() => requestLeave(() => onBack?.())} style={{ marginBottom: 14 }}><ArrowLeft size={15} />{pro?.peopleLabel || 'Pessoas'}</button>
       <div className="es-head"><div><h1>{pessoa.name}</h1><p>Vínculo desde {fmtDate(pessoa.since)}.</p></div>
-        {isPersonal && <div className="acts"><button type="button" className="rx-btn" onClick={() => setAtribuir(true)}><Plus size={16} />Atribuir ficha</button></div>}</div>
-      <div className="es-tabs-row" role="group" aria-label="Seções da área individual">
-        {tabs.map((t) => <button key={t} type="button" aria-pressed={t === tab} onClick={() => requestLeave(() => setTab(t))}>{t}</button>)}
-      </div>
+        {isPersonal && <div className="acts"><BotaoVidro type="button" onClick={() => setAtribuir(true)}><Plus size={16} />Atribuir ficha</BotaoVidro></div>}</div>
+      <AbasVidro rotulo="Seções da área individual" className="es-vidro-abas" valor={tab} aoMudar={(t) => requestLeave(() => setTab(t))} opcoes={tabs.map((t) => ({ valor: t, rotulo: t }))} />
 
       {isPersonal && tab === 'Planejamento' && (
         <article className="es-card">
           <h2>Fichas atribuídas</h2>
-          {ativas.length === 0 && <div className="es-empty"><h3>Nada atribuído ainda</h3><p>Atribua uma ficha: ela aparece em “Do seu personal”, no Treino da pessoa.</p><button type="button" className="rx-btn" onClick={() => setAtribuir(true)}><Plus size={16} />Atribuir ficha</button></div>}
+          {ativas.length === 0 && <div className="es-empty"><h3>Nada atribuído ainda</h3><p>Atribua uma ficha: ela aparece em “Do seu personal”, no Treino da pessoa.</p><BotaoVidro type="button" onClick={() => setAtribuir(true)}><Plus size={16} />Atribuir ficha</BotaoVidro></div>}
           {ativas.map((a) => (
             <div className="es-row" key={a.id} style={{ alignItems: 'flex-start' }}>
               <div className="grow">
@@ -158,7 +157,7 @@ export function ProIndividual({ linkId, pro, onBack, toast, extraTabs = [], init
             <div className="es-field" style={{ marginTop: 12 }}><label htmlFor="adp-n">Motivo (opcional, fica no histórico)</label><input id="adp-n" className="es-input" maxLength={200} value={adaptar.note} onChange={(e) => setAdaptar({ ...adaptar, note: e.target.value })} /></div>
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
               <button type="button" className="rx-btn ghost" onClick={() => guard.confirm(() => setAdaptar(null))}>Cancelar</button>
-              <button type="button" className="rx-btn" disabled={busy || !adaptDirty} onClick={salvarAdaptacao}>Salvar versão de {pessoa.name.split(' ')[0]}</button>
+              <BotaoVidro type="button" disabled={busy || !adaptDirty} onClick={salvarAdaptacao}>Salvar versão de {pessoa.name.split(' ')[0]}</BotaoVidro>
             </div>
           </div>
         </div>

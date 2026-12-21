@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { BotaoVidro } from '../rx/Vidro';
 import { CalendarPlus, Megaphone, MessageSquare } from 'lucide-react';
 import { useUnsavedGuard } from '../../hooks/useUnsavedGuard';
 import { espacosApi, fmtUntil, initialsOf } from './espacosApi';
@@ -86,7 +87,7 @@ export function EventosPanel({ groupId = null, linkId = null, fixedLabel = null,
       <h2>{title}
         <span style={{ display: 'flex', gap: 6 }}>
           <span className="es-chips"><button type="button" className="es-chip" aria-pressed={quando === 'futuros'} onClick={() => setQuando('futuros')}>Próximos</button><button type="button" className="es-chip" aria-pressed={quando === 'passados'} onClick={() => setQuando('passados')}>Passados</button></span>
-          <button type="button" className="rx-btn tiny" onClick={startNovo}><CalendarPlus size={15} />Novo evento</button>
+          <BotaoVidro type="button" pequeno onClick={startNovo}><CalendarPlus size={15} />Novo evento</BotaoVidro>
         </span>
       </h2>
       {list === null ? <p className="es-sub">Carregando…</p> : list.length === 0 ? <div className="es-empty"><p>{quando === 'futuros' ? 'Nenhum evento marcado. Crie um: os convidados recebem uma pendência e o evento entra na agenda de quem aceitar.' : 'Nenhum evento passado.'}</p></div> : list.map((e) => (
@@ -119,7 +120,7 @@ export function EventosPanel({ groupId = null, linkId = null, fixedLabel = null,
             <Destinatarios value={novo} onChange={setNovo} fixed={fixedLabel} />
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
               <button type="button" className="rx-btn ghost" onClick={() => guardNovo.confirm(() => setNovo(null))}>Cancelar</button>
-              <button type="button" className="rx-btn" disabled={busy || !novo.title.trim()} onClick={criar}>Enviar convites</button>
+              <BotaoVidro type="button" disabled={busy || !novo.title.trim()} onClick={criar}>Enviar convites</BotaoVidro>
             </div>
           </div>
         </div>
@@ -153,7 +154,7 @@ export function EventosPanel({ groupId = null, linkId = null, fixedLabel = null,
                   <button type="button" className="rx-btn ghost" onClick={() => { const s = toLocalParts(det.evento.startsAt); const f = toLocalParts(det.evento.endsAt); setMudar({ id: det.evento.id, title: det.evento.title, location: det.evento.location, description: det.evento.description, date: s.date, start: s.time, end: f.time, origStart: det.evento.startsAt, origEnd: det.evento.endsAt }); }}>Mudar</button>
                 </>
               )}
-              <button type="button" className="rx-btn" onClick={() => setDet(null)}>Fechar</button>
+              <BotaoVidro type="button" onClick={() => setDet(null)}>Fechar</BotaoVidro>
             </div>
           </div>
         </div>
@@ -173,7 +174,7 @@ export function EventosPanel({ groupId = null, linkId = null, fixedLabel = null,
             <div className="es-field"><label htmlFor="evm-l">Local</label><input id="evm-l" className="es-input" maxLength={200} value={mudar.location} onChange={(e) => setMudar({ ...mudar, location: e.target.value })} /></div>
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
               <button type="button" className="rx-btn ghost" onClick={() => setMudar(null)}>Voltar</button>
-              <button type="button" className="rx-btn" disabled={busy} onClick={salvarMudanca}>Salvar mudança</button>
+              <BotaoVidro type="button" disabled={busy} onClick={salvarMudanca}>Salvar mudança</BotaoVidro>
             </div>
           </div>
         </div>
@@ -203,7 +204,7 @@ export function AvisosPanel({ groupId = null, linkId = null, fixedLabel = null, 
 
   return (
     <article className="es-card">
-      <h2>Avisos <button type="button" className="rx-btn tiny" onClick={() => setNovo({ title: '', body: '', allowComments: true, audience: groupId ? 'turma' : linkId ? 'pessoas' : 'turma', groupId: groupId || '', linkIds: linkId ? [linkId] : [] })}><Megaphone size={15} />Novo aviso</button></h2>
+      <h2>Avisos <BotaoVidro type="button" pequeno onClick={() => setNovo({ title: '', body: '', allowComments: true, audience: groupId ? 'turma' : linkId ? 'pessoas' : 'turma', groupId: groupId || '', linkIds: linkId ? [linkId] : [] })}><Megaphone size={15} />Novo aviso</BotaoVidro></h2>
       {list === null ? <p className="es-sub">Carregando…</p> : list.length === 0 ? <div className="es-empty"><p>Nenhum aviso ainda. Um aviso chega às pessoas como pendência; comentários são privados.</p></div> : list.map((a) => (
         <div className="es-row" key={a.id}>
           <div className="grow"><b>{a.title}</b><small>{fmtUntil(a.createdAt)}, {a.recipients} {a.recipients === 1 ? 'destinatário' : 'destinatários'}{a.conversas ? `, ${a.conversas} ${a.conversas === 1 ? 'conversa' : 'conversas'}` : ''}{a.allowComments ? '' : ', sem comentários'}</small></div>
@@ -223,10 +224,10 @@ export function AvisosPanel({ groupId = null, linkId = null, fixedLabel = null, 
             <label className="es-check"><input type="checkbox" checked={novo.allowComments} onChange={(e) => setNovo({ ...novo, allowComments: e.target.checked })} /><span>Permitir comentários privados</span></label>
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
               <button type="button" className="rx-btn ghost" onClick={() => guardNovo.confirm(() => setNovo(null))}>Cancelar</button>
-              <button type="button" className="rx-btn" disabled={busy || !novo.title.trim() || !novo.body.trim()} onClick={async () => {
+              <BotaoVidro type="button" disabled={busy || !novo.title.trim() || !novo.body.trim()} onClick={async () => {
                 setBusy(true);
                 try { const r = await espacosApi.criarAviso(novo); toast?.(`Aviso publicado para ${r.destinatarios} ${r.destinatarios === 1 ? 'pessoa' : 'pessoas'}.`); setNovo(null); load(); } catch (e) { toast?.(e.message); } finally { setBusy(false); }
-              }}>Publicar aviso</button>
+              }}>Publicar aviso</BotaoVidro>
             </div>
           </div>
         </div>
@@ -246,7 +247,7 @@ export function AvisosPanel({ groupId = null, linkId = null, fixedLabel = null, 
                 ))}
                 <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 12 }}>
                   {det.aviso.status === 'publicado' && <button type="button" className="rx-btn ghost" onClick={async () => { try { await espacosApi.arquivarAviso(det.aviso.id); toast?.('Aviso arquivado.'); setDet(null); load(); } catch (e) { toast?.(e.message); } }}>Arquivar</button>}
-                  <button type="button" className="rx-btn" onClick={() => setDet(null)}>Fechar</button>
+                  <BotaoVidro type="button" onClick={() => setDet(null)}>Fechar</BotaoVidro>
                 </div>
               </>
             ) : (
@@ -261,7 +262,7 @@ export function AvisosPanel({ groupId = null, linkId = null, fixedLabel = null, 
                 )}
                 <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
                   <button type="button" className="rx-btn ghost" onClick={() => setThread(null)}>Voltar</button>
-                  {det.aviso.allowComments && <button type="button" className="rx-btn" disabled={!resposta.trim()} onClick={async () => { try { await espacosApi.responderConversa(det.aviso.id, thread.userId, resposta); toast?.('Resposta enviada.'); openThread(thread); } catch (e) { toast?.(e.message); } }}>Enviar</button>}
+                  {det.aviso.allowComments && <BotaoVidro type="button" disabled={!resposta.trim()} onClick={async () => { try { await espacosApi.responderConversa(det.aviso.id, thread.userId, resposta); toast?.('Resposta enviada.'); openThread(thread); } catch (e) { toast?.(e.message); } }}>Enviar</BotaoVidro>}
                 </div>
               </>
             )}

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { BotaoVidro } from '../rx/Vidro';
 import { Eye, Lock, ShieldCheck } from 'lucide-react';
 import { espacosApi, fmtDate, initialsOf } from './espacosApi';
 import { AvisosRecebidos } from './AvisosRecebidos';
@@ -117,7 +118,7 @@ export function EspacosTab({ showToast, initialCode = '', onOpenTab }) {
             <p className="es-sub">Peça o código ao profissional. Ele vale por 24 horas.</p>
             <div className="es-field" style={{ margin: '14px 0 10px' }}><label htmlFor="es-code">Código ou link do convite</label><input id="es-code" className="es-input" placeholder="Ex.: K7QM-2XRB" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} /></div>
             {codeErr && <div className="es-error" role="alert">{codeErr}</div>}
-            <button type="submit" className="rx-btn" style={{ width: '100%' }} disabled={busy || !code.trim()}>Ver convite</button>
+            <BotaoVidro type="submit" style={{ width: '100%' }} disabled={busy || !code.trim()}>Ver convite</BotaoVidro>
           </form>
           <AvisosRecebidos toast={toast} />
           <section className="es-note"><ShieldCheck size={16} /><span>Abrir um convite não muda nada. Você só entra depois de ver os detalhes e confirmar.</span></section>
@@ -138,7 +139,7 @@ export function EspacosTab({ showToast, initialCode = '', onOpenTab }) {
             <label className="es-check"><input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} /> <span>Tenho 18 anos ou mais.</span></label>
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
               <button type="button" className="rx-btn ghost" onClick={() => setPreview(null)}>Cancelar</button>
-              <button type="button" className="rx-btn" onClick={join} disabled={busy}>{preview.groupName ? 'Entrar na turma' : 'Entrar no espaço'}</button>
+              <BotaoVidro type="button" onClick={join} disabled={busy}>{preview.groupName ? 'Entrar na turma' : 'Entrar no espaço'}</BotaoVidro>
             </div>
           </div>
         </div>

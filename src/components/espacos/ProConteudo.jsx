@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { BotaoVidro } from '../rx/Vidro';
 import { Plus } from 'lucide-react';
 import { espacosApi, fmtDate } from './espacosApi';
 import { AtribuirDialog } from './AtribuirDialog';
@@ -67,17 +68,17 @@ export function ProConteudo({ toast }) {
   return (
     <div className="es">
       <div className="es-head"><div><h1>Fichas e programas</h1><p>Modelos com versões. Mudar um modelo não muda o que já foi enviado.</p></div>
-        <div className="acts"><button type="button" className="rx-btn" onClick={() => abrir({ id: null, name: '', description: '', content: { exercises: [] }, originalContent: { exercises: [] } })}><Plus size={16} />Nova ficha</button></div></div>
+        <div className="acts"><BotaoVidro type="button" onClick={() => abrir({ id: null, name: '', description: '', content: { exercises: [] }, originalContent: { exercises: [] } })}><Plus size={16} />Nova ficha</BotaoVidro></div></div>
       <div className="es-grid">
         <article className="es-card">
           {ativas.length === 0 ? (
-            <div className="es-empty"><h3>Nenhuma ficha ainda</h3><p>Crie uma ficha com os exercícios da biblioteca ou personalizados. Depois atribua a uma turma ou a pessoas.</p><button type="button" className="rx-btn" onClick={() => abrir({ id: null, name: '', description: '', content: { exercises: [] }, originalContent: { exercises: [] } })}><Plus size={16} />Criar ficha</button></div>
+            <div className="es-empty"><h3>Nenhuma ficha ainda</h3><p>Crie uma ficha com os exercícios da biblioteca ou personalizados. Depois atribua a uma turma ou a pessoas.</p><BotaoVidro type="button" onClick={() => abrir({ id: null, name: '', description: '', content: { exercises: [] }, originalContent: { exercises: [] } })}><Plus size={16} />Criar ficha</BotaoVidro></div>
           ) : ativas.map((f) => (
             <div className="es-row" key={f.id} style={{ alignItems: 'flex-start' }}>
               <div className="grow"><b>{f.name}</b><small>Versão {f.version}, {f.activeAssignments} {f.activeAssignments === 1 ? 'atribuição ativa' : 'atribuições ativas'}, atualizada em {fmtDate(f.updatedAt)}</small><small>{f.content.exercises.map((e) => `${e.name} ${resumoExercicio(e)}`).join('; ')}</small></div>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 <button type="button" className="rx-btn ghost tiny" onClick={() => abrir({ id: f.id, name: f.name, description: f.description, content: JSON.parse(JSON.stringify(f.content)), originalContent: f.content })}>Editar</button>
-                <button type="button" className="rx-btn tiny" onClick={() => openAlvo(f)}>Atribuir</button>
+                <BotaoVidro type="button" pequeno onClick={() => openAlvo(f)}>Atribuir</BotaoVidro>
                 <button type="button" className="rx-btn ghost tiny" onClick={async () => { try { await espacosApi.editarFicha(f.id, { status: 'arquivada' }); toast?.('Ficha arquivada. As cópias atribuídas continuam.'); load(); } catch (e) { toast?.(e.message); } }}>Arquivar</button>
               </div>
             </div>
@@ -108,7 +109,7 @@ export function ProConteudo({ toast }) {
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 14 }}>
               <span className="es-sub" role="status" style={{ marginRight: 'auto', alignSelf: 'center' }}>{dirty ? 'Alterações não salvas.' : edit.id ? 'Tudo salvo.' : ''}</span>
               <button type="button" className="rx-btn ghost" onClick={() => guard.confirm(() => setEdit(null))}>{dirty ? 'Cancelar' : 'Fechar'}</button>
-              <button type="button" className="rx-btn" disabled={busy || !dirty} onClick={save}>{edit.id ? 'Salvar alterações' : 'Criar ficha'}</button>
+              <BotaoVidro type="button" disabled={busy || !dirty} onClick={save}>{edit.id ? 'Salvar alterações' : 'Criar ficha'}</BotaoVidro>
             </div>
           </div>
         </div>
@@ -129,9 +130,9 @@ export function ProConteudo({ toast }) {
             )}
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 14 }}>
               <button type="button" className="rx-btn ghost" onClick={() => setLevar(null)}>Só para atribuições novas</button>
-              {levar.items.length > 0 && <button type="button" className="rx-btn" disabled={busy || !levar.items.some((x) => x.checked)} onClick={async () => {
+              {levar.items.length > 0 && <BotaoVidro type="button" disabled={busy || !levar.items.some((x) => x.checked)} onClick={async () => {
                 try { const r = await espacosApi.levarVersao(levar.ficha.id, levar.items.filter((x) => x.checked).map((x) => x.id)); toast?.(`Versão ${levar.version} enviada a ${r.updated} ${r.updated === 1 ? 'pessoa' : 'pessoas'}.`); setLevar(null); load(); } catch (e) { toast?.(e.message); }
-              }}>Enviar a {levar.items.filter((x) => x.checked).length}</button>}
+              }}>Enviar a {levar.items.filter((x) => x.checked).length}</BotaoVidro>}
             </div>
           </div>
         </div>

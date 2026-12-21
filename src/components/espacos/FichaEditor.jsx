@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { BotaoVidro } from '../rx/Vidro';
 import { ArrowDown, ArrowUp, BookOpen, Link2, Plus, X } from 'lucide-react';
 import { Biblioteca } from '../treino/Biblioteca';
 import { MapaCorporal } from '../treino/MapaCorporal';
@@ -73,7 +74,7 @@ export function FichaEditor({ value, onChange, escopo = 'espaco', fichaName = 'a
           );
         })}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
-          <button type="button" className="rx-btn" onClick={() => setAberta(true)}><BookOpen size={16} />Abrir biblioteca de exercícios</button>
+          <BotaoVidro type="button" onClick={() => setAberta(true)}><BookOpen size={16} />Abrir biblioteca de exercícios</BotaoVidro>
           <button type="button" className="rx-btn ghost tiny" onClick={() => onChange({ exercises: [...exercises, blank()] })}><Plus size={15} />Exercício só com nome</button>
         </div>
       </div>

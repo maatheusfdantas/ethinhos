@@ -32,7 +32,7 @@ describe('Atribuir (3 passos: destino, revisar, confirmar)', () => {
   it('mostra quem recebe (e quem já tem, adaptada) antes de confirmar', async () => {
     const done = vi.fn();
     render(<AtribuirDialog groupId="g1" onClose={() => {}} onDone={done} toast={() => {}} />);
-    await screen.findByRole('option', { name: /Força/ });
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Turma' })).toHaveTextContent(/Força/));
     fireEvent.click(screen.getByRole('button', { name: 'Revisar destinatários' }));
     const previa = await screen.findByTestId('atr-previa');
     expect(previa).toHaveTextContent('1 de 2');
@@ -46,7 +46,7 @@ describe('Atribuir (3 passos: destino, revisar, confirmar)', () => {
   });
   it('alunos selecionados: envia só para quem foi marcado', async () => {
     render(<AtribuirDialog onClose={() => {}} onDone={() => {}} toast={() => {}} />);
-    await screen.findByRole('option', { name: /Força/ });
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Turma' })).toHaveTextContent(/Força/));
     fireEvent.click(screen.getByLabelText(/Alunos selecionados/));
     expect(screen.getByRole('button', { name: 'Revisar destinatários' })).toBeDisabled();
     fireEvent.click(screen.getByLabelText(/^Bruno/));
@@ -60,7 +60,7 @@ describe('Área individual (Personal)', () => {
   it('planejamento com a ficha adaptada e registros com planejado x realizado', async () => {
     render(<ProIndividual linkId="lnk1" pro={{ model: 'personal', peopleLabel: 'Alunos' }} onBack={() => {}} toast={() => {}} />);
     expect(await screen.findByText(/adaptada para esta pessoa/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Registros' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Registros' }));
     fireEvent.click(await screen.findByRole('button', { name: /Planejado x realizado/ }));
     const dlg = await screen.findByRole('dialog');
     expect(within(dlg).getByText('2 × 8, 40 kg')).toBeInTheDocument();
@@ -68,8 +68,8 @@ describe('Área individual (Personal)', () => {
   });
   it('Nutri/Clínica não veem as abas de treino', async () => {
     render(<ProIndividual linkId="lnk1" pro={{ model: 'clinica', peopleLabel: 'Pessoas' }} onBack={() => {}} toast={() => {}} />);
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Planejamento' })).toBeNull());
-    expect(screen.queryByRole('button', { name: 'Registros' })).toBeNull();
+    await waitFor(() => expect(screen.queryByRole('radio', { name: 'Planejamento' })).toBeNull());
+    expect(screen.queryByRole('radio', { name: 'Registros' })).toBeNull();
   });
 });
 
