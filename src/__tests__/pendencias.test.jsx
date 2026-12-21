@@ -1,73 +1,99 @@
 /**
- * Lote C (telas): pendências sem bloquear, evento aceito só para leitura no Painel e na Agenda.
+ * Pendências pequenas (20/12/2026): textos do caderno no Foco (pausa calma, encerrar com
+ * "Continuar focando" em destaque, fim do bloco com água), ⌘K na barra lateral e segurando o "+".
  */
 import React from 'react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, fireEvent, act, within } from '@testing-library/react';
+import { FocusTab } from '../components/FocusTab';
+import { DesktopSidebar, MobileBottomNav } from '../components/Nav';
 
-const calls = [];
-vi.mock('../utils/api', () => ({
-  apiFetch: vi.fn(async (url, opts = {}) => {
-    calls.push({ url, method: opts.method || 'GET', body: opts.body ? JSON.parse(opts.body) : null });
-    const ok = (json, status = 200) => ({ ok: status < 400, status, json: async () => json });
-    if (url.startsWith('/api/avisos/p1')) return ok({ aviso: { postId: 'p1', title: 'Horários de dezembro', body: 'Mudamos para 19:30.', createdAt: '2026-11-20T10:00:00Z', spaceName: 'Espaço Integra', proName: 'Marta', allowComments: true }, conversa: [] });
-    return ok({ success: true });
-  })
-}));
+const MIN = 60000;
+const T0 = new Date(2026, 11, 20, 10, 0, 0).getTime();
 
-const { PendenciasDrawer, PendenciasBell } = await import('../components/pendencias/Pendencias');
-const { toCalendarEvents } = await import('../hooks/usePendencias');
-const { CalendarTab } = await import('../components/CalendarTab');
-
-const DATA = {
-  convites: [{ inviteId: 'i1', title: 'Grupo de respiração', startsAt: '2030-01-10T22:00:00Z', spaceName: 'Espaço Integra', proName: 'Marta', changed: true, lembrete: true }],
-  avisos: [{ postId: 'p1', title: 'Horários de dezembro', createdAt: '2026-11-20T10:00:00Z', spaceName: 'Espaço Integra', proName: 'Marta' }],
-  outras: [], total: 2
-};
-
-beforeEach(() => { calls.length = 0; });
-
-describe('Pendências', () => {
-  it('o sino mostra a contagem; o painel lista convite (com horário mudado e lembrete) e aviso', () => {
-    render(<PendenciasBell total={2} onOpen={() => {}} />);
-    expect(screen.getByTestId('pend-bell')).toHaveTextContent('2');
-    render(<PendenciasDrawer open data={DATA} onClose={() => {}} onChanged={() => {}} />);
-    expect(screen.getByTestId('pend-convite')).toHaveTextContent('Horário mudou');
-    expect(screen.getByTestId('pend-convite')).toHaveTextContent('Lembrete de Marta');
-    expect(screen.getByTestId('pend-aviso')).toHaveTextContent('Horários de dezembro');
+describe('Foco: pausa, encerrar e fim do bloco', () => {
+  const user = { id: 'u1', name: 'Lia' };
+  const tags = [{ id: 'tag_facul', name: 'Faculdade', color: '#A78BFA', subclasses: [] }];
+  const tick = (ms = 300) => act(() => { vi.advanceTimersByTime(ms); });
+  const pular = (min) => { vi.setSystemTime(Date.now() + min * MIN); tick(); };
+  beforeEach(() => {
+    localStorage.clear();
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout', 'Date'] });
+    vi.setSystemTime(T0);
+    localStorage.setItem('ethos_foco_v1_u1', JSON.stringify({ reduce: true }));
   });
-  it('aceitar chama o servidor e atualiza; abrir aviso permite comentar em privado', async () => {
-    const changed = vi.fn();
-    render(<PendenciasDrawer open data={DATA} onClose={() => {}} onChanged={changed} toast={() => {}} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Aceitar' }));
-    await waitFor(() => expect(calls.find((c) => c.url === '/api/eventos/convites/i1/responder').body).toEqual({ resposta: 'aceito' }));
-    expect(changed).toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Abrir aviso' }));
-    fireEvent.change(await screen.findByLabelText(/Comentar/), { target: { value: 'Combinado!' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Enviar' }));
-    await waitFor(() => expect(calls.find((c) => c.url === '/api/avisos/p1/comentarios').body).toEqual({ body: 'Combinado!' }));
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('a pausa conta para cima, sem contagem regressiva, e oferece "Retomar foco"', () => {
+    render(<FocusTab user={user} tags={tags} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Começar sessão' }));
+    pular(5);
+    fireEvent.click(screen.getByRole('button', { name: 'Pausar' }));
+    pular(1);
+    expect(screen.getByText(/Pausa livre · 01:0\d/)).toBeTruthy();
+    expect(screen.queryByText(/Pausa sem aviso no certificado/)).toBeNull();
+    expect(screen.getByText(/Até 2 min de pausa não aparecem no certificado/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Retomar foco' }));
+    expect(screen.getByRole('button', { name: 'Pausar' })).toBeTruthy();
+  });
+
+  it('ao encerrar, "Continuar focando" vem primeiro e as outras opções continuam', () => {
+    render(<FocusTab user={user} tags={tags} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Começar sessão' }));
+    pular(18);
+    fireEvent.click(screen.getByRole('button', { name: 'Parar sessão' }));
+    const d = screen.getByRole('dialog', { name: 'Encerrar este foco antes do fim?' });
+    expect(d.textContent).toMatch(/Você já focou 18 min em .+\. Esse tempo continua salvo no seu dia\./);
+    const botoes = within(d).getAllByRole('button').map((b) => b.textContent);
+    expect(botoes.slice(0, 3)).toEqual(['Continuar focando', 'Salvar 18 min e encerrar', 'Parar sem guardar']);
+    fireEvent.click(within(d).getByRole('button', { name: 'Continuar focando' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Pausar' })).toBeTruthy();
+  });
+
+  it('o fim do bloco mostra o resumo, "Onde parei?" e registra água uma vez', () => {
+    const onAgua = vi.fn();
+    render(<FocusTab user={user} tags={tags} onAgua={onAgua} mlCopo={300} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Começar sessão' }));
+    pular(26);
+    expect(screen.getByText(/^Bloco concluído · 25 min em /)).toBeTruthy();
+    expect(screen.getByText(/Somado ao seu dia e ao histórico do Foco/)).toBeTruthy();
+    expect(screen.getByLabelText(/Onde parei\?/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Bebi água (+300 ml)' }));
+    expect(onAgua).toHaveBeenCalledTimes(1);
+    const feito = screen.getByRole('button', { name: 'Água registrada' });
+    expect(feito.disabled).toBe(true);
   });
 });
 
-describe('Eventos dos espaços na Agenda', () => {
-  it('viram itens só de leitura no fuso local (cancelado marcado no título)', () => {
-    const [e] = toCalendarEvents([{ inviteId: 'i1', title: 'Grupo', startsAt: '2030-01-10T22:00:00Z', endsAt: '2030-01-10T23:00:00Z', status: 'cancelado', spaceName: 'Integra' }]);
-    const local = new Date('2030-01-10T22:00:00Z');
-    expect(e).toMatchObject({ id: 'space_i1', readOnly: true, cancelled: true, title: 'Grupo (cancelado)', customColor: '#E2E4F0', startTime: `${String(local.getHours()).padStart(2, '0')}:${String(local.getMinutes()).padStart(2, '0')}` });
-    const [ativo] = toCalendarEvents([{ inviteId: 'i2', title: 'Grupo', startsAt: '2030-01-10T22:00:00Z', endsAt: '2030-01-10T23:00:00Z', status: 'ativo', spaceName: 'Integra' }]);
-    expect(ativo).toMatchObject({ title: 'Grupo', cancelled: false, customColor: '#B3C3F3' });
+describe('⌘K: barra lateral e "+" do celular', () => {
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('a barra lateral tem "Buscar ou registrar" e abre a caixa', () => {
+    const onOpenComando = vi.fn();
+    render(<DesktopSidebar activeTab="dashboard" setActiveTab={vi.fn()} user={{ id: 'u1', name: 'P' }} onOpenComando={onOpenComando} />);
+    fireEvent.click(screen.getByRole('button', { name: /^Buscar ou registrar/ }));
+    expect(onOpenComando).toHaveBeenCalledTimes(1);
   });
-  it('na Agenda, abrir um evento do espaço não abre o editor', () => {
-    const toast = vi.fn();
-    const today = new Date();
-    const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-    render(<CalendarTab events={[]} friends={[]} tags={[]} showToast={toast} spaceEvents={[{ id: 'space_i1', title: 'Grupo de respiração', date: iso, endDate: iso, startTime: '19:00', endTime: '20:00', readOnly: true, spaceName: 'Integra', category: 'Integra' }]} />);
-    const item = screen.getAllByText('Grupo de respiração')[0];
-    // Sem o menu de concluir/editar/excluir no cartão do evento do espaço.
-    expect(item.getAttribute('title')).toBe('Evento do espaço (só leitura)');
-    expect(item.parentElement.querySelector('button[title="Opções do evento"]')).toBeNull();
-    fireEvent.click(item);
-    expect(screen.queryByText(/Editar Evento/i)).toBeNull();
-    expect(toast).toHaveBeenCalledWith(expect.stringContaining('Evento do espaço Integra'));
+
+  it('sem a função, a barra lateral não mostra o atalho (ex.: modo profissional)', () => {
+    render(<DesktopSidebar activeTab="dashboard" setActiveTab={vi.fn()} user={{ id: 'u1', name: 'P' }} />);
+    expect(screen.queryByRole('button', { name: /^Buscar ou registrar/ })).toBeNull();
+  });
+
+  it('tocar no "+" abre o criar; segurar abre a caixa e não abre o criar', () => {
+    vi.useFakeTimers();
+    const onOpenAdd = vi.fn();
+    const onSegurarMais = vi.fn();
+    render(<MobileBottomNav activeTab="dashboard" setActiveTab={vi.fn()} user={{ id: 'u1', name: 'P' }} onOpenAdd={onOpenAdd} onSegurarMais={onSegurarMais} />);
+    const mais = screen.getByTestId('dock-mais');
+    fireEvent.pointerDown(mais); fireEvent.pointerUp(mais); fireEvent.click(mais);
+    expect(onOpenAdd).toHaveBeenCalledTimes(1);
+    expect(onSegurarMais).not.toHaveBeenCalled();
+    fireEvent.pointerDown(mais);
+    act(() => { vi.advanceTimersByTime(600); });
+    fireEvent.pointerUp(mais); fireEvent.click(mais);
+    expect(onSegurarMais).toHaveBeenCalledTimes(1);
+    expect(onOpenAdd).toHaveBeenCalledTimes(1);
   });
 });

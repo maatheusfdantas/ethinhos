@@ -386,3 +386,9 @@ button.rf-missions .dot, .rf-missions button.dot { cursor: pointer; }
 .rf-captura-form { display: flex; gap: 8px; width: min(100%, 460px); }
 .rf-captura-form input { flex: 1; min-width: 0; min-height: 46px; padding: 0 14px; border-radius: 13px; border: 1px solid var(--rx-line); background: var(--rx-surface, transparent); color: inherit; font: 500 15px var(--rx-font); }
 .rf-captura-status { min-height: 18px; margin: 0; font-size: 13px; color: var(--rx-ink-3, inherit); text-align: center; }
+
+/* Pendências (20/12/2026, caderno): fim do bloco com status calmo e água a um toque */
+.rf-done-status { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rf-done-status svg { flex: none; color: var(--rx-m-habitos, #16A34A); }
+.rf-agua { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; }
+.rf-agua svg { color: var(--rx-m-agua, #0EA5E9); }

@@ -113,7 +113,7 @@ describe('FocusTab com planta', () => {
     pular(9);
     expect(estagio(container)).toBe('florida');
     expect(onFocusComplete).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('Sessão concluída')).toBeTruthy();
+    expect(screen.getByText(/^Bloco concluído · 25 min/)).toBeTruthy();
     const salvo = JSON.parse(localStorage.getItem('ethos_foco_v1_u1'));
     expect(salvo.sessions[0]).toMatchObject({ mins: 25, full: true, plant: { especie: 'lirio-lunar', estagio: 'florida' } });
     expect(localStorage.getItem('ethos_foco_sessao_v1_u1')).toBeNull();
@@ -144,11 +144,11 @@ describe('FocusTab com planta', () => {
     expect(container.querySelector('.rf-planta').dataset.sway).toBe('pause');
     pular(5);
     expect(screen.getByRole('timer').textContent).toBe('15:00');
-    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Retomar foco' }));
     fireEvent.click(screen.getByRole('button', { name: 'Parar sessão' }));
     const d = screen.getByRole('dialog');
     expect(d.textContent).toMatch(/faz ela murchar/);
-    fireEvent.click(within(d).getByRole('button', { name: /Guardar 10 min/ }));
+    fireEvent.click(within(d).getByRole('button', { name: /Salvar 10 min e encerrar/ }));
     expect(estagio(container)).toBe('muda');
     expect(screen.getByText(/A planta ficou no estágio muda/)).toBeTruthy();
     expect(JSON.parse(localStorage.getItem('ethos_foco_v1_u1')).sessions[0]).toMatchObject({ full: false, mins: 10, plant: { estagio: 'muda' } });

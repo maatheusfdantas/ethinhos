@@ -707,6 +707,7 @@ export function App() {
     <div className="rx-root">
       <div key={`boot-${bootKey}`} className="rx-app">
         <DesktopSidebar
+          onOpenComando={proMode ? undefined : () => setComandoAberto(true)}
           activeTab={activeTab}
           setActiveTab={(t) => requestLeave(() => setActiveTab(t))}
           onOpenAdd={() => handleOpenAdd(activeTab === 'habits' ? 'habit' : 'event')}
@@ -1005,6 +1006,8 @@ export function App() {
                   onTriggerSharedPomodoro={(info) => setSharedPomodoroAlert({ active: true, ...info })}
                   onFocusComplete={handleFocusComplete}
                   setUser={setUser}
+                  onAgua={handleQuickWater}
+                  mlCopo={health?.glassMl || 250}
                 />
               )
             )}
@@ -1092,6 +1095,7 @@ export function App() {
           activeTab={activeTab}
           setActiveTab={(t) => requestLeave(() => setActiveTab(t))}
           onOpenAdd={() => setShowAcoes(true)}
+          onSegurarMais={proMode ? undefined : () => setComandoAberto(true)}
           isAdmin={isAdmin}
           userPermissions={permissions}
           user={user}

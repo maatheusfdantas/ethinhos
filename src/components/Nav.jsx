@@ -2,11 +2,9 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import { lerMenuRecolhido, salvarMenuRecolhido } from './rx/tema';
 import { corModulo } from './rx/modulos';
 import { IconeRelevo } from './rx/IconeRelevo';
+import { atalhoTexto } from './rx/CaixaComando';
 import '../styles/espacos.css';
-import {
-  User, LayoutGrid, Calendar, TrendingUp, Plus, Settings, LogOut, ShieldAlert, Timer,
-  Dumbbell, Users, CheckCircle2, ShieldOff, LifeBuoy, Menu, StickyNote, Building2, Ticket, ClipboardList, Utensils, ChevronsLeft
-} from 'lucide-react';
+import { User, LayoutGrid, Calendar, TrendingUp, Plus, Settings, LogOut, ShieldAlert, Timer, Dumbbell, Users, CheckCircle2, ShieldOff, LifeBuoy, Menu, StickyNote, Building2, Ticket, ClipboardList, Utensils, ChevronsLeft, Search } from 'lucide-react';
 
 /**
  * Navegação (direção roxo + azul). Mesmas exportações e props de antes.
@@ -109,7 +107,8 @@ export function DesktopSidebar({
   pro = null,
   proMode = false,
   onToggleProMode,
-  hasMealPlan = false
+  hasMealPlan = false,
+  onOpenComando
 }) {
   const inSpace = Boolean(proMode && pro?.status === 'ativo');
   const modules = inSpace ? proModules(pro) : buildModules(user, userPermissions, { hasMealPlan });
@@ -162,6 +161,15 @@ export function DesktopSidebar({
       </div>
 
       <ContextSwitch pro={pro} proMode={inSpace} onToggleProMode={onToggleProMode} />
+
+      {/* Pendências (20/12/2026): a caixa ⌘K a um clique em qualquer tela do computador */}
+      {onOpenComando && !inSpace && (
+        <button type="button" className="rx-nav-btn rx-side-cmdk" onClick={onOpenComando} title={mini ? `Buscar ou registrar (${atalhoTexto()})` : undefined} aria-label={`Buscar ou registrar (${atalhoTexto()})`}>
+          <span className="rx-tile"><Search className="rx-i" strokeWidth={1.9} /></span>
+          <span className="lbl">Buscar ou registrar</span>
+          <kbd className="lbl">{atalhoTexto()}</kbd>
+        </button>
+      )}
 
       <nav className="rx-nav" aria-label="Módulos">
         {groups.map((g) => (
@@ -255,9 +263,19 @@ export function MobileBottomNav({
   pro = null,
   proMode = false,
   onToggleProMode,
-  hasMealPlan = false
+  hasMealPlan = false,
+  onSegurarMais
 }) {
   const [open, setOpen] = useState(false);
+  // Pendências (20/12/2026, caderno): segurar o "+" abre a caixa de comando; um toque continua abrindo o "+".
+  const segurar = useRef({ t: null, usado: false });
+  const inicioSegurar = () => {
+    if (!onSegurarMais) return;
+    segurar.current.usado = false;
+    clearTimeout(segurar.current.t);
+    segurar.current.t = setTimeout(() => { segurar.current.usado = true; onSegurarMais(); }, 500);
+  };
+  const fimSegurar = () => clearTimeout(segurar.current.t);
   const inSpace = Boolean(proMode && pro?.status === 'ativo');
   const modules = inSpace ? proModules(pro) : buildModules(user, userPermissions, { hasMealPlan });
   const go = (id) => { setActiveTab(id); setOpen(false); };
@@ -285,7 +303,19 @@ export function MobileBottomNav({
         <nav className="rx-tabbar" aria-label="Navegação">
           {tab('dashboard', 'Painel', LayoutGrid)}
           {modules.some((m) => m.id === 'habits') ? tab('habits', 'Hábitos', CheckCircle2) : tab('calendar', 'Agenda', Calendar)}
-          <button type="button" className="fab" aria-label="Criar ou registrar" onClick={() => onOpenAdd?.()} data-testid="dock-mais">
+          <button
+            type="button"
+            className="fab"
+            aria-label="Criar ou registrar"
+            title={onSegurarMais ? 'Toque para criar. Segure para buscar ou registrar.' : undefined}
+            onClick={() => { if (segurar.current.usado) { segurar.current.usado = false; return; } onOpenAdd?.(); }}
+            onPointerDown={inicioSegurar}
+            onPointerUp={fimSegurar}
+            onPointerLeave={fimSegurar}
+            onPointerCancel={fimSegurar}
+            onContextMenu={(e) => { if (onSegurarMais) e.preventDefault(); }}
+            data-testid="dock-mais"
+          >
             <span className="c"><Plus className="rx-i" strokeWidth={2.2} /></span>
             <span>Novo</span>
           </button>

@@ -4113,3 +4113,14 @@
 .cx-lista li.sel svg { color: var(--rx-violet); }
 .cx-rodape { margin: 0; padding: 10px 16px; border-top: 1px solid var(--rx-line); font-size: 12.5px; color: var(--rx-ink-3); }
 :root body .cx-caixa .cx-campo input, :root body .cx-caixa .cx-campo input:focus, :root body .cx-caixa .cx-campo input:focus-visible { border: 0; box-shadow: none; outline: none; background: transparent; }
+
+/* Pendências (20/12/2026): atalho da caixa ⌘K na barra lateral, em todas as telas do computador */
+.rx-side .rx-side-cmdk { margin: 4px 0 6px; border: 1px solid var(--rx-line); }
+.rx-side .rx-side-cmdk .lbl:not(kbd) { flex: 1; text-align: left; color: var(--rx-ink-2); }
+.rx-side .rx-side-cmdk kbd {
+  flex: none; font: 600 11.5px var(--rx-font); padding: 2px 6px; border-radius: 6px;
+  border: 1px solid var(--rx-line-2); color: var(--rx-ink-3); background: var(--rx-wash);
+}
+:root[data-ui] body.rx-body .rx-side .rx-side-cmdk .rx-tile { background: transparent; box-shadow: none; color: var(--rx-ink-2); }
+:root[data-ui] body.rx-body .rx-side .rx-side-cmdk .rx-tile svg { color: var(--rx-ink-2); }
+.rx-side.mini .rx-side-cmdk { border-color: transparent; }

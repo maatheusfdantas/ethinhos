@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { X, Download, Lock, ShieldAlert, Trophy, Clock, MessageSquarePlus } from 'lucide-react';
+import { X, Download, Lock, ShieldAlert, Trophy, Clock, MessageSquarePlus, Droplets, Check } from 'lucide-react';
 import { NOTE_MAX, loadNotes, persistNotes } from '../utils/postits';
 import '../styles/foco.css';
 import {
@@ -151,7 +151,9 @@ export function FocusTab({
   syncedFocusRequest,
   onLogSubclassEffort,
   onFocusComplete,
-  setUser
+  setUser,
+  onAgua,
+  mlCopo = 250
 }) {
   const userId = user?.id || 'anon';
   // Sessão em andamento guardada no navegador: volta igual depois de trocar de tela ou recarregar.
@@ -238,7 +240,10 @@ export function FocusTab({
   }, [userId]);
   const total = sess ? sess.duracaoMs / 1000 : mins * 60;
   const left = sess ? restanteMs(sess, agora) / 1000 : mins * 60;
-  const pauseLeft = sess ? Math.max(0, MAX_PAUSE_SECONDS - pausaUsadaMs(sess, agora) / 1000) : MAX_PAUSE_SECONDS;
+  // Pendências (20/12/2026, caderno): na pausa, contador crescente e calmo em vez de contagem regressiva.
+  // A regra do certificado (até 2 min de pausa) continua igual; só deixou de ser um relógio de ameaça.
+  const pausaTotal = sess ? pausaUsadaMs(sess, agora) / 1000 : 0;
+  const [aguaFoco, setAguaFoco] = useState(false);
   const resetFlagKey = `ethos_foco_total_reset_${userId}`;
   const [focoTotalResetMsg, setFocoTotalResetMsg] = useState(() => {
     try {
@@ -340,7 +345,7 @@ export function FocusTab({
     apply({ ...r, events: eventosComDesbloqueio });
     setLast({ ...sessionInfo, id: r.state.sessions[0].id, full: true, plant });
     if (atual) gravar(pausar(atual, n), false); // congela em 00:00; não fica guardada
-    setAgora(n); setNote(''); setPhase('done'); setGlow((x) => x + 1);
+    setAgora(n); setNote(''); setAguaFoco(false); setPhase('done'); setGlow((x) => x + 1);
     burst(r.cycleClosed ? 'cycle' : 'done');
   };
   const finishBreak = (early) => {
@@ -433,7 +438,7 @@ export function FocusTab({
     const r = apply(recordSession(g, { subject, mins: done, full: false, plant }));
     setLast({ subject, durationMins: done, id: r.state.sessions[0].id, full: false, plant });
     if (atual) gravar(atual, false); // fica congelada onde parou (a planta também)
-    setNote(''); setPhase('done');
+    setNote(''); setAguaFoco(false); setPhase('done');
   };
   const stopDrop = () => {
     const atual = sessRef.current;
@@ -971,12 +976,12 @@ export function FocusTab({
                       <span><b>Modo Foco Total ativo:</b> permaneça nesta aba até o fim ou a sessão será resetada.</span>
                     </div>
                   )}
-                  <p className="rf-text">{phase === 'paused' ? 'Pausado. Continue quando puder.' : 'Celular longe, uma coisa de cada vez.'}</p>
+                  <p className="rf-text">{phase === 'paused' ? <><b>Pausa livre · {fmt(pausaTotal)}</b>. Beba água e volte quando puder.</> : 'Celular longe, uma coisa de cada vez.'}</p>
                   <div className="rf-btns">
-                    {phase === 'paused' ? <button type="button" className="rf-btn" onClick={resume}>Continuar</button> : <button type="button" className="rf-btn ghost" onClick={pause}>Pausar</button>}
-                    <button type="button" className="rf-btn ghost" onClick={askStop}>Parar sessão</button>
+                    {phase === 'paused' ? <button type="button" className="rf-btn" onClick={resume}>Retomar foco</button> : <button type="button" className="rf-btn ghost" onClick={pause}>Pausar</button>}
+                    <button type="button" className={phase === 'paused' ? 'rf-btn link' : 'rf-btn ghost'} onClick={askStop}>{phase === 'paused' ? 'Encerrar' : 'Parar sessão'}</button>
                   </div>
-                  <p className="rf-hint">{phase === 'paused' ? `Pausa sem aviso no certificado: ${fmt(pauseLeft)}.` : 'Precisou parar? O tempo focado fica no seu histórico.'}</p>
+                  <p className="rf-hint">{phase === 'paused' ? `Até ${MAX_PAUSE_SECONDS / 60} min de pausa não aparecem no certificado. O tempo focado já está guardado.` : 'Precisou parar? O tempo focado fica no seu histórico.'}</p>
                   <CapturaDoFoco user={user} setUser={setUser} assunto={subject} />
                 </>
               )}
@@ -984,14 +989,19 @@ export function FocusTab({
               {phase === 'done' && last && (
                 <>
                   <div>
-                    <h3 className="rf-done-title">{last.full ? 'Sessão concluída' : 'Tempo guardado'}</h3>
-                    <p className="rf-text">{last.durationMins} min em {last.subject}{last.full ? (!simple && <span className="rf-reward"> · +{FOCO.session} de Foco</span>) : '. Volte quando der.'}</p>
+                    <h3 className="rf-done-title">{last.full ? `Bloco concluído · ${last.durationMins} min em ${last.subject}` : `Tempo guardado · ${last.durationMins} min em ${last.subject}`}</h3>
+                    <p className="rf-text rf-done-status"><Check size={15} aria-hidden="true" />Somado ao seu dia e ao histórico do Foco.{last.full ? (!simple && <span className="rf-reward"> +{FOCO.session} de Foco.</span>) : ' Volte quando der.'}</p>
                   </div>
+                  {onAgua && (
+                    <button type="button" className="rf-btn ghost rf-agua" disabled={aguaFoco} onClick={() => { onAgua(); setAguaFoco(true); }}>
+                      <Droplets size={16} aria-hidden="true" />{aguaFoco ? 'Água registrada' : `Bebi água (+${mlCopo} ml)`}
+                    </button>
+                  )}
                   {!simple && (
                     <div className="rf-field">
-                      <label htmlFor="rfNote" className="lbl">O que avançou? <span className="opt">(opcional)</span></label>
+                      <label htmlFor="rfNote" className="lbl">Onde parei? <span className="opt">(opcional)</span></label>
                       <div className="rf-row">
-                        <input id="rfNote" className="rf-input" maxLength={120} placeholder="Ex.: resolvi 6 de 10 exercícios" value={lastNote || note} onChange={(e) => setNote(e.target.value)} disabled={!!lastNote} />
+                        <input id="rfNote" className="rf-input" maxLength={120} placeholder="Ex.: questão 14 da lista" value={lastNote || note} onChange={(e) => setNote(e.target.value)} disabled={!!lastNote} />
                         <button type="button" className="rf-btn ghost" disabled={!note.trim() || !!lastNote} onClick={() => apply(addNote(g, last.id, note))}>{lastNote ? 'Salvo' : 'Salvar'}</button>
                       </div>
                     </div>
@@ -1315,12 +1325,13 @@ export function FocusTab({
       {stopAsk && (
         <div className="rx-overlay" onClick={stopBack}>
           <div className="rx-dialog" role="dialog" aria-modal="true" aria-labelledby="rfStop" onClick={(e) => e.stopPropagation()}>
-            <h2 id="rfStop">Parar a sessão?</h2>
-            <p>{stopAsk.done > 0 ? `Você focou ${stopAsk.done} min. Esse tempo fica no seu histórico e você não perde nada do que já conquistou.` : 'Ainda não deu um minuto. Nada é perdido se você parar.'}</p>
+            <h2 id="rfStop">Encerrar este foco antes do fim?</h2>
+            <p>{stopAsk.done > 0 ? `Você já focou ${stopAsk.done} min em ${subject}. Esse tempo continua salvo no seu dia.` : 'Ainda não deu um minuto. Nada é perdido se você parar.'}</p>
             <div className="rf-btns col">
-              {stopAsk.done > 0 && <button type="button" className="rf-btn" onClick={stopKeep}>Guardar {stopAsk.done} min e parar</button>}
-              <button type="button" className="rf-btn ghost" onClick={stopDrop}>{stopAsk.done > 0 ? 'Parar sem guardar' : 'Parar'}</button>
-              <button type="button" className="rf-btn ghost" autoFocus onClick={stopBack}>Continuar focando</button>
+              {/* Pendências (20/12/2026, caderno): continuar fica em destaque; encerrar vem abaixo, neutro */}
+              <button type="button" className="rf-btn" autoFocus onClick={stopBack}>Continuar focando</button>
+              {stopAsk.done > 0 && <button type="button" className="rf-btn ghost" onClick={stopKeep}>Salvar {stopAsk.done} min e encerrar</button>}
+              <button type="button" className={stopAsk.done > 0 ? 'rf-btn link' : 'rf-btn ghost'} onClick={stopDrop}>{stopAsk.done > 0 ? 'Parar sem guardar' : 'Parar'}</button>
               {plantaOn && estagio !== especie.estagios[0] && <p className="rf-hint">Guardar deixa a planta onde chegou. Parar sem guardar faz ela murchar.</p>}
             </div>
           </div>
