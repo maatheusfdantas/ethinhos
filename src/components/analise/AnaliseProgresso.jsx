@@ -187,7 +187,7 @@ export function AnaliseProgresso({ user, habits = [], health = {}, events = [], 
             <ul className="an-rank">
               {A.habitos.map((h) => (
                 <li key={h.id}>
-                  <div className="nm"><b>{h.nome}</b><span>{h.cat ? `${h.cat} · ` : ''}{h.f} de {h.t} dias{A.top && A.low && h.id === A.top.id && <i className="an-tag top">mais firme</i>}{A.top && A.low && h.id === A.low.id && A.low.pc < A.top.pc && <i className="an-tag low">mais difícil</i>}</span></div>
+                  <div className="nm"><b>{h.nome}</b><span>{h.cat ? `${h.cat} · ` : ''}{h.f} de {h.t} dias{A.top && A.low && A.topIds.includes(h.id) && <i className="an-tag top">mais firme</i>}{A.lowIds.includes(h.id) && <i className="an-tag low">mais difícil</i>}</span></div>
                   <div className="an-bar" style={{ '--c': 'var(--rx-m-habitos)' }}><i style={{ width: `${h.pc}%` }} /></div>
                   <span className="pc">{h.pc}%</span>
                 </li>

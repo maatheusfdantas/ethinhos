@@ -14,6 +14,24 @@ export const isoDia = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(
 export const deIso = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 export const dataBR = (s) => `${s.slice(8, 10)}/${s.slice(5, 7)}`;
 export const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+/** "a", "a e b", "a, b e c". */
+export const juntarNomes = (xs) => (xs.length <= 1 ? (xs[0] || '') : `${xs.slice(0, -1).join(', ')} e ${xs[xs.length - 1]}`);
+
+/** "às terças", "aos sábados". */
+export const nosDias = (k) => `${k === 0 || k === 6 ? 'aos' : 'às'} ${DIAS_SEM_LONGO[k]}s`;
+
+/** Quanto um hábito foi feito em cada dia da semana (só dias em que ele estava previsto). */
+export function habitoPorDiaDaSemana(dias, id) {
+  const out = DIAS_SEM_LONGO.map((nome, k) => ({ k, nome, f: 0, t: 0 }));
+  for (const d of dias) {
+    const h = (d.habits || []).find((x) => x.id === id);
+    if (!h) continue;
+    const x = out[deIso(d.date).getDay()];
+    x.t++; if (h.f) x.f++;
+  }
+  return out.map((x) => ({ ...x, v: x.t ? pct(x.f, x.t) : null }));
+}
+
 export const decimal = (n, casas = 1) => String(Number(n).toFixed(casas)).replace('.', ',');
 
 /** Datas (AAAA-MM-DD) dos últimos `n` dias terminando em `hoje`, da mais antiga para a mais nova. */
@@ -240,16 +258,29 @@ export function montarAnalise({ porData, hoje, n, focoLocal = {}, focoSessoesLis
   const firmes = habitos.filter((h) => h.t >= MIN_DIAS);
   const top = firmes[0] || null;
   const low = firmes.length > 1 ? firmes[firmes.length - 1] : null;
+  // Empates contam (auditoria de 21/12/2026): todos os que têm a mesma porcentagem ganham a mesma marca.
+  const topIds = top ? firmes.filter((h) => h.pc === top.pc).map((h) => h.id) : [];
+  const lowIds = low && top && low.pc < top.pc ? firmes.filter((h) => h.pc === low.pc).map((h) => h.id) : [];
+  const nomesDe = (ids) => juntarNomes(firmes.filter((h) => ids.includes(h.id)).map((h) => h.nome));
+  // Fim de semana: só culpa o dia que de fato fica 10 pontos abaixo dos dias úteis.
+  const fdsFracos = util != null ? [6, 0].filter((k) => diaSem[k].n > 0 && diaSem[k].v != null && diaSem[k].v <= util - 10) : [];
+  const textoFds = fdsFracos.length === 2 ? ' Os fins de semana puxam a média para baixo.' : fdsFracos.length === 1 ? ` O ${DIAS_SEM_LONGO[fdsFracos[0]]} puxa a média para baixo.` : '';
+  // Sugestão pelo próprio hábito: em que dia ele costuma ser feito e em que dia falha (com 2+ registros no dia).
+  const diasDoLow = low ? habitoPorDiaDaSemana(diasHab, low.id).filter((x) => x.t >= 2) : [];
+  const forteLow = diasDoLow.length > 1 ? diasDoLow.reduce((a, b) => (b.v > a.v ? b : a)) : null;
+  const fracoLow = diasDoLow.length > 1 ? diasDoLow.reduce((a, b) => (b.v < a.v ? b : a)) : null;
+  const sugLow = low && low.pc < 50 && forteLow && fracoLow && forteLow.k !== fracoLow.k && forteLow.v - fracoLow.v >= 34
+    ? `“${low.nome}” costuma ser feito ${nosDias(forteLow.k)} e falha mais ${nosDias(fracoLow.k)}. Um lembrete ${nosDias(fracoLow.k)} pode ajudar.`
+    : null;
   const notas = pouco ? null : {
-    bem: top ? `${top.nome}: feito em ${top.f} de ${top.t} dias (${top.pc}%).${diasAgua.length && naMeta / diasAgua.length >= 0.5 ? ` Água na meta em ${naMeta} de ${diasAgua.length} dias.` : ''}` : null,
-    atencao: low && low.pc < 80 ? `${low.nome}: feito em ${low.f} de ${low.t} dias (${low.pc}%).${fds != null && util != null && fds <= util - 10 ? ' Os fins de semana puxam a média para baixo.' : ''}` : (delta != null && delta < 0 ? `A consistência caiu ${-delta} pontos em relação aos ${n} dias anteriores.` : null),
-    sugestao: low && low.pc < 50 && melhorDia && piorDia && melhorDia.v - piorDia.v >= 15
-      ? `Experimente deixar “${low.nome}” para os dias em que você costuma cumprir mais, como ${DIAS_SEM_LONGO[melhorDia.k]}.`
-      : diasAgua.length >= MIN_DIAS && naMeta / diasAgua.length < 0.5
+    bem: top ? `${topIds.length > 1 ? `${nomesDe(topIds)}: feitos em ${top.pc}% dos dias registrados.` : `${top.nome}: feito em ${top.f} de ${top.t} dias (${top.pc}%).`}${diasAgua.length && naMeta / diasAgua.length >= 0.5 ? ` Água na meta em ${naMeta} de ${diasAgua.length} dias.` : ''}` : null,
+    atencao: low && low.pc < 80 ? `${lowIds.length > 1 ? `${nomesDe(lowIds)}: feitos em ${low.pc}% dos dias registrados.` : `${low.nome}: feito em ${low.f} de ${low.t} dias (${low.pc}%).`}${textoFds}` : (delta != null && delta < 0 ? `A consistência caiu ${-delta} pontos em relação aos ${n} dias anteriores.` : null),
+    sugestao: sugLow
+      || (diasAgua.length >= MIN_DIAS && naMeta / diasAgua.length < 0.5
         ? `A água ficou na meta em ${naMeta} de ${diasAgua.length} dias. Registrar o primeiro copo logo ao acordar ajuda a começar.`
         : delta != null && delta < 0
           ? 'Veja se há hábitos demais para o mesmo dia: menos itens, feitos todo dia, sobem a consistência.'
-          : seq.atual > 0 ? `Sua sequência está em ${seq.atual} ${seq.atual === 1 ? 'dia' : 'dias'}. Cumprir 80% hoje mantém o ritmo.` : 'Cumprir 80% dos hábitos hoje começa uma sequência nova.'
+          : seq.atual > 0 ? `Sua sequência está em ${seq.atual} ${seq.atual === 1 ? 'dia' : 'dias'}. Cumprir 80% hoje mantém o ritmo.` : 'Cumprir 80% dos hábitos hoje começa uma sequência nova.')
   };
   let frase;
   if (pouco) frase = null;
@@ -257,11 +288,15 @@ export function montarAnalise({ porData, hoje, n, focoLocal = {}, focoSessoesLis
     frase = `Nos últimos ${n} dias você cumpriu ${c}% dos hábitos previstos`;
     if (delta != null) frase += delta === 0 ? `, igual aos ${n} dias anteriores` : `, ${Math.abs(delta)} ${Math.abs(delta) === 1 ? 'ponto' : 'pontos'} ${delta > 0 ? 'acima' : 'abaixo'} dos ${n} dias anteriores`;
     frase += '.';
-    if (melhorDia && piorDia && melhorDia.k !== piorDia.k && melhorDia.v !== piorDia.v) frase += ` Seu dia mais forte é ${DIAS_SEM_LONGO[melhorDia.k]}; o mais fraco, ${DIAS_SEM_LONGO[piorDia.k]}.`;
+    if (melhorDia && piorDia && melhorDia.k !== piorDia.k && melhorDia.v !== piorDia.v) {
+      const fortes = comDado.filter((x) => x.v === melhorDia.v).map((x) => DIAS_SEM_LONGO[x.k]);
+      const fracos = comDado.filter((x) => x.v === piorDia.v).map((x) => DIAS_SEM_LONGO[x.k]);
+      frase += ` ${fortes.length > 1 ? `Seus dias mais fortes são ${juntarNomes(fortes)}` : `Seu dia mais forte é ${fortes[0]}`}; ${fracos.length > 1 ? `os mais fracos, ${juntarNomes(fracos)}` : `o mais fraco, ${fracos[0]}`}.`;
+    }
   }
 
   return {
-    datas, dias, diasHab, registrados: dias.length, pouco, c, delta, seq, diasMinimos, diasFolga, habitos, top, low, categorias, diaSem, melhorDia, piorDia, sem8,
+    datas, dias, diasHab, registrados: dias.length, pouco, c, delta, seq, diasMinimos, diasFolga, habitos, top, low, topIds, lowIds, categorias, diaSem, melhorDia, piorDia, sem8,
     fds, util, diasPerfeitos, totalHabitosFeitos, mediaHabitosDia,
     agua, diasAgua, mediaAgua, totalLitrosAgua, naMeta, metaAgua, noites, mediaSono, noitesIdeais, varDeitar,
     foco, focoTot, focoDias, mediaFocoDia, melhorDiaFoco, focoSessoes,
