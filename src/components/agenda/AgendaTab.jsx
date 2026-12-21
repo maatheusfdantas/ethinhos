@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AbasVidro, BotaoVidro, SelectVidro } from '../rx/Vidro';
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from 'framer-motion';
 import { Check, ChevronLeft, ChevronRight, Download, Dumbbell, Edit2, Plus, Repeat, Trash2, Video, X } from 'lucide-react';
 import { baixarIcs } from '../../utils/ics';
@@ -358,10 +359,8 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
               <h2>{titulo}</h2>
             </div>
             <div className="ag-bar-right">
-              <div className="tl-seg" role="group" aria-label="Visualização">
-                {[['day', 'Dia'], ['week', 'Semana'], ['month', 'Mês']].map(([k, l]) => <button key={k} type="button" aria-pressed={view === k} onClick={() => setView(k)}>{l}</button>)}
-              </div>
-              <button type="button" className="rx-btn tiny ag-novo" onClick={() => novo(sel)}><Plus size={15} />Novo evento</button>
+              <AbasVidro rotulo="Visualização" valor={view} aoMudar={setView} opcoes={[{ valor: 'day', rotulo: 'Dia' }, { valor: 'week', rotulo: 'Semana' }, { valor: 'month', rotulo: 'Mês' }]} />
+              <BotaoVidro type="button" pequeno className="ag-novo" onClick={() => novo(sel)}><Plus size={15} />Novo evento</BotaoVidro>
             </div>
           </div>
 
@@ -449,7 +448,7 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
                   <button type="button" className="es-switch" role="switch" aria-checked={!form.allDay} aria-label="Atribuir horário" onClick={() => setForm({ ...form, allDay: !form.allDay })}><span className="knob" aria-hidden="true" />Atribuir horário</button>
                 </div>
                 <div className="es-field"><label htmlFor="ag-l">Local <span className="rx-sub">(opcional)</span></label><input id="ag-l" className="es-input" placeholder="Ex.: Sala 204" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} /></div>
-                <div className="es-field"><label htmlFor="ag-r">Lembrete</label><select id="ag-r" className="es-input" value={form.reminder} onChange={(e) => setForm({ ...form, reminder: e.target.value })}>{LEMBRETES.map((l) => <option key={l} value={l}>{l}</option>)}</select></div>
+                <div className="es-field"><SelectVidro rotulo="Lembrete" valor={form.reminder} aoMudar={(v) => setForm({ ...form, reminder: v })} opcoes={LEMBRETES} /></div>
                 <div className="es-field full"><label htmlFor="ag-x">Descrição <span className="rx-sub">(opcional)</span></label><input id="ag-x" className="es-input" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
                 <div className="es-field full"><span className="lbl">Categoria</span>
                   {categorias.length === 0 && <p className="rx-sub" data-testid="cal-sem-categoria" style={{ margin: 0 }}>Você ainda não tem categorias. O evento fica sem categoria; crie uma em “Nova categoria” no menu.</p>}
@@ -467,7 +466,7 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
               </div>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
                 <button type="button" className="rx-btn ghost" onClick={fechar}>Cancelar</button>
-                <button type="submit" className="rx-btn" disabled={!form.title.trim()}>Salvar evento</button>
+                <BotaoVidro type="submit" disabled={!form.title.trim()}>Salvar evento</BotaoVidro>
               </div>
             </motion.form>
           </motion.div>
@@ -481,7 +480,7 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
             <p>{apagar.repeat && apagar.repeat !== 'Nunca' ? `Este evento se repete (${apagar.repeat}). Todas as datas serão removidas.` : 'O evento sai da sua agenda.'}</p>
             <div className="opts" style={{ justifyContent: 'flex-end' }}>
               <button type="button" className="rx-btn ghost" onClick={() => setApagar(null)}>Cancelar</button>
-              <button type="button" className="rx-btn" onClick={excluir}>Excluir</button>
+              <BotaoVidro type="button" onClick={excluir}>Excluir</BotaoVidro>
             </div>
           </div>
         </div>

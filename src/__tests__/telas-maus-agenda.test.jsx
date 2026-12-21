@@ -183,7 +183,7 @@ describe('Agenda: mês em blocos e próximos em cartões (proposta 11)', () => {
 
   it('dia com até 2 eventos mostra título e horário; com mais, o primeiro e pontos para o resto', () => {
     const { container, rerender } = render(<AgendaTab events={[ev('e1', 'Inglês', '08:00'), ev('e2', 'Revisão', '09:00')]} tags={[{ name: 'Estudo', color: '#A78BFA' }]} showToast={vi.fn()} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Mês' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Mês' }));
     let dia = container.querySelector('.ag-day.today');
     expect([...dia.querySelectorAll('.ag-tick b')].map((b) => b.textContent)).toEqual(['Inglês', 'Revisão']);
     expect(dia.querySelector('.ag-tick small').textContent).toBe('08:00');

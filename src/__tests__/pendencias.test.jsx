@@ -126,7 +126,7 @@ describe('pontas antes de publicar (20/12/2026)', () => {
       { id: 'w2', name: 'Treino B', scheduledDays: [hoje.getDay()], scheduledTime: '23:59', exercises: [] }
     ];
     render(<AgendaTab user={{ id: 'u1' }} events={[]} workouts={workouts} showToast={vi.fn()} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Dia' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Dia' }));
     await screen.findByText('Treino feito');
     const fichas = screen.getAllByTestId('ag-ficha');
     expect(fichas[0].className).toContain('done');

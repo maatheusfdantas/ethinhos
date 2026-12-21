@@ -4168,3 +4168,14 @@
   :root[data-ui="v6"] body.rx-body .hlp-dialog { padding-inline: 14px; }
   :root[data-ui="v6"] body.rx-body .hlp-glass-tabs [role="radio"] { padding-inline: 4px; font-size: 12.5px; }
 }
+
+/* Peças de vidro de todas as telas (rx/Vidro.jsx, 21/12/2026), no padrão aprovado na Ajuda */
+:root[data-ui="v6"] body.rx-body .rx-vidro-select { width: 100%; }
+:root[data-ui="v6"] body.rx-body .rx-vidro-select > :first-child { font-size: 14px; font-weight: 560; color: var(--rx-ink-2); }
+:root[data-ui="v6"] body.rx-body .rx-vidro-select button > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; text-align: left; }
+:root[data-ui="v6"] body.rx-body .rx-vidro-abas [role="radio"] { gap: 7px; }
+:root[data-ui="v6"] body.rx-body .rx-vidro-abas.larga { display: flex; width: 100%; }
+:root[data-ui="v6"] body.rx-body .rx-vidro-abas.larga [role="radio"] { flex: 1 1 0; min-width: 0; }
+@media (max-width: 520px) {
+  :root[data-ui="v6"] body.rx-body .rx-vidro-abas [role="radio"] { padding-inline: 8px; }
+}
