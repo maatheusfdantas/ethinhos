@@ -154,17 +154,17 @@ describe('Perfil (tela nova)', () => {
     await waitFor(() => expect(onUpdateUser).toHaveBeenCalledWith(expect.objectContaining({ weight: 80 })));
   });
 
-  it('Central de Ajuda & Suporte segue o sistema visual do Ethos e renderiza destaques do Guia Rápido sem falhas', () => {
+  it('Ajuda segue o sistema visual do Ethos e renderiza destaques do Guia Rápido sem falhas', () => {
     render(<SupportModal isOpen onClose={vi.fn()} user={user} showToast={vi.fn()} />);
     const modal = screen.getByTestId('support-modal');
     expect(modal.className).toMatch(/rx-dialog/);
     expect(modal.className).toMatch(/hlp-dialog/);
 
     // Navega para o Guia Rápido e verifica destaques formatados
-    fireEvent.click(within(modal).getByRole('tab', { name: /Guia Rápido/i }));
+    fireEvent.click(within(modal).getByRole('radio', { name: /Guia rápido/i }));
     const guide = screen.getByTestId('support-guide-section');
     expect(guide.textContent).toMatch(/35 ml \/ kg/);
-    expect(guide.textContent).toMatch(/Saúde e Hidratação Diária/);
+    expect(guide.textContent).toMatch(/Saúde e hidratação/);
     expect(guide.querySelectorAll('.hlp-highlight').length).toBeGreaterThanOrEqual(3);
   });
 

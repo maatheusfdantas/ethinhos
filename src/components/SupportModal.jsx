@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { SupportAccessPanel } from './support/SupportAccessPanel';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
+import { GlassSelect } from '@/components/liquid-glass/glass-select';
 import {
   LifeBuoy,
   Send,
@@ -18,22 +20,22 @@ import {
 } from 'lucide-react';
 
 const TICKET_CATEGORIES = [
-  { id: 'bug', label: 'Bug / Erro no Sistema', desc: 'Falhas de interface ou sincronização', icon: Bug, color: 'var(--rx-bad)' },
-  { id: 'duvida', label: 'Dúvida sobre Funcionalidade', desc: 'Como utilizar recursos e módulos', icon: HelpCircle, color: 'var(--rx-blue)' },
-  { id: 'conta', label: 'Minha Conta & Acesso', desc: 'Dados, login, senha e permissões', icon: AlertCircle, color: 'var(--rx-amber)' },
-  { id: 'sugestao', label: 'Sugestão de Melhoria', desc: 'Ideias de funções ou melhorias visuais', icon: Sparkles, color: 'var(--rx-violet)' }
+  { id: 'bug', label: 'Erro no sistema', desc: 'Falhas de interface ou sincronização', icon: Bug, color: 'var(--rx-bad)' },
+  { id: 'duvida', label: 'Dúvida sobre uma função', desc: 'Como utilizar recursos e módulos', icon: HelpCircle, color: 'var(--rx-blue)' },
+  { id: 'conta', label: 'Minha conta e acesso', desc: 'Dados, login, senha e permissões', icon: AlertCircle, color: 'var(--rx-amber)' },
+  { id: 'sugestao', label: 'Sugestão de melhoria', desc: 'Ideias de funções ou melhorias visuais', icon: Sparkles, color: 'var(--rx-violet)' }
 ];
 
 const SYSTEM_MODULES = [
-  'Geral / Todo o Sistema',
-  'Painel Principal & Categorias',
-  'Hábitos & Rotinas',
-  'Maus Hábitos & Vícios',
-  'Agenda Semanal',
-  'Musculação & Treino',
-  'Foco Pomodoro',
-  'Perfil do Usuário & XP',
-  'Comunidade & Conexões'
+  'Geral',
+  'Painel principal',
+  'Hábitos e rotinas',
+  'Maus hábitos',
+  'Agenda',
+  'Treino',
+  'Foco',
+  'Perfil',
+  'Comunidade'
 ];
 
 const GUIDE_TOPICS = [
@@ -41,11 +43,11 @@ const GUIDE_TOPICS = [
     id: 'hidratacao',
     icon: Droplets,
     color: 'var(--rx-m-agua)',
-    title: 'Saúde e Hidratação Diária',
+    title: 'Saúde e hidratação',
     badge: '35 ml / kg',
     summary: 'Como funcionam o cálculo de água, peso, altura e tamanho dos copos.',
     bullets: [
-      { highlight: 'Saúde', text: 'Preencha seu Peso (kg) e sua Altura (cm) na seção Saúde dentro de Configurações.' },
+      { highlight: 'Saúde', text: 'Preencha seu peso (kg) e sua altura (cm) na seção Saúde dentro de Configurações.' },
       { highlight: 'Água', text: 'A sugestão diária usa a fórmula padrão de 35 ml por kg de peso corporal e converte automaticamente para copos.' },
       { highlight: 'Copos personalizados', text: 'Na seção de Água você define a capacidade do seu copo ou garrafa em ml (ex.: 200 ml, 250 ml, 350 ml, 500 ml ou valor editável).' }
     ]
@@ -54,20 +56,20 @@ const GUIDE_TOPICS = [
     id: 'foco',
     icon: Timer,
     color: 'var(--rx-m-foco)',
-    title: 'Foco, Cultivo e Evolução',
+    title: 'Foco e cultivo',
     badge: '5 a 120 min',
     summary: 'Personalize a intensidade do timer e acompanhe seus cultivos ao longo do tempo.',
     bullets: [
       { highlight: 'Seletor recolhível', text: 'Toque no cartão acima do anel de foco para escolher entre Plantas, Mundos, Elementos, Mascotes, Naves, ETs, Foguetes, Livros e Poções.' },
       { highlight: 'Intensidade e barra', text: 'Escolha um nível de intensidade ou deslize a barra de 5 a 120 minutos para definir a duração exata da sessão.' },
-      { highlight: 'Evolução Semanal e Mensal', text: 'Acompanhe todas as espécies e elementos produzidos nas suas sessões reais nos últimos 7 ou 30 dias.' }
+      { highlight: 'Evolução semanal e mensal', text: 'Acompanhe todas as espécies e elementos produzidos nas suas sessões reais nos últimos 7 ou 30 dias.' }
     ]
   },
   {
     id: 'privacidade',
     icon: ShieldCheck,
     color: 'var(--rx-violet)',
-    title: 'Privacidade, Conta e Suporte',
+    title: 'Privacidade e conta',
     badge: 'Protegido',
     summary: 'Seus registros são privados e qualquer suporte técnico exige autorização explícita.',
     bullets: [
@@ -183,19 +185,15 @@ export function SupportModal({ isOpen, onClose, user, showToast }) {
         data-testid="support-modal"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* HEADER AREJADO E BEM SINTETIZADO */}
+        {/* Cabeçalho (21/12/2026): mesmo nome do menu, "Ajuda" */}
         <header className="hlp-head">
           <div className="hlp-head-main">
             <span className="rx-tile solid" style={{ '--c': 'var(--rx-violet)' }}>
               <LifeBuoy size={22} />
             </span>
             <div>
-              <h2 id="sp-modal-title">
-                Central de Ajuda & Suporte
-              </h2>
-              <p>
-                Guias rápidos do Ethos, abertura de chamados e respostas da administração
-              </p>
+              <h2 id="sp-modal-title">Ajuda</h2>
+              <p>Guia rápido, chamados e respostas da equipe do Ethos.</p>
             </div>
           </div>
 
@@ -203,43 +201,24 @@ export function SupportModal({ isOpen, onClose, user, showToast }) {
             type="button"
             className="rx-icon-btn"
             onClick={onClose}
-            aria-label="Fechar central de ajuda"
+            aria-label="Fechar ajuda"
           >
             <X size={18} />
           </button>
         </header>
 
-        {/* TABS */}
-        <div className="tl-seg hlp-tabs" role="group" aria-label="Seções da central de ajuda">
-          <button
-            type="button"
-            aria-pressed={activeTab === 'new'}
-            onClick={() => setActiveTab('new')}
-          >
-            <Send size={15} />
-            <span>+ Abrir Novo Chamado</span>
-          </button>
-
-          <button
-            type="button"
-            aria-pressed={activeTab === 'history'}
-            onClick={() => setActiveTab('history')}
-          >
-            <Clock size={15} />
-            <span>Meus Chamados ({myTickets.length})</span>
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'guide'}
-            aria-pressed={activeTab === 'guide'}
-            onClick={() => setActiveTab('guide')}
-          >
-            <BookOpen size={15} />
-            <span>Guia Rápido</span>
-          </button>
-        </div>
+        {/* Abas de vidro (Liquid Glass UI), como em Hábitos */}
+        <GlassTabs
+          aria-label="Seções da ajuda"
+          className="hlp-glass-tabs"
+          value={activeTab}
+          onValueChange={setActiveTab}
+          options={[
+            { value: 'new', icon: <Send size={15} aria-hidden="true" />, label: 'Abrir chamado' },
+            { value: 'history', icon: <Clock size={15} aria-hidden="true" />, label: <>Meus chamados{myTickets.length > 0 && <span className="hlp-glass-n" aria-hidden="true">{myTickets.length}</span>}</>, 'aria-label': `Meus chamados (${myTickets.length})` },
+            { value: 'guide', icon: <BookOpen size={15} aria-hidden="true" />, label: 'Guia rápido' }
+          ]}
+        />
 
         {/* GUIA RÁPIDO COM DESTAQUES FORMATADOS */}
         {activeTab === 'guide' && (
@@ -288,9 +267,9 @@ export function SupportModal({ isOpen, onClose, user, showToast }) {
             {/* SELEÇÃO DE CATEGORIAS: BEM DIMENSIONADA, CARTÕES AMPLOS COM ÍCONES NÍTIDOS */}
             <div className="rx-field">
               <span>
-                Tipo de Solicitação
+                Tipo de pedido
               </span>
-              <div className="hlp-grid" role="group" aria-label="Tipo de Solicitação">
+              <div className="hlp-grid" role="group" aria-label="Tipo de pedido">
                 {TICKET_CATEGORIES.map((cat) => {
                   const Icon = cat.icon;
                   const isSelected = category === cat.id;
@@ -320,43 +299,35 @@ export function SupportModal({ isOpen, onClose, user, showToast }) {
             {/* MÓDULO E PRIORIDADE */}
             <div className="ps-row">
               <div className="rx-field">
-                <label htmlFor="sp-module-select">
-                  Módulo do Sistema
-                </label>
-                <select
-                  id="sp-module-select"
-                  className="es-input"
+                <GlassSelect
+                  label="Módulo"
+                  className="hlp-glass-select"
                   value={moduleName}
-                  onChange={(e) => setModuleName(e.target.value)}
-                >
-                  {SYSTEM_MODULES.map((m) => (
-                    <option key={m} value={m}>{m}</option>
-                  ))}
-                </select>
+                  onValueChange={(v) => v && setModuleName(v)}
+                  options={SYSTEM_MODULES.map((m) => ({ value: m, label: m }))}
+                />
               </div>
 
               <div className="rx-field">
-                <label htmlFor="sp-priority-select">
-                  Prioridade
-                </label>
-                <select
-                  id="sp-priority-select"
-                  className="es-input"
+                <GlassSelect
+                  label="Prioridade"
+                  className="hlp-glass-select"
                   value={priority}
-                  onChange={(e) => setPriority(e.target.value)}
-                >
-                  <option value="Baixa">Baixa (Não impede o uso)</option>
-                  <option value="Média">Média (Dúvida ou pequeno bug)</option>
-                  <option value="Alta">Alta (Funcionalidade travada)</option>
-                  <option value="Urgente">Urgente (Bloqueio total de acesso)</option>
-                </select>
+                  onValueChange={(v) => v && setPriority(v)}
+                  options={[
+                    { value: 'Baixa', label: 'Baixa (não impede o uso)' },
+                    { value: 'Média', label: 'Média (dúvida ou pequeno erro)' },
+                    { value: 'Alta', label: 'Alta (uma função travou)' },
+                    { value: 'Urgente', label: 'Urgente (não consigo usar o app)' }
+                  ]}
+                />
               </div>
             </div>
 
             {/* ASSUNTO */}
             <div className="rx-field">
               <label htmlFor="sp-subject-input">
-                Assunto Resumido
+                Assunto
               </label>
               <input
                 id="sp-subject-input"
@@ -372,7 +343,7 @@ export function SupportModal({ isOpen, onClose, user, showToast }) {
             {/* DESCRIÇÃO DETALHADA */}
             <div className="rx-field">
               <label htmlFor="sp-message-textarea">
-                Descrição Detalhada
+                Descrição
               </label>
               <textarea
                 id="sp-message-textarea"
@@ -394,14 +365,16 @@ export function SupportModal({ isOpen, onClose, user, showToast }) {
               >
                 Cancelar
               </button>
-              <button
+              <GlassButton
                 type="submit"
                 disabled={submitting}
-                className="rx-btn"
+                material="tinted"
+                className="bg-[var(--v6-tint-btn)] text-white"
+                iconPosition="start"
+                icon={<Send size={16} aria-hidden="true" />}
               >
-                <Send size={16} />
-                <span>{submitting ? 'Enviando Chamado...' : 'Enviar Chamado ao Suporte'}</span>
-              </button>
+                {submitting ? 'Enviando chamado...' : 'Enviar chamado'}
+              </GlassButton>
             </div>
           </form>
         )}
@@ -440,7 +413,7 @@ export function SupportModal({ isOpen, onClose, user, showToast }) {
                         {isResolved ? (
                           <><CheckCircle2 size={14} style={{ marginRight: 5 }} /> Resolvido</>
                         ) : t.status === 'em_andamento' ? (
-                          <><Clock size={14} style={{ marginRight: 5 }} /> Em Análise</>
+                          <><Clock size={14} style={{ marginRight: 5 }} /> Em análise</>
                         ) : (
                           <><Clock size={14} style={{ marginRight: 5 }} /> Aberto</>
                         )}
