@@ -10,7 +10,6 @@ import {
   AlertTriangle,
   CheckCircle2,
   Sparkles,
-  ShieldCheck,
   Radio,
   Mail
 } from 'lucide-react';
@@ -95,7 +94,7 @@ export function CategoryConfigModal({
     if (!cleanName) return;
 
     if (subclasses.some((s) => s.name.toLowerCase() === cleanName.toLowerCase())) {
-      setAntiBugError(`A sub-classe "${cleanName}" já está cadastrada nesta categoria.`);
+      setAntiBugError(`A matéria "${cleanName}" já está nesta categoria.`);
       return;
     }
 
@@ -119,7 +118,7 @@ export function CategoryConfigModal({
     setSubclasses(nextList);
     if (hasSubclasses && nextList.length === 0) {
       setAntiBugError(
-        'Restrição Antibug: Você removeu todas as sub-classes. Cadastre ao menos 1 item ou desative o interruptor de Sub-classes.'
+        'Você removeu todas as matérias. Adicione pelo menos uma ou desligue "Matérias".'
       );
     }
   };
@@ -168,7 +167,7 @@ export function CategoryConfigModal({
     // Impede que has_subclasses fique ativo sem sub-classes cadastradas
     if (hasSubclasses && subclasses.length === 0) {
       setAntiBugError(
-        'Restrição Antibug Ativa: Não é permitido habilitar Sub-classes com a lista vazia. Cadastre pelo menos 1 matéria/sub-classe (ex: Cálculo, Redes) abaixo antes de salvar!'
+        'Para ligar "Matérias", adicione pelo menos uma abaixo antes de salvar.'
       );
       subclassInputRef.current?.focus();
       return;
@@ -215,11 +214,11 @@ export function CategoryConfigModal({
           maxWidth: '740px',
           maxHeight: '90vh',
           overflowY: 'auto',
-          backgroundColor: '#ECECF4',
+          backgroundColor: 'var(--rx-bg-2)',
           borderRadius: '26px',
           padding: '24px',
-          color: '#1A1B2F',
-          border: '1px solid rgba(255, 255, 255, 0.85)',
+          color: 'var(--rx-ink)',
+          border: '1px solid var(--rx-line)',
           boxShadow: '0 24px 60px rgba(15, 14, 30, 0.4)'
         }}
       >
@@ -232,7 +231,7 @@ export function CategoryConfigModal({
             gap: '12px',
             paddingBottom: '16px',
             marginBottom: '18px',
-            borderBottom: '1px solid rgba(33, 31, 56, 0.1)'
+            borderBottom: '1px solid var(--rx-line)'
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -241,7 +240,7 @@ export function CategoryConfigModal({
                 width: '44px',
                 height: '44px',
                 borderRadius: '14px',
-                backgroundColor: '#211F38',
+                backgroundColor: 'var(--rx-card-2)',
                 color: color || '#818cf8',
                 display: 'flex',
                 alignItems: 'center',
@@ -254,8 +253,8 @@ export function CategoryConfigModal({
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                <h3 style={{ fontSize: '18px', fontWeight: 800, color: '#1A1B2F', margin: 0 }}>
-                  {isNew ? 'Nova Categoria Modular' : `Configuração: ${name || category.name}`}
+                <h3 style={{ fontSize: '18px', fontWeight: 800, color: 'var(--rx-ink)', margin: 0 }}>
+                  {isNew ? 'Nova categoria' : `Editar ${name || category.name}`}
                 </h3>
                 <span
                   style={{
@@ -263,17 +262,15 @@ export function CategoryConfigModal({
                     fontWeight: 700,
                     padding: '2px 9px',
                     borderRadius: '999px',
-                    backgroundColor: hasSubclasses || isShared ? '#211F38' : '#DCDCE6',
-                    color: hasSubclasses || isShared ? '#6EE7B7' : '#5A5B75'
+                    backgroundColor: hasSubclasses || isShared ? 'var(--rx-violet-wash)' : 'var(--rx-card-2)',
+                    color: hasSubclasses || isShared ? 'var(--rx-violet)' : 'var(--rx-ink-2)'
                   }}
                 >
-                  {hasSubclasses || isShared ? 'Modular Avançada' : 'Básica'}
+                  {hasSubclasses && isShared ? 'Matérias e compartilhada' : hasSubclasses ? 'Com matérias' : isShared ? 'Compartilhada' : 'Simples'}
                 </span>
               </div>
-              <span style={{ fontSize: '12px', color: '#5A5B75' }}>
-                {isNew 
-                  ? 'Defina o rótulo visual e adicione sub-classes ou compartilhamento conforme sua necessidade.'
-                  : 'Separação estrita entre Rótulo e Capacidades (Sub-classes & Modo Colaborativo)'}
+              <span style={{ fontSize: '12px', color: 'var(--rx-ink-2)' }}>
+                Nome, cor e ícone. Matérias e compartilhamento são opcionais.
               </span>
             </div>
           </div>
@@ -285,8 +282,8 @@ export function CategoryConfigModal({
               width: '34px',
               height: '34px',
               borderRadius: '10px',
-              backgroundColor: '#DCDCE6',
-              color: '#1A1B2F',
+              backgroundColor: 'var(--rx-card-2)',
+              color: 'var(--rx-ink)',
               border: 'none',
               display: 'flex',
               alignItems: 'center',
@@ -303,22 +300,22 @@ export function CategoryConfigModal({
         {/* SEÇÃO 1: RÓTULO BÁSICO & BIBLIOTECA DE ÍCONES CLEAN */}
         <div
           style={{
-            backgroundColor: '#FFFFFF',
+            backgroundColor: 'var(--rx-card)',
             borderRadius: '20px',
             padding: '18px',
             marginBottom: '16px',
-            border: '1px solid #DFDFE8',
+            border: '1px solid var(--rx-line)',
             boxShadow: '0 4px 14px rgba(33, 31, 56, 0.04)'
           }}
         >
-          <div style={{ fontSize: '11.5px', fontWeight: 800, color: '#5A5B75', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '12px' }}>
-            1. Rótulo Visual & Identidade
+          <div style={{ fontSize: '11.5px', fontWeight: 800, color: 'var(--rx-ink-2)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '12px' }}>
+            1. Nome, cor e ícone
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px', alignItems: 'center' }}>
             <div>
-              <label style={{ display: 'block', fontSize: '11.5px', fontWeight: 700, color: '#3A3C58', marginBottom: '4px' }}>
-                Nome da Categoria
+              <label style={{ display: 'block', fontSize: '11.5px', fontWeight: 700, color: 'var(--rx-ink-2)', marginBottom: '4px' }}>
+                Nome da categoria
               </label>
               <input
                 type="text"
@@ -331,10 +328,11 @@ export function CategoryConfigModal({
                   width: '100%',
                   padding: '9px 12px',
                   borderRadius: '10px',
-                  border: '1.5px solid #C5C7DE',
+                  border: '1.5px solid var(--rx-line-2)',
+                  backgroundColor: 'var(--rx-wash)',
                   fontSize: '13px',
                   fontWeight: 600,
-                  color: '#1A1B2F',
+                  color: 'var(--rx-ink)',
                   boxSizing: 'border-box',
                   outline: 'none'
                 }}
@@ -343,8 +341,8 @@ export function CategoryConfigModal({
 
             <div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                <label style={{ fontSize: '11.5px', fontWeight: 700, color: '#3A3C58' }}>
-                  Cor da Categoria ({COLOR_OPTIONS.length} cores + Personalizada)
+                <label style={{ fontSize: '11.5px', fontWeight: 700, color: 'var(--rx-ink-2)' }}>
+                  Cor da categoria
                 </label>
                 <label
                   style={{
@@ -353,12 +351,12 @@ export function CategoryConfigModal({
                     gap: '5px',
                     fontSize: '11px',
                     fontWeight: 700,
-                    color: '#4F46E5',
+                    color: 'var(--rx-violet)',
                     cursor: 'pointer',
-                    backgroundColor: '#F1F5F9',
+                    backgroundColor: 'var(--rx-wash)',
                     padding: '2px 8px',
                     borderRadius: '999px',
-                    border: '1px solid #CBD5E1'
+                    border: '1px solid var(--rx-line-2)'
                   }}
                   title="Escolher qualquer cor personalizada"
                 >
@@ -372,7 +370,7 @@ export function CategoryConfigModal({
                     }}
                     style={{ width: '16px', height: '16px', border: 'none', padding: 0, background: 'none', cursor: 'pointer' }}
                   />
-                  <span>Cor Livre ({color})</span>
+                  <span>Outra cor</span>
                 </label>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
@@ -389,7 +387,7 @@ export function CategoryConfigModal({
                       height: '24px',
                       borderRadius: '50%',
                       backgroundColor: pal.color,
-                      border: color === pal.color ? '2.5px solid #1A1B2F' : '2px solid rgba(255,255,255,0.8)',
+                      border: color === pal.color ? '2.5px solid var(--rx-ink)' : '2px solid rgba(255,255,255,0.8)',
                       cursor: 'pointer',
                       boxShadow: color === pal.color ? '0 2px 8px rgba(0,0,0,0.28)' : '0 1px 3px rgba(0,0,0,0.1)',
                       transform: color === pal.color ? 'scale(1.12)' : 'scale(1)',
@@ -405,27 +403,25 @@ export function CategoryConfigModal({
           </div>
 
           {/* ÍCONE: mostra o atual; a biblioteca abre só quando a pessoa pede */}
-          <div style={{ marginTop: '16px', paddingTop: '14px', borderTop: '1px solid #ECEEF4' }}>
+          <div style={{ marginTop: '16px', paddingTop: '14px', borderTop: '1px solid var(--rx-line)' }}>
             <IconField value={icon} onChange={setIcon} color={color} label="Ícone da categoria" />
           </div>
         </div>
 
-        {/* SEÇÃO 2: INTERRUPTORES DE CAPACIDADES MODULARES */}
+        {/* SEÇÃO 2: OPÇÕES EXTRAS (matérias e compartilhamento) */}
         <div
           style={{
-            backgroundColor: '#211F38',
+            backgroundColor: 'var(--rx-card)',
+            border: '1px solid var(--rx-line)',
             borderRadius: '20px',
             padding: '18px',
-            color: '#FFFFFF',
+            color: 'var(--rx-ink)',
             marginBottom: '16px'
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-            <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#A9ABC6', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-              2. Capacidades Modulares
-            </span>
-            <span style={{ fontSize: '11px', color: '#6EE7B7', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>
-              <ShieldCheck size={14} /> Arquitetura Modular
+            <span style={{ fontSize: '11.5px', fontWeight: 800, color: 'var(--rx-ink-2)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+              2. Opções extras
             </span>
           </div>
 
@@ -434,8 +430,8 @@ export function CategoryConfigModal({
             <div
               onClick={handleToggleSubclasses}
               style={{
-                backgroundColor: hasSubclasses ? 'rgba(129, 140, 248, 0.18)' : '#2C2A4A',
-                border: hasSubclasses ? '1.5px solid #818cf8' : '1px solid rgba(255,255,255,0.08)',
+                backgroundColor: hasSubclasses ? 'rgba(129, 140, 248, 0.18)' : 'var(--rx-wash)',
+                border: hasSubclasses ? '1.5px solid #818cf8' : '1px solid var(--rx-line)',
                 borderRadius: '14px',
                 padding: '14px',
                 cursor: 'pointer',
@@ -452,8 +448,8 @@ export function CategoryConfigModal({
                     width: '36px',
                     height: '36px',
                     borderRadius: '10px',
-                    backgroundColor: hasSubclasses ? '#818cf8' : 'rgba(255,255,255,0.08)',
-                    color: hasSubclasses ? '#211F38' : '#FFFFFF',
+                    backgroundColor: hasSubclasses ? '#818cf8' : 'var(--rx-violet-wash)',
+                    color: hasSubclasses ? '#FFFFFF' : 'var(--rx-ink-2)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -463,9 +459,9 @@ export function CategoryConfigModal({
                   <Layers size={18} />
                 </div>
                 <div>
-                  <div style={{ fontSize: '13px', fontWeight: 700, color: '#FFFFFF' }}>Sub-classes / Matérias</div>
-                  <div style={{ fontSize: '11px', color: '#A9ABC6' }}>
-                    {hasSubclasses ? `${subclasses.length} matérias vinculadas` : 'Desativado (Categoria Básica)'}
+                  <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--rx-ink)' }}>Matérias</div>
+                  <div style={{ fontSize: '11px', color: 'var(--rx-ink-3)' }}>
+                    {hasSubclasses ? `${subclasses.length} matérias vinculadas` : 'Desligado'}
                   </div>
                 </div>
               </div>
@@ -475,7 +471,7 @@ export function CategoryConfigModal({
                   width: '38px',
                   height: '22px',
                   borderRadius: '999px',
-                  backgroundColor: hasSubclasses ? '#818cf8' : 'rgba(255,255,255,0.18)',
+                  backgroundColor: hasSubclasses ? '#818cf8' : 'var(--rx-line-2)',
                   padding: '2px',
                   display: 'flex',
                   alignItems: 'center',
@@ -490,8 +486,8 @@ export function CategoryConfigModal({
             <div
               onClick={() => setIsShared(!isShared)}
               style={{
-                backgroundColor: isShared ? 'rgba(56, 189, 248, 0.18)' : '#2C2A4A',
-                border: isShared ? '1.5px solid #38BDF8' : '1px solid rgba(255,255,255,0.08)',
+                backgroundColor: isShared ? 'rgba(56, 189, 248, 0.18)' : 'var(--rx-wash)',
+                border: isShared ? '1.5px solid #38BDF8' : '1px solid var(--rx-line)',
                 borderRadius: '14px',
                 padding: '14px',
                 cursor: 'pointer',
@@ -508,8 +504,8 @@ export function CategoryConfigModal({
                     width: '36px',
                     height: '36px',
                     borderRadius: '10px',
-                    backgroundColor: isShared ? '#38BDF8' : 'rgba(255,255,255,0.08)',
-                    color: isShared ? '#211F38' : '#FFFFFF',
+                    backgroundColor: isShared ? '#38BDF8' : 'var(--rx-blue-wash)',
+                    color: isShared ? '#FFFFFF' : 'var(--rx-ink-2)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -519,9 +515,9 @@ export function CategoryConfigModal({
                   <Users size={18} />
                 </div>
                 <div>
-                  <div style={{ fontSize: '13px', fontWeight: 700, color: '#FFFFFF' }}>Modo Colaborativo</div>
-                  <div style={{ fontSize: '11px', color: '#A9ABC6' }}>
-                    {isShared ? `${members.length} colaboradores` : 'Pessoal / Privado'}
+                  <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--rx-ink)' }}>Compartilhar</div>
+                  <div style={{ fontSize: '11px', color: 'var(--rx-ink-3)' }}>
+                    {isShared ? `${members.length} colaboradores` : 'Só você'}
                   </div>
                 </div>
               </div>
@@ -531,7 +527,7 @@ export function CategoryConfigModal({
                   width: '38px',
                   height: '22px',
                   borderRadius: '999px',
-                  backgroundColor: isShared ? '#38BDF8' : 'rgba(255,255,255,0.18)',
+                  backgroundColor: isShared ? '#38BDF8' : 'var(--rx-line-2)',
                   padding: '2px',
                   display: 'flex',
                   alignItems: 'center',
@@ -548,7 +544,7 @@ export function CategoryConfigModal({
         {antiBugError && (
           <div
             style={{
-              backgroundColor: '#FEE2E2',
+              backgroundColor: 'var(--rx-bad-wash)',
               border: '1.5px solid #EF4444',
               borderRadius: '14px',
               padding: '12px 16px',
@@ -556,7 +552,7 @@ export function CategoryConfigModal({
               display: 'flex',
               alignItems: 'center',
               gap: '10px',
-              color: '#991B1B',
+              color: 'var(--rx-bad)',
               fontSize: '12px',
               fontWeight: 600
             }}
@@ -570,7 +566,7 @@ export function CategoryConfigModal({
         {hasSubclasses && (
           <div
             style={{
-              backgroundColor: '#FFFFFF',
+              backgroundColor: 'var(--rx-card)',
               borderRadius: '20px',
               padding: '18px',
               marginBottom: '16px',
@@ -580,12 +576,12 @@ export function CategoryConfigModal({
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
               <div>
-                <span style={{ fontSize: '12px', fontWeight: 800, color: '#1A1B2F', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <span style={{ fontSize: '12px', fontWeight: 800, color: 'var(--rx-ink)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <Layers size={15} color="#818cf8" />
-                  Matérias & Sub-classes Vinculadas ({subclasses.length})
+                  Matérias ({subclasses.length})
                 </span>
-                <span style={{ fontSize: '11px', color: '#5A5B75' }}>
-                  Cada sub-classe pode ser selecionada opcionalmente nas sessões de estudo.
+                <span style={{ fontSize: '11px', color: 'var(--rx-ink-2)' }}>
+                  Ao registrar, você pode escolher uma delas (opcional).
                 </span>
               </div>
             </div>
@@ -595,7 +591,8 @@ export function CategoryConfigModal({
               <input
                 ref={subclassInputRef}
                 type="text"
-                placeholder="Nome da matéria (ex: Cálculo, Redes, Algoritmos)..."
+                placeholder="Nome da matéria"
+                aria-label="Nome da matéria"
                 value={newSubName}
                 onChange={(e) => {
                   setNewSubName(e.target.value);
@@ -606,7 +603,9 @@ export function CategoryConfigModal({
                   minWidth: '180px',
                   padding: '8px 12px',
                   borderRadius: '10px',
-                  border: '1px solid #C5C7DE',
+                  border: '1px solid var(--rx-line-2)',
+                  backgroundColor: 'var(--rx-wash)',
+                  color: 'var(--rx-ink)',
                   fontSize: '12px',
                   outline: 'none'
                 }}
@@ -618,9 +617,10 @@ export function CategoryConfigModal({
                 style={{
                   padding: '8px 10px',
                   borderRadius: '10px',
-                  border: '1px solid #C5C7DE',
+                  border: '1px solid var(--rx-line-2)',
                   fontSize: '12px',
-                  backgroundColor: '#FFFFFF',
+                  backgroundColor: 'var(--rx-wash)',
+                  color: 'var(--rx-ink)',
                   outline: 'none'
                 }}
               >
@@ -631,7 +631,8 @@ export function CategoryConfigModal({
 
               <input
                 type="number"
-                placeholder="Meta horas"
+                placeholder="Horas"
+                aria-label="Meta de horas"
                 value={newSubHours}
                 onChange={(e) => setNewSubHours(e.target.value)}
                 min="0"
@@ -640,7 +641,9 @@ export function CategoryConfigModal({
                   width: '90px',
                   padding: '8px 10px',
                   borderRadius: '10px',
-                  border: '1px solid #C5C7DE',
+                  border: '1px solid var(--rx-line-2)',
+                  backgroundColor: 'var(--rx-wash)',
+                  color: 'var(--rx-ink)',
                   fontSize: '12px',
                   outline: 'none'
                 }}
@@ -670,8 +673,8 @@ export function CategoryConfigModal({
             {/* LISTA DE SUB-CLASSES CADASTRADAS */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '180px', overflowY: 'auto' }}>
               {subclasses.length === 0 ? (
-                <div style={{ padding: '16px', textAlign: 'center', backgroundColor: '#F8FAFC', borderRadius: '10px', color: '#64748B', fontSize: '12px' }}>
-                  Nenhuma sub-classe cadastrada ainda. Adicione pelo menos 1 item acima!
+                <div style={{ padding: '16px', textAlign: 'center', backgroundColor: 'var(--rx-wash)', borderRadius: '10px', color: 'var(--rx-ink-3)', fontSize: '12px' }}>
+                  Nenhuma matéria ainda. Adicione a primeira acima.
                 </div>
               ) : (
                 subclasses.map((s) => (
@@ -683,26 +686,26 @@ export function CategoryConfigModal({
                       justifyContent: 'space-between',
                       padding: '8px 12px',
                       borderRadius: '10px',
-                      backgroundColor: '#F8FAFC',
-                      border: '1px solid #E2E8F0'
+                      backgroundColor: 'var(--rx-wash)',
+                      border: '1px solid var(--rx-line)'
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span style={{ fontSize: '12.5px', fontWeight: 700, color: '#1A1B2F' }}>{s.name}</span>
+                      <span style={{ fontSize: '12.5px', fontWeight: 700, color: 'var(--rx-ink)' }}>{s.name}</span>
                       <span
                         style={{
                           fontSize: '10px',
                           fontWeight: 700,
                           padding: '2px 7px',
                           borderRadius: '999px',
-                          backgroundColor: s.priority === 'Alta' ? '#FEE2E2' : '#F1F5F9',
-                          color: s.priority === 'Alta' ? '#DC2626' : '#475569'
+                          backgroundColor: s.priority === 'Alta' ? 'var(--rx-bad-wash)' : 'var(--rx-wash)',
+                          color: s.priority === 'Alta' ? '#DC2626' : 'var(--rx-ink-2)'
                         }}
                       >
                         {s.priority}
                       </span>
                       {Number(s.hours) > 0 && (
-                        <span style={{ fontSize: '11px', color: '#64748B' }}>
+                        <span style={{ fontSize: '11px', color: 'var(--rx-ink-3)' }}>
                           {s.hours}h acumuladas
                         </span>
                       )}
@@ -727,7 +730,7 @@ export function CategoryConfigModal({
         {isShared && (
           <div
             style={{
-              backgroundColor: '#FFFFFF',
+              backgroundColor: 'var(--rx-card)',
               borderRadius: '20px',
               padding: '18px',
               marginBottom: '16px',
@@ -737,7 +740,7 @@ export function CategoryConfigModal({
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '12px' }}>
               <Users size={16} color="#0284C7" />
-              <span style={{ fontSize: '12px', fontWeight: 800, color: '#1A1B2F' }}>
+              <span style={{ fontSize: '12px', fontWeight: 800, color: 'var(--rx-ink)' }}>
                 Colaboradores Convidados ({members.length})
               </span>
             </div>
@@ -753,7 +756,9 @@ export function CategoryConfigModal({
                   minWidth: '200px',
                   padding: '8px 12px',
                   borderRadius: '10px',
-                  border: '1px solid #C5C7DE',
+                  border: '1px solid var(--rx-line-2)',
+                  backgroundColor: 'var(--rx-wash)',
+                  color: 'var(--rx-ink)',
                   fontSize: '12px',
                   outline: 'none'
                 }}
@@ -767,7 +772,9 @@ export function CategoryConfigModal({
                   width: '130px',
                   padding: '8px 12px',
                   borderRadius: '10px',
-                  border: '1px solid #C5C7DE',
+                  border: '1px solid var(--rx-line-2)',
+                  backgroundColor: 'var(--rx-wash)',
+                  color: 'var(--rx-ink)',
                   fontSize: '12px',
                   outline: 'none'
                 }}
@@ -802,16 +809,16 @@ export function CategoryConfigModal({
                     justifyContent: 'space-between',
                     padding: '8px 12px',
                     borderRadius: '10px',
-                    backgroundColor: '#F8FAFC',
-                    border: '1px solid #E2E8F0'
+                    backgroundColor: 'var(--rx-wash)',
+                    border: '1px solid var(--rx-line)'
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                     <span style={{ width: '24px', height: '24px', borderRadius: '50%', backgroundColor: '#0284C7', color: '#FFFFFF', fontSize: '10px', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       {(m.name || 'CL').slice(0, 2).toUpperCase()}
                     </span>
-                    <span style={{ fontSize: '12.5px', fontWeight: 700, color: '#1A1B2F' }}>{m.name}</span>
-                    <span style={{ fontSize: '11.5px', color: '#64748B' }}>&lt;{m.email}&gt;</span>
+                    <span style={{ fontSize: '12.5px', fontWeight: 700, color: 'var(--rx-ink)' }}>{m.name}</span>
+                    <span style={{ fontSize: '11.5px', color: 'var(--rx-ink-3)' }}>&lt;{m.email}&gt;</span>
                   </div>
 
                   <button
@@ -863,8 +870,8 @@ export function CategoryConfigModal({
                 padding: '10px 18px',
                 borderRadius: '12px',
                 border: 'none',
-                backgroundColor: '#DCDCE6',
-                color: '#1A1B2F',
+                backgroundColor: 'var(--rx-card-2)',
+                color: 'var(--rx-ink)',
                 fontSize: '12.5px',
                 fontWeight: 600,
                 cursor: 'pointer'
@@ -880,19 +887,19 @@ export function CategoryConfigModal({
                 padding: '10px 22px',
                 borderRadius: '12px',
                 border: 'none',
-                backgroundColor: '#211F38',
-                color: '#FFFFFF',
+                background: 'var(--rx-grad)',
+                color: 'var(--rx-on-accent)',
                 fontSize: '12.5px',
                 fontWeight: 700,
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '7px',
                 cursor: 'pointer',
-                boxShadow: '0 8px 20px rgba(33, 31, 56, 0.25)'
+                boxShadow: 'var(--rx-glow)'
               }}
             >
               <CheckCircle2 size={15} />
-              <span>{isNew ? 'Criar Categoria Modular' : 'Salvar Alterações'}</span>
+              <span>{isNew ? 'Criar categoria' : 'Salvar alterações'}</span>
             </button>
           </div>
         </div>
@@ -905,16 +912,16 @@ export function CategoryConfigModal({
         itemName={confirmDeleteTarget?.name}
         title={
           confirmDeleteTarget?.type === 'category'
-            ? 'Excluir Categoria Modular'
+            ? 'Excluir categoria'
             : confirmDeleteTarget?.type === 'subclass'
-            ? 'Remover Sub-classe'
+            ? 'Remover matéria'
             : 'Remover Colaborador'
         }
         message={
           confirmDeleteTarget?.type === 'category'
             ? `Tem certeza que deseja excluir a categoria "${confirmDeleteTarget?.name}"? Esta ação removerá a categoria de todos os módulos.`
             : confirmDeleteTarget?.type === 'subclass'
-            ? `Deseja remover a sub-classe "${confirmDeleteTarget?.name}" desta categoria?`
+            ? `Deseja remover a matéria "${confirmDeleteTarget?.name}" desta categoria?`
             : `Deseja remover o colaborador "${confirmDeleteTarget?.name}" desta categoria compartilhada?`
         }
         onConfirm={() => {
