@@ -4176,6 +4176,8 @@
 :root[data-ui="v6"] body.rx-body .rx-vidro-abas [role="radio"] { gap: 7px; }
 :root[data-ui="v6"] body.rx-body .rx-vidro-abas.larga { display: flex; width: 100%; }
 :root[data-ui="v6"] body.rx-body .rx-vidro-abas.larga [role="radio"] { flex: 1 1 0; min-width: 0; }
+/* botão de vidro com classe antiga de tela (nt-btn, ps-btn): o kit tinge o vidro com a cor sólida do botão e não desenha sobre degradê; pílula como os outros */
+:root[data-ui="v6"] body.rx-body .rx-vidro-btn { background: var(--v6-tint-btn); border-radius: 999px; }
 @media (max-width: 520px) {
   :root[data-ui="v6"] body.rx-body .rx-vidro-abas [role="radio"] { padding-inline: 8px; }
 }

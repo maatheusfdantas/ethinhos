@@ -11,7 +11,10 @@ import { GlassSelect } from '@/components/liquid-glass/glass-select';
  * Botão principal: vidro tingido com o roxo do botão (contraste 7,8:1). Aceita tudo o que um <button> aceita.
  * Mantém a classe da tela (rx-btn, ou rf-btn no Foco, em `base`) para herdar a altura, o espaçamento e a ordem que cada tela já define para o botão principal.
  */
-export function BotaoVidro({ children, className = '', pequeno = false, icone, base = 'rx-btn', ...rest }) {
+export function BotaoVidro({ children, className = '', pequeno = false, icone, base = 'rx-btn', onClick, ...rest }) {
+  // O botão do kit fica "pendente" (recusa cliques) enquanto a Promise devolvida pelo onClick não termina.
+  // Os botões do Ethos não tinham essa trava, e várias ações são async: o retorno é descartado para manter o comportamento.
+  const aoClicar = onClick ? (e) => { onClick(e); } : undefined;
   return (
     <GlassButton
       material="tinted"
@@ -19,6 +22,7 @@ export function BotaoVidro({ children, className = '', pequeno = false, icone, b
       className={`${base} ${pequeno ? 'tiny ' : ''}rx-vidro-btn bg-[var(--v6-tint-btn)] text-white ${className}`}
       iconPosition="start"
       icon={icone}
+      onClick={aoClicar}
       {...rest}
     >
       {children}
