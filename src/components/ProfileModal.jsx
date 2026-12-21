@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { ConfirmDeleteModal } from './ConfirmDeleteModal';
 import { VaulModalSheet } from './ui/MotionPrimitives';
+import { useFecharComEsc } from '../hooks/useFecharComEsc';
 import { calculateDailyWaterTarget } from '../utils/biometricsAndAnalytics';
 import { ProfileAccountSections } from './profile/ProfileAccountSections';
 
@@ -98,6 +99,9 @@ export function ProfileModal({ isOpen, onClose, user, onUpdateUser, onLogout, he
   const numericWeightKg = waterCalc.weightKg;
   const dailyWaterIdealMl = waterCalc.dailyMl;
   const dailyWaterIdealGlasses = waterCalc.targetGlasses;
+
+  // Esc fecha as configurações (auditoria de 21/12/2026); com a exclusão de conta aberta, ela trata a tecla.
+  useFecharComEsc(Boolean(isOpen && !showEraseModal), () => onClose?.());
 
   if (!isOpen || typeof document === 'undefined') return null;
 

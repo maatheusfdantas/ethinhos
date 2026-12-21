@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { IconField, CleanIcon, CATEGORY_COLOR_PALETTE } from './IconLibrary';
 import { ConfirmDeleteModal } from './ConfirmDeleteModal';
+import { useFecharComEsc } from '../hooks/useFecharComEsc';
 
 const COLOR_OPTIONS = CATEGORY_COLOR_PALETTE;
 
@@ -71,6 +72,9 @@ export function CategoryConfigModal({
       setAntiBugError('');
     }
   }, [category, isOpen]);
+
+  // Esc fecha (auditoria de 21/12/2026); com a confirmação de exclusão aberta, ela trata a tecla.
+  useFecharComEsc(Boolean(isOpen && category && !confirmDeleteTarget), () => onClose?.());
 
   if (!isOpen || !category || typeof document === 'undefined') return null;
 
@@ -290,6 +294,7 @@ export function CategoryConfigModal({
               cursor: 'pointer'
             }}
             title="Fechar"
+            aria-label="Fechar"
           >
             <X size={16} />
           </button>
@@ -391,6 +396,8 @@ export function CategoryConfigModal({
                       transition: 'all 0.12s ease'
                     }}
                     title={`${pal.name} (${pal.family})`}
+                    aria-label={`Cor ${pal.name}`}
+                    aria-pressed={color === pal.color}
                   />
                 ))}
               </div>

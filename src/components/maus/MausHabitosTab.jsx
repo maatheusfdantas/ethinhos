@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, HeartHandshake, Pencil, Phone, Plus, Trash2, X } from 'lucide-react';
+import { useFecharComEsc } from '../../hooks/useFecharComEsc';
 import '../../styles/espacos.css';
 import '../../styles/telas.css';
 
@@ -78,6 +79,15 @@ export function MausHabitosTab({ user, showToast }) {
   const [abandonar, setAbandonar] = useState(null); // habit | null
   const [sos, setSos] = useState(null); // 'resp' | 'ater' | 'onda' | 'frio' | null
   const [telaCheia, setTelaCheia] = useState(false);
+  // Esc fecha o diálogo de cima (auditoria de 21/12/2026).
+  useFecharComEsc(Boolean(abandonar || apagar || recaida || novo || sos || telaCheia), () => {
+    if (abandonar) setAbandonar(null);
+    else if (apagar) setApagar(null);
+    else if (recaida) setRecaida(null);
+    else if (novo) setNovo(null);
+    else if (sos) setSos(null);
+    else setTelaCheia(false);
+  });
 
   /* ---------- Exercícios ---------- */
   const [resp, setResp] = useState({ on: false, s: 0, ciclo: 1 });
@@ -333,7 +343,7 @@ export function MausHabitosTab({ user, showToast }) {
         return (
           <div className="rx-overlay" onClick={() => setRecaida(null)}>
             <form className="rx-dialog" role="dialog" aria-modal="true" aria-labelledby="mh-r-t" style={{ maxWidth: 480 }} onClick={(e) => e.stopPropagation()} onSubmit={confirmarRecaida}>
-              <h2 id="mh-r-t">Registrar recaída</h2>
+              <h2 id="mh-r-t" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>Registrar recaída<button type="button" className="rx-link" aria-label="Fechar" onClick={() => setRecaida(null)}><X size={16} /></button></h2>
               <p>Acontece. Os {t.dias} {t.dias === 1 ? 'dia' : 'dias'} que você fez continuam contando: seu recorde de {best} {best === 1 ? 'dia' : 'dias'} fica guardado e a contagem recomeça agora.</p>
               <div className="es-field"><label htmlFor="mh-g">O que puxou a vontade?</label><select id="mh-g" className="es-input" value={recaida.gatilho} onChange={(e) => setRecaida({ ...recaida, gatilho: e.target.value })}>{GATILHOS.map((g) => <option key={g} value={g}>{g}</option>)}</select></div>
               <div className="es-field"><label htmlFor="mh-l">O que você quer tentar da próxima vez? <span className="rx-sub">(opcional)</span></label><textarea id="mh-l" className="es-input pf-bio" rows={3} value={recaida.licao} onChange={(e) => setRecaida({ ...recaida, licao: e.target.value })} /></div>
