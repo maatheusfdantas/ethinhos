@@ -250,7 +250,8 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
     : `${cap(SEMF[cursor.getDay()])}, ${cursor.getDate()} de ${MES[cursor.getMonth()]}`;
 
   const pendentesHoje = doDia(hoje).filter((e) => !e.completed && !e.cancelled);
-  const proximos = todos.filter((e) => e.date >= hoje && !e.cancelled).sort((a, b) => `${a.date}${a.startTime || ''}`.localeCompare(`${b.date}${b.startTime || ''}`)).slice(0, 5);
+  // Concluídos saem de "Próximos eventos" (auditoria de 21/12/2026).
+  const proximos = todos.filter((e) => e.date >= hoje && !e.cancelled && !e.completed).sort((a, b) => `${a.date}${a.startTime || ''}`.localeCompare(`${b.date}${b.startTime || ''}`)).slice(0, 5);
 
   // Cabeçalho v6 (19/12/2026): data, resumo de hoje e o próximo compromisso com horário.
   const agoraHm = (() => { const d = new Date(); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; })();

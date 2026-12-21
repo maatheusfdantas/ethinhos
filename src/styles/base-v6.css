@@ -3272,12 +3272,19 @@
     font-size: 0.9375rem;
   }
 
+  /* Celular (auditoria de 21/12/2026): o círculo de concluir volta, e a linha do treino
+     fica com as mesmas 4 colunas dos compromissos. */
   :root[data-ui="v6"] body.rx-body .ag .ag-row {
-    grid-template-columns: 48px minmax(0, 1fr) auto;
+    grid-template-columns: 44px 28px minmax(0, 1fr) auto;
+    column-gap: 10px;
+  }
+
+  :root[data-ui="v6"] body.rx-body .ag .ag-row .rx-check {
+    display: grid;
   }
 
   :root[data-ui="v6"] body.rx-body .ag .ag-row + .ag-row::before {
-    left: 70px;
+    left: 62px;
   }
 
   /* semana no celular: cada dia é uma linha, data à esquerda e eventos à direita */
