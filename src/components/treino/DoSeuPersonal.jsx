@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { BotaoVidro } from '../rx/Vidro';
 import { Building2, Copy, Eye, Pencil, Play } from 'lucide-react';
 import { FichaEditor, normalizeFicha, resumoExercicio } from '../espacos/FichaEditor';
 import { treinoApi } from './treinoApi';
@@ -35,7 +36,7 @@ export function DoSeuPersonal({ atribuidos = [], onStart, onCopy, onChanged, toa
         {a.content.exercises.length > 3 && <li><span style={{ color: 'var(--rx-ink-3)' }}>e mais {a.content.exercises.length - 3}</span><span /></li>}
       </ul>
       <div className="acts">
-        {a.status === 'ativa' && <button type="button" className="rx-btn tiny" disabled={starting} onClick={() => onStart(a)}><Play size={15} />Iniciar treino</button>}
+        {a.status === 'ativa' && <BotaoVidro type="button" pequeno disabled={starting} onClick={() => onStart(a)}><Play size={15} />Iniciar treino</BotaoVidro>}
         <button type="button" className="rx-btn ghost tiny" onClick={() => setVer(a)}><Eye size={15} />Ver ficha</button>
         {a.canEdit && <button type="button" className="rx-btn ghost tiny" onClick={() => setEditar({ ...a, content: JSON.parse(JSON.stringify(a.content)), initial: JSON.stringify(normalizeFicha(a.content)) })}><Pencil size={15} />Editar</button>}
         <span className="grow" />
@@ -62,7 +63,7 @@ export function DoSeuPersonal({ atribuidos = [], onStart, onCopy, onChanged, toa
             <h2 id="dsp-v">{ver.name}</h2>
             <p>{ver.proName}, {ver.spaceName}. Versão {ver.templateVersion}{ver.adapted ? ', adaptada para você' : ''}.</p>
             <ul className="tr-exlist">{ver.content.exercises.map((e) => <li key={e.id}><span>{e.name}</span><span>{resumoExercicio(e)}{Number(e.restSec) > 0 ? `, descanso ${e.restSec} s` : ''}</span></li>)}</ul>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 14 }}><button type="button" className="rx-btn ghost" onClick={() => { onCopy(ver); setVer(null); }}><Copy size={15} />Copiar para minhas fichas</button><button type="button" className="rx-btn" onClick={() => setVer(null)}>Fechar</button></div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 14 }}><button type="button" className="rx-btn ghost" onClick={() => { onCopy(ver); setVer(null); }}><Copy size={15} />Copiar para minhas fichas</button><BotaoVidro type="button" onClick={() => setVer(null)}>Fechar</BotaoVidro></div>
           </div>
         </div>
       )}
@@ -75,7 +76,7 @@ export function DoSeuPersonal({ atribuidos = [], onStart, onCopy, onChanged, toa
             <FichaEditor value={editar.content} onChange={(content) => setEditar({ ...editar, content })} fichaName={editar.name} escopo="pessoa" toast={toast} />
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 14 }}>
               <button type="button" className="rx-btn ghost" onClick={() => guard.confirm(() => setEditar(null))}>Cancelar</button>
-              <button type="button" className="rx-btn" disabled={busy || !editDirty} onClick={salvarEdicao}>Salvar alterações</button>
+              <BotaoVidro type="button" disabled={busy || !editDirty} onClick={salvarEdicao}>Salvar alterações</BotaoVidro>
             </div>
           </div>
         </div>

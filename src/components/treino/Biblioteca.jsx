@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { BotaoVidro } from '../rx/Vidro';
 import { ArrowLeft, Check, Plus, Search } from 'lucide-react';
 import { bibliotecaApi, loadBiblioteca } from './bibliotecaApi';
 import { CorpoExercicio } from './MapaCorporal';
@@ -95,14 +96,14 @@ export function Biblioteca({ fichaName = 'a ficha', counts = {}, onAdd, onRemove
                 <p className="bl-ms"><span className="bl-tag p">Principais</span>{selected.primary.map((k) => MUSCLES[k]).join(', ') || 'não definidos'}</p>
                 <p className="bl-ms"><span className="bl-tag">Secundários</span>{selected.secondary.map((k) => MUSCLES[k]).join(', ') || 'nenhum'}</p>
                 {selected.instructions?.length > 0 && <ol className="bl-how">{selected.instructions.map((t, i) => <li key={i}>{t}</li>)}</ol>}
-                <button type="button" className="rx-btn" style={{ width: '100%' }} onClick={() => add(selected)}><Plus size={16} />{counts[selected.id] ? 'Adicionar de novo à ficha' : 'Adicionar à ficha'}</button>
+                <BotaoVidro type="button" style={{ width: '100%' }} onClick={() => add(selected)}><Plus size={16} />{counts[selected.id] ? 'Adicionar de novo à ficha' : 'Adicionar à ficha'}</BotaoVidro>
                 {counts[selected.id] > 0 && <button type="button" className="rx-btn ghost" style={{ width: '100%', marginTop: 8 }} onClick={() => onRemoveLast(selected.id)}>Tirar da ficha ({counts[selected.id]}×)</button>}
                 <p className="tr-sub" style={{ marginTop: 10 }}>{selected.origin === 'personalizada' ? `Personalizado ${selected.scope === 'espaco' ? 'do seu espaço' : 'seu'}.` : `Base Free Exercise DB (domínio público), nome em português pelo Ethos${selected.reviewed ? '' : ', em revisão'}.`}{selected.originalName ? ` Nome original: ${selected.originalName}.` : ''}</p>
                 {selected.origin === 'importada' && escopo === 'espaco' && lib?.podeEditarEspaco && (
                   fix?.id === selected.id ? (
                     <form className="bl-fix" onSubmit={async (ev) => { ev.preventDefault(); setBusy(true); try { await bibliotecaApi.corrigirNome(selected.id, fix.name); setLib(await loadBiblioteca({ force: true })); setFix(null); toast?.('Nome corrigido no seu espaço.'); } catch (err) { toast?.(err.message); } finally { setBusy(false); } }}>
                       <input className="tr-input" aria-label="Nome corrigido" maxLength={80} value={fix.name} onChange={(e) => setFix({ ...fix, name: e.target.value })} />
-                      <button type="submit" className="rx-btn tiny" disabled={busy}>Salvar nome</button><button type="button" className="rx-btn ghost tiny" onClick={() => setFix(null)}>Cancelar</button>
+                      <BotaoVidro type="submit" pequeno disabled={busy}>Salvar nome</BotaoVidro><button type="button" className="rx-btn ghost tiny" onClick={() => setFix(null)}>Cancelar</button>
                     </form>
                   ) : <button type="button" className="rx-link" onClick={() => setFix({ id: selected.id, name: selected.name })}>Corrigir o nome no meu espaço</button>
                 )}
@@ -119,7 +120,7 @@ export function Biblioteca({ fichaName = 'a ficha', counts = {}, onAdd, onRemove
             <p>{dup.name} aparece {counts[dup.id]}× em {fichaName}. Deseja adicioná-lo novamente? A nova ocorrência entra no fim, com posição própria.</p>
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
               <button type="button" className="rx-btn ghost" onClick={() => setDup(null)}>Não, manter como está</button>
-              <button type="button" className="rx-btn" onClick={() => { onAdd(dup); setDup(null); toast?.(`${dup.name} adicionado de novo.`); }}>Adicionar novamente</button>
+              <BotaoVidro type="button" onClick={() => { onAdd(dup); setDup(null); toast?.(`${dup.name} adicionado de novo.`); }}>Adicionar novamente</BotaoVidro>
             </div>
           </div>
         </div>
@@ -148,7 +149,7 @@ export function Biblioteca({ fichaName = 'a ficha', counts = {}, onAdd, onRemove
             <div className="tr-field"><label htmlFor="bl-ce">Equipamento (opcional)</label><input id="bl-ce" className="tr-input" maxLength={40} value={custom.equipment} onChange={(e) => setCustom({ ...custom, equipment: e.target.value })} /></div>
             <div className="tr-field"><span className="lbl">Medida</span><div className="tr-chips">{[['reps', 'Repetições'], ['tempo', 'Tempo (segundos)']].map(([k, l]) => <button key={k} type="button" className="tr-chip" aria-pressed={custom.metric === k} onClick={() => setCustom({ ...custom, metric: k })}>{l}</button>)}</div></div>
             <div className="tr-field"><label htmlFor="bl-ci">Instrução (opcional)</label><textarea id="bl-ci" className="tr-input" style={{ height: 70, paddingTop: 10 }} maxLength={300} value={custom.instructions} onChange={(e) => setCustom({ ...custom, instructions: e.target.value })} /></div>
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}><button type="button" className="rx-btn ghost" onClick={() => setCustom(null)}>Cancelar</button><button type="submit" className="rx-btn" disabled={busy || !custom.name.trim() || !custom.primary.length}>Criar exercício</button></div>
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}><button type="button" className="rx-btn ghost" onClick={() => setCustom(null)}>Cancelar</button><BotaoVidro type="submit" disabled={busy || !custom.name.trim() || !custom.primary.length}>Criar exercício</BotaoVidro></div>
           </form>
         </div>
       )}
