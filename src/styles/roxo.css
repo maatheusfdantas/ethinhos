@@ -690,15 +690,8 @@ body.rx-body {
 .rx-main { padding: 16px 20px 56px; max-width: 1340px; }
 @media (min-width: 901px) {
   .rx-top-hide-desk { display: none; }
-  .rx-main :is(.es-head, .an-head, .cm-head, .rf-head, .nt-head, .tr-head) {
-    align-items: center;
-  }
-  .rx-main :is(.es-head, .an-head, .cm-head, .rf-head, .nt-head, .tr-head) h1 {
-    display: none;
-  }
-  .rx-main :is(.es-head, .an-head, .cm-head, .rf-head, .nt-head, .tr-head) p {
-    margin-top: 0;
-  }
+  /* O título de cada tela (H1) fica visível no computador: a barra de cima some fora do Painel,
+     e escondê-lo deixava a tela sem nome (auditoria forense, 21/12/2026). */
 }
 
 /* Telas antigas com cores fixas escuras: folha escura nos dois temas, até serem convertidas */
