@@ -90,6 +90,8 @@ describe('fim do treino marca o hábito', () => {
     fireEvent.click(within(screen.getByTestId('tr-all-done')).getByRole('button', { name: /Finalizar treino/i }));
     const seletor = await screen.findByLabelText('Hábito a marcar como feito hoje');
     expect(seletor.value).toBe('h2');
+    // Pendências (20/12/2026): sem "+50 pts" no botão
+    expect(screen.queryByText(/\+50 pts/)).toBeNull();
     // hábito já feito não aparece como opção
     expect(within(seletor).queryByRole('option', { name: 'Caminhar' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Finalizar agora' }));

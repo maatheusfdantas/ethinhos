@@ -268,7 +268,7 @@ export function MausHabitosTab({ user, showToast }) {
         <div className="rx-overlay" onClick={() => setSos(null)}>
           <div className="rx-dialog" role="dialog" aria-modal="true" aria-labelledby="mh-sos-t" style={{ maxWidth: 520, maxHeight: '90vh', overflowY: 'auto' }} onClick={(e) => e.stopPropagation()}>
             <h2 id="mh-sos-t" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>Para passar o impulso<button type="button" className="rx-link" aria-label="Fechar" onClick={() => setSos(null)}><X size={16} /></button></h2>
-            <div className="tl-seg" role="group" aria-label="Exercício" style={{ marginBottom: 12 }}>
+            <div className="tl-seg mh-sos-abas" role="group" aria-label="Exercício" style={{ marginBottom: 12 }}>
               {[['resp', 'Respiração'], ['ater', '5-4-3-2-1'], ['onda', 'Onda de 15 min'], ['frio', 'Água fria']].map(([k, l]) => <button key={k} type="button" aria-pressed={sos === k} onClick={() => setSos(k)}>{l}</button>)}
             </div>
             {sos === 'resp' && (<>

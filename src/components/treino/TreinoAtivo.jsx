@@ -296,7 +296,7 @@ export function TreinoAtivo({ session, suggestions = {}, onChange, onFinished, o
         </button>
         {!allExercisesDone && (
           <button type="button" className="rx-btn tiny" onClick={abrirFinalizar} disabled={busy}>
-            Finalizar treino (+50 pts)
+            Finalizar treino
           </button>
         )}
       </div>
@@ -337,7 +337,7 @@ export function TreinoAtivo({ session, suggestions = {}, onChange, onFinished, o
                 </div>
               </div>
               <button type="button" className="rx-btn" onClick={abrirFinalizar} disabled={busy}>
-                Finalizar treino (+50 pts)
+                Finalizar treino
               </button>
             </section>
           )}
