@@ -175,7 +175,9 @@ export async function handleTreinoRoutes(ctx) {
       if (!inicio || !fimPedido) return reply({ error: 'Não foi possível entender a data deste treino.' }, 400);
       const series = lista.map((x) => serieDe(x, hora(x?.doneAt, Date.parse(inicio)) || fimPedido));
       if (series.some((x) => !x)) return reply({ error: 'Série inválida.' }, 400);
-      const fim = series.reduce((a, x) => (x.doneAt > a ? x.doneAt : a), fimPedido);
+      // Já encerrada: o fim gravado vale. Usar o do reenvio somaria o atraso da rede ao tempo de treino.
+      const jaTinhaFim = existing && existing.status !== 'em_andamento' ? existing.ended_at : null;
+      const fim = jaTinhaFim || series.reduce((a, x) => (x.doneAt > a ? x.doneAt : a), fimPedido);
       const cmds = [];
       if (!existing) {
         // Ficha do profissional encerrada nesse intervalo: o treino feito continua sendo da pessoa, sem vínculo

@@ -37,6 +37,9 @@ describe('treino enviado depois', () => {
     const de = await api(A, 'sessoes/completa', 'POST', corpo);
     expect(de.json.session.sets).toHaveLength(2);
     expect(de.json.session.elapsedMs).toBe(r.json.session.elapsedMs);
+    // Reenvio que demorou 40 s para chegar: o relógio do servidor já andou, o treino não
+    const lento = await api(A, 'sessoes/completa', 'POST', { ...corpo, enviadoEm: ha(40000) });
+    expect(lento.json.session).toMatchObject({ endedAt: r.json.session.endedAt, elapsedMs: r.json.session.elapsedMs });
     const h = await call(env, '/api/treino/historico', { token: A });
     expect(h.json.sessions.filter((s: any) => s.id === 'sess_off_0001')).toHaveLength(1);
     expect((await call(env, '/api/treino/sessao-aberta', { token: A })).json.session.id).toBe('sess_aberta_1');
