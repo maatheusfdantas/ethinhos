@@ -1,8 +1,11 @@
 import { apiFetch } from '../../utils/api';
 
 /** Chamada à API do treino. Lança Error com status e code quando a resposta não é ok. */
-async function req(url, { method = 'GET', body } = {}) {
-  const res = await apiFetch(url, body === undefined ? { method } : { method, body: JSON.stringify(body) });
+async function req(url, { method = 'GET', body, limite = 15000 } = {}) {
+  // Rede ruim pode deixar o pedido pendurado: passado o limite, conta como falha de conexão
+  const corte = new AbortController();
+  const t = setTimeout(() => corte.abort(), limite);
+  const res = await apiFetch(url, { method, signal: corte.signal, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }).finally(() => clearTimeout(t));
   let json = null;
   try {
     json = await res.json();
@@ -18,14 +21,19 @@ async function req(url, { method = 'GET', body } = {}) {
   return json;
 }
 
+/** Hora do aparelho no envio: o servidor compara com a dele e corrige relógio errado. */
+const comHora = (body) => ({ ...body, enviadoEm: new Date().toISOString() });
+
 export const treinoApi = {
   aberta: () => req('/api/treino/sessao-aberta'),
-  iniciar: (body) => req('/api/treino/sessoes', { method: 'POST', body }),
-  serie: (id, body) => req(`/api/treino/sessoes/${encodeURIComponent(id)}/series`, { method: 'PUT', body }),
-  desfazer: (id, body) => req(`/api/treino/sessoes/${encodeURIComponent(id)}/series`, { method: 'DELETE', body }),
-  pausa: (id, pausado) => req(`/api/treino/sessoes/${encodeURIComponent(id)}/pausa`, { method: 'POST', body: { pausado } }),
-  finalizar: (id) => req(`/api/treino/sessoes/${encodeURIComponent(id)}/finalizar`, { method: 'POST', body: {} }),
-  descartar: (id) => req(`/api/treino/sessoes/${encodeURIComponent(id)}`, { method: 'DELETE', body: {} }),
+  iniciar: (body, limite) => req('/api/treino/sessoes', { method: 'POST', body: comHora(body), limite }),
+  // Treino que começou e terminou sem conexão, enviado de uma vez
+  completa: (body) => req('/api/treino/sessoes/completa', { method: 'POST', body: comHora(body) }),
+  serie: (id, body) => req(`/api/treino/sessoes/${encodeURIComponent(id)}/series`, { method: 'PUT', body: comHora(body) }),
+  desfazer: (id, body) => req(`/api/treino/sessoes/${encodeURIComponent(id)}/series`, { method: 'DELETE', body: comHora(body) }),
+  pausa: (id, pausado, extra) => req(`/api/treino/sessoes/${encodeURIComponent(id)}/pausa`, { method: 'POST', body: comHora({ pausado, ...extra }) }),
+  finalizar: (id, extra) => req(`/api/treino/sessoes/${encodeURIComponent(id)}/finalizar`, { method: 'POST', body: comHora(extra) }),
+  descartar: (id, extra) => req(`/api/treino/sessoes/${encodeURIComponent(id)}`, { method: 'DELETE', body: { ...extra } }),
   historico: (limit = 60) => req(`/api/treino/historico?limit=${limit}`),
   ultimas: (keys) => req(`/api/treino/ultimas?keys=${encodeURIComponent(keys.join(','))}`),
   progresso: (key) => req(`/api/treino/progresso?key=${encodeURIComponent(key)}`),

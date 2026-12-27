@@ -17,6 +17,8 @@
 .tr-note { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 13px; background: var(--rx-wash); border: 1px solid var(--rx-line); font-size: 14px; color: var(--rx-ink-2); }
 .tr-note svg { color: var(--rx-lavender); flex: none; margin-top: 1px; }
 .tr-note b { color: var(--rx-ink); }
+.tr-fila { margin: 12px 0; }
+.tr-fila-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .tr-banner { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding: 12px 14px; border-radius: 14px; background: var(--rx-blue-wash); border: 1px solid rgba(96, 165, 250, .25); font-size: 14.5px; flex-wrap: wrap; }
 .tr-banner svg { color: var(--rx-blue); }
 .tr-banner .grow { flex: 1; min-width: 180px; }

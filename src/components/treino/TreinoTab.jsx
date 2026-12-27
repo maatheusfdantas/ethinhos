@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { BotaoVidro, SelectVidro } from '../rx/Vidro';
 import { BookOpen, Calendar, Check, CheckCircle2, ChevronDown, ChevronUp, Clock, Dumbbell, History, ImagePlus, Info, Pencil, Play, Plus, Trash2, X } from 'lucide-react';
 import { TreinoAtivo, TreinoResumo, resolveExerciseWithMuscles } from './TreinoAtivo';
@@ -7,7 +7,9 @@ import { Biblioteca } from './Biblioteca';
 import { CorpoExercicio, MapaCorporal, SeletorCorporal } from './MapaCorporal';
 import { loadBiblioteca } from './bibliotecaApi';
 import { MUSCLES, matchesExercise } from './musculos';
-import { fmtKg, newSessionId, treinoApi } from './treinoApi';
+import { fmtKg, treinoApi } from './treinoApi';
+import * as fila from './filaTreino';
+import { AvisoDaFila } from './AvisoDaFila';
 import '../../styles/treino.css';
 
 export const WORKOUT_THEMES = [
@@ -87,8 +89,9 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
   const [libData, setLibData] = useState(null);
   const [selectedLibEx, setSelectedLibEx] = useState(null);
   const [history, setHistory] = useState({ sessions: [], exercises: [], loaded: false, error: '' });
-  const [open, setOpen] = useState(null);
-  const [active, setActive] = useState(null);
+  // A sessão aberta vive na fila deste aparelho, que cuida do envio ao servidor (ver filaTreino.js)
+  const naFila = useSyncExternalStore(fila.assinar, fila.situacao);
+  const open = naFila.atual;
   const [suggestions, setSuggestions] = useState({});
   const [finished, setFinished] = useState(null);
   const [progressKey, setProgressKey] = useState('');
@@ -120,19 +123,44 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
   }, [unifiedCatalog]);
 
   const loadServer = useCallback(async () => {
+    const desde = fila.marca();
     try {
       const [h, o] = await Promise.all([treinoApi.historico(60), treinoApi.aberta()]);
       setHistory({ sessions: h.sessions || [], exercises: h.exercises || [], loaded: true, error: '' });
-      setOpen(o.session || null);
+      fila.conferir(o.session || null, desde);
       treinoApi.atribuidos().then((r) => setAtribuidos(r.atribuidos || []), () => setAtribuidos([]));
     } catch (e) {
-      setHistory({ sessions: [], exercises: [], loaded: true, error: e?.code === 'treino_indisponivel' ? 'O histórico de treinos ainda não está disponível.' : 'Não foi possível carregar o histórico agora.' });
+      // Queda de rede depois de carregar: o que já estava na tela continua valendo
+      setHistory((h) => (h.loaded && !h.error) ? h : { sessions: [], exercises: [], loaded: true, error: e?.code === 'treino_indisponivel' ? 'O histórico de treinos ainda não está disponível.' : 'Não foi possível carregar o histórico agora.' });
     }
   }, []);
 
   useEffect(() => {
+    fila.usarConta(userId);
     if (userId) loadServer();
   }, [userId, loadServer]);
+
+  // Um treino guardado aqui acabou de chegar ao servidor: relê o histórico
+  const jaEnviados = useRef(naFila.enviados);
+  useEffect(() => {
+    if (jaEnviados.current === naFila.enviados) return;
+    jaEnviados.current = naFila.enviados;
+    loadServer();
+  }, [naFila.enviados, loadServer]);
+
+  const avisoVisto = useRef(naFila.aviso?.n || 0);
+  useEffect(() => {
+    if (!naFila.aviso || naFila.aviso.n === avisoVisto.current) return;
+    avisoVisto.current = naFila.aviso.n;
+    showToast?.(naFila.aviso.texto);
+    setView((v) => (v === 'ativo' ? 'home' : v));
+  }, [naFila.aviso, showToast]);
+
+  // Treinos encerrados que ainda não subiram também aparecem no histórico
+  const historySessions = useMemo(() => {
+    const daqui = naFila.fechadas.filter((s) => !history.sessions.some((h) => h.id === s.id));
+    return daqui.length ? [...daqui, ...history.sessions].sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt)) : history.sessions;
+  }, [naFila.fechadas, history.sessions]);
 
   useEffect(() => {
     if (!progressKey) return;
@@ -154,7 +182,9 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
   const loadSuggestions = async (exercises) => {
     try {
       const keys = exercises.map((e) => e.id).filter(Boolean);
-      if (keys.length) setSuggestions((await treinoApi.ultimas(keys)).last || {});
+      // Sem conexão a sugestão vem da ficha: não segura o começo do treino
+      const semRede = new Promise((_, nao) => { setTimeout(() => nao(new Error('demorou')), 3000); });
+      if (keys.length) setSuggestions((await Promise.race([treinoApi.ultimas(keys), semRede])).last || {});
     } catch {
       setSuggestions({});
     }
@@ -164,11 +194,9 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
     if (starting) return;
     setStarting(true);
     try {
-      const r = await treinoApi.iniciar({ id: newSessionId(), assignmentId: a.id });
+      const r = await fila.iniciar({ name: a.name, assignmentId: a.id, content: a.content });
       if (r.resumed && r.session?.assignmentId !== a.id) toast(r.message || 'Você já tem um treino em andamento. Ele foi retomado.');
       await loadSuggestions(r.session.content.exercises || []);
-      setActive(r.session);
-      setOpen(r.session);
       go('ativo');
     } catch (e) {
       toast(e?.message || 'Não foi possível iniciar o treino. Confira a conexão.');
@@ -210,14 +238,12 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
           };
         })
       };
-      const r = await treinoApi.iniciar({ id: newSessionId(), name: w.name, workoutRef: w.id, content });
+      const r = await fila.iniciar({ name: w.name, workoutRef: w.id, content });
       if (r.resumed && r.session?.workoutRef !== w.id) toast(r.message || 'Você já tem um treino em andamento. Ele foi retomado.');
       await loadSuggestions(r.session.content.exercises || []);
-      setActive(r.session);
-      setOpen(r.session);
       go('ativo');
     } catch (e) {
-      toast(e?.code === 'treino_indisponivel' ? 'O treino ativo ainda não está disponível. Tente mais tarde.' : 'Não foi possível iniciar o treino. Confira a conexão.');
+      toast(e?.local ? e.message : e?.code === 'treino_indisponivel' ? 'O treino ativo ainda não está disponível. Tente mais tarde.' : 'Não foi possível iniciar o treino. Confira a conexão.');
     } finally {
       setStarting(false);
     }
@@ -226,12 +252,11 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
   const resume = async () => {
     if (!open) return;
     await loadSuggestions(open.content?.exercises || []);
-    setActive(open);
     go('ativo');
   };
 
   const stats = useMemo(() => {
-    const closed = history.sessions.filter((s) => s.status !== 'em_andamento');
+    const closed = historySessions.filter((s) => s.status !== 'em_andamento');
     const monday = new Date(today);
     monday.setHours(0, 0, 0, 0);
     monday.setDate(monday.getDate() - ((dow + 6) % 7));
@@ -260,7 +285,7 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
       if (cands[0]) next = { w: cands[0], when: k === 0 ? `Hoje, ${cands[0].scheduledTime}` : `${DAY_SHORT[d]}, ${cands[0].scheduledTime}` };
     }
     return { week, scheduledDays, trainedThisWeek, month: month.length, monthIncomplete: month.filter((s) => s.status === 'incompleta').length, avg, next };
-  }, [history.sessions, own, dow]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [historySessions, own, dow]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const openEditor = (w) => {
     const next = JSON.parse(JSON.stringify(w || newWorkout()));
@@ -375,22 +400,22 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
   const target = libTarget || own[0]?.id || '';
 
   let body;
-  if (view === 'ativo' && active) {
+  if (view === 'ativo' && open) {
     body = (
       <TreinoAtivo
-        session={active}
+        session={open}
         suggestions={suggestions}
         showToast={toast}
         habitos={habitos}
         onAgua={onAgua}
         mlCopo={mlCopo}
-        onChange={(s) => { setActive(s); setOpen(s); }}
+        onChange={() => {}}
         onFinished={(s, extra) => {
-          setFinished(s); setActive(null); setOpen(null); onCompleteWorkout?.(s.name);
+          setFinished(s); onCompleteWorkout?.(s.name);
           if (extra?.habitoId) onConcluirHabito?.(extra.habitoId);
           loadServer(); go('resumo');
         }}
-        onDiscarded={() => { setActive(null); setOpen(null); toast('Sessão reiniciada.'); go('home'); }}
+        onDiscarded={() => { toast('Sessão reiniciada.'); go('home'); }}
       />
     );
   } else if (view === 'resumo' && finished) {
@@ -789,7 +814,7 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
       </>
     );
   } else if (view === 'historico') {
-    const sessions = history.sessions;
+    const sessions = historySessions;
     const max = Math.max(1, ...progress.map((p) => Number(p.maxKg) || 0));
     body = (
       <>
@@ -799,7 +824,7 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
         </div>
         <div className="tr-grid">
           <article className="tr-panel">
-            {history.error ? <p className="tr-sub">{history.error}</p> : sessions.length === 0 ? (
+            {history.error && !sessions.length ? <p className="tr-sub">{history.error}</p> : sessions.length === 0 ? (
               <div className="tr-empty"><h3>Nenhuma sessão ainda</h3><p>Quando você terminar um treino, ele aparece aqui com o tempo e as séries feitas.</p></div>
             ) : (
               <table className="tr-table resp">
@@ -877,9 +902,10 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
               <BotaoVidro type="button" onClick={() => openEditor()}><Plus size={16} />Nova ficha</BotaoVidro>
             </div>
           </header>
+          <AvisoDaFila showToast={toast} onEncerrada={(s) => onCompleteWorkout?.(s.name)} />
           {open && (
             <div className="tr-banner" role="status">
-              <Play size={18} /><span className="grow"><b>{open.name}</b> em andamento desde {new Date(open.startedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}. As séries feitas estão salvas.</span>
+              <Play size={18} /><span className="grow"><b>{open.name}</b> em andamento desde {new Date(open.startedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}. {naFila.guardado ? 'As séries feitas estão guardadas neste aparelho.' : 'As séries feitas estão salvas.'}</span>
               <BotaoVidro type="button" pequeno onClick={resume}>Retomar treino</BotaoVidro>
             </div>
           )}
@@ -969,9 +995,9 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
               </section>
               <section>
                 <h2>Últimas sessões <button type="button" className="rx-link" onClick={() => go('historico')}>Ver histórico</button></h2>
-                {history.error ? <p className="rx-sub">{history.error}</p> : history.sessions.length === 0 ? <p className="rx-sub">Nenhuma sessão ainda. Comece por uma ficha.</p> : (
+                {history.error && !historySessions.length ? <p className="rx-sub">{history.error}</p> : historySessions.length === 0 ? <p className="rx-sub">Nenhuma sessão ainda. Comece por uma ficha.</p> : (
                   <ul className="rx-list">
-                    {history.sessions.slice(0, 3).map((x) => (
+                    {historySessions.slice(0, 3).map((x) => (
                       <li key={x.id}><span className="ic violet"><CheckCircle2 size={16} /></span><div><b>{x.name}</b><p>{new Date(x.startedAt).toLocaleDateString('pt-BR', { weekday: 'long' })}, {Math.round((x.elapsedMs || 0) / 60000)} min, {x.doneSets} de {x.plannedSets} séries</p></div></li>
                     ))}
                   </ul>
