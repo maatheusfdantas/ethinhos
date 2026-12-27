@@ -25,6 +25,8 @@ import { normalizeHabitsForToday, stampProgressDates } from '../utils/habitDay';
  * - Falha ao salvar (503, sem internet) não é mais silenciosa: `syncError` fica verdadeiro e
  *   `syncFailSeq` sobe a cada envio feito por uma ação que falhou (a tela avisa a cada vez). Há nova
  *   tentativa automática em 15 s, sem novo aviso.
+ * - Água, sono e fichas de treino (26/12/2026) seguem a mesma regra de pendência, como `health: true` e
+ *   `workouts: true`. Antes, o que era registrado sem internet era trocado pelo valor do servidor ao recarregar.
  * - Hábitos por dia (proposta 15): num dia novo o progresso de outro dia começa zerado, e toda mudança
  *   de progresso carimba o dia de hoje em `doneDate` (utils/habitDay.js).
  */
@@ -103,6 +105,13 @@ export function mergePending(local, server, pendingIds) {
   return [...added, ...updated];
 }
 
+/** Saúde do aparelho ainda não confirmada: vence se for do mesmo dia (ou mais nova) que a do servidor. */
+export function mergeHealth(local, server, isPending) {
+  if (!isPending || !local) return server;
+  if (server?.waterDate && local.waterDate && server.waterDate > local.waterDate) return server;
+  return local;
+}
+
 function newId(prefix) {
   const rand = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
   return `${prefix}_${rand}`;
@@ -133,12 +142,25 @@ export function useUserSync({
   const retryTimeoutRef = useRef(null);
   const hasLoadedFromServerRef = useRef(false);
   const snapshotRef = useRef({ habits: new Map(), events: new Map(), tags: new Map() });
+  // Última versão confirmada (texto) de saúde e treinos; null = o servidor ainda precisa receber.
+  const confirmedRef = useRef({ health: null, workouts: null });
+  // Depois de uma falha, a saúde vai também pela rota própria: a sincronização geral ignora água igual a 0.
+  const healthDirectRef = useRef(false);
   const latestRef = useRef({});
   const chainRef = useRef(Promise.resolve());
   const setters = { habits: setHabits, events: setEvents, tags: setTags };
   const prevHabitsRef = useRef([]);
 
   latestRef.current = { user, habits, events, tags, health, workouts };
+
+  /** Pendências de tudo o que é sincronizado: listas (por id), saúde e treinos (por inteiro). */
+  const pendingNow = (cur, carried = null) => {
+    const out = computePending(snapshotRef.current, cur, carried);
+    for (const k of ['health', 'workouts']) {
+      if (carried?.[k] || JSON.stringify(cur[k]) !== confirmedRef.current[k]) out[k] = true;
+    }
+    return out;
+  };
 
   // Carrega e hidrata dados do usuário
   const loadUserData = async (activeUser) => {
@@ -173,6 +195,7 @@ export function useUserSync({
     // Pendências da sessão anterior. Até o servidor responder, o que muda é comparado com o cache local.
     carriedPendingRef.current = readPending(uid);
     snapshotRef.current = { habits: toSnapshot(localHabits), events: toSnapshot(localEvents), tags: toSnapshot(localTags) };
+    confirmedRef.current = { health: JSON.stringify(localHealth), workouts: JSON.stringify(localWorkouts) };
 
     // 1. Cache local para a tela aparecer na hora
     prevHabitsRef.current = localHabits;
@@ -217,13 +240,21 @@ export function useUserSync({
         } catch (_e) {}
       }
 
-      const mergedWorkouts = serverWorkouts.length > 0 ? serverWorkouts : localWorkouts;
+      const latestWorkouts = readLocal('workouts', []);
+      const mergedWorkouts = pending.workouts ? latestWorkouts : serverWorkouts.length > 0 ? serverWorkouts : localWorkouts;
       // Água vale só para o dia em que foi registrada (correção A): valor de outro dia começa em 0.
-      const mergedHealth = normalizeHealthForToday(
+      const serverHealth =
         data.health && (data.health.waterGlasses > 0 || data.health.sleep?.logged || data.health.waterTarget !== 10)
           ? data.health
-          : localHealth
-      );
+          : localHealth;
+      const chosenHealth = mergeHealth(readLocal('health', null), serverHealth, pending.health);
+      const healthPending = Boolean(pending.health) && chosenHealth !== serverHealth;
+      const mergedHealth = normalizeHealthForToday(chosenHealth);
+      confirmedRef.current = {
+        health: healthPending ? null : JSON.stringify(mergedHealth),
+        workouts: pending.workouts ? null : JSON.stringify(mergedWorkouts)
+      };
+      healthDirectRef.current = healthPending;
 
       snapshotRef.current = { habits: toSnapshot(serverHabits), events: toSnapshot(serverEvents), tags: toSnapshot(serverTags) };
       carriedPendingRef.current = null;
@@ -292,6 +323,9 @@ export function useUserSync({
 
     setIsSyncing(true);
     const syncReq = apiFetch(`/api/user/${uid}/sync`, { method: 'PUT', body: JSON.stringify(payload) });
+    const healthReq = healthDirectRef.current && hl
+      ? apiFetch(`/api/user/${uid}/health`, { method: 'POST', body: JSON.stringify(hl) }).then((r) => r.ok || r.status === 400, () => false)
+      : Promise.resolve(true);
     const deleteReqs = COLLECTIONS.flatMap((c) =>
       diffs[c.key].deletes.map((id) =>
         apiFetch(c.del(uid, id), { method: 'DELETE' }).then((r) => ({ key: c.key, id, ok: r.ok }), () => ({ key: c.key, id, ok: false }))
@@ -299,6 +333,7 @@ export function useUserSync({
     );
 
     const falhou = () => {
+      healthDirectRef.current = true;
       console.warn('[Ethos Sync] Não foi possível salvar agora; nova tentativa em 15 s.');
       setSyncError(true);
       // Cada ação da pessoa que não foi salva gera um aviso; as novas tentativas automáticas, não.
@@ -316,9 +351,15 @@ export function useUserSync({
       try {
         const res = await syncReq;
         const deleted = await Promise.all(deleteReqs);
-        if (!res.ok || deleted.some((d) => !d.ok)) falhou();
-        else setSyncError(false);
+        const healthOk = await healthReq;
+        if (!res.ok || !healthOk || deleted.some((d) => !d.ok)) falhou();
+        else {
+          healthDirectRef.current = false;
+          setSyncError(false);
+        }
         if (res.ok) {
+          confirmedRef.current.workouts = JSON.stringify(w);
+          if (healthOk) confirmedRef.current.health = JSON.stringify(hl);
           let skipped = null;
           try {
             skipped = (await res.json())?.skipped || null;
@@ -339,7 +380,7 @@ export function useUserSync({
       } finally {
         setIsSyncing(false);
         const cur = latestRef.current;
-        if (cur.user?.id === uid) writePending(uid, computePending(snapshotRef.current, { habits: cur.habits, events: cur.events, tags: cur.tags }));
+        if (cur.user?.id === uid) writePending(uid, pendingNow(cur));
       }
     })();
   };
@@ -385,7 +426,7 @@ export function useUserSync({
       localStorage.setItem(`ethos_health_${uid}`, JSON.stringify(health));
       localStorage.setItem(`ethos_workouts_${uid}`, JSON.stringify(workouts));
     } catch (_e) {}
-    writePending(uid, computePending(snapshotRef.current, { habits, events, tags }, hasLoadedFromServerRef.current ? null : carriedPendingRef.current));
+    writePending(uid, pendingNow({ habits, events, tags, health, workouts }, hasLoadedFromServerRef.current ? null : carriedPendingRef.current));
 
     // Sem carga confirmada do servidor, nada é enviado.
     if (!hasLoadedFromServerRef.current) return;
