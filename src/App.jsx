@@ -10,6 +10,7 @@ import { AddModal } from './components/AddModal'; // eslint-disable-line no-unus
 import { CriarModal } from './components/criar/CriarModal';
 import { WorkoutTab } from './components/WorkoutTab'; // eslint-disable-line no-unused-vars -- módulo antigo preservado
 import { TreinoTab } from './components/treino/TreinoTab';
+import { usarConta as usarContaNoTreino } from './components/treino/filaTreino';
 import { EspacosTab } from './components/espacos/EspacosTab';
 import { ProEspaco } from './components/espacos/ProEspaco';
 import { useProEspaco } from './hooks/useProEspaco';
@@ -627,6 +628,9 @@ export function App() {
     setShowAddModal(false);
     setActiveTab('dashboard');
   };
+
+  // Séries de treino guardadas sem internet: vão para o servidor em qualquer tela, só na conta que as fez
+  useEffect(() => { usarContaNoTreino(user?.id); }, [user?.id]);
 
   // Sessão que não pode mais ser renovada (aviso do main.jsx): volta ao login. O que ainda não foi enviado
   // continua guardado no aparelho e vai para o servidor depois de entrar.

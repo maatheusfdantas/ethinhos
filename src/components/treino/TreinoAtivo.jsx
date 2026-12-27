@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BotaoVidro } from '../rx/Vidro';
 import { Check, CheckCircle2, Droplets, Dumbbell, Info, Pause, Play, Plus, RotateCcw } from 'lucide-react';
-import { fmtClock, fmtKg, metricOf, treinoApi } from './treinoApi';
+import { fmtClock, fmtKg, metricOf } from './treinoApi';
+import * as fila from './filaTreino';
+import { AvisoDaFila } from './AvisoDaFila';
 import { findExercise, loadBiblioteca } from './bibliotecaApi';
 import { CorpoExercicio } from './MapaCorporal';
 import { MUSCLES, normalizeSearch } from './musculos';
@@ -178,7 +180,7 @@ export function TreinoAtivo({ session, suggestions = {}, onChange, onFinished, o
     try {
       return await fn();
     } catch (e) {
-      showToast?.(e?.status === 409 ? e.message : SAVE_ERROR);
+      showToast?.(e?.local || e?.status === 409 ? e.message : SAVE_ERROR);
       return null;
     } finally {
       setBusy(false);
@@ -200,7 +202,7 @@ export function TreinoAtivo({ session, suggestions = {}, onChange, onFinished, o
       body.reps = numberOf(val(item.id, 'reps', sug.reps));
       if (metric === 'kg') body.weightKg = numberOf(val(item.id, 'kg', sug.kg));
     }
-    const r = await treinoApi.serie(session.id, body);
+    const r = await fila.serie(session, body);
     onChange(r.session);
     setTyped((t) => {
       const n = { ...t };
@@ -232,7 +234,7 @@ export function TreinoAtivo({ session, suggestions = {}, onChange, onFinished, o
   const undoFor = (item) => run(async () => {
     const d = doneOf(item.id);
     if (!d.length) return;
-    const r = await treinoApi.desfazer(session.id, { exerciseKey: item.id, setNo: d.length });
+    const r = await fila.desfazer(session, { exerciseKey: item.id, setNo: d.length });
     onChange(r.session);
     setRest(null);
     setActiveExId(item.id);
@@ -241,7 +243,7 @@ export function TreinoAtivo({ session, suggestions = {}, onChange, onFinished, o
   const refazerExercicio = (targetEx) => run(async () => {
     const d = doneOf(targetEx.id);
     if (d.length > 0) {
-      const r = await treinoApi.desfazer(session.id, { exerciseKey: targetEx.id, setNo: d.length });
+      const r = await fila.desfazer(session, { exerciseKey: targetEx.id, setNo: d.length });
       onChange(r.session);
     }
     setRepeatingIds((prev) => ({ ...prev, [targetEx.id]: false }));
@@ -256,18 +258,18 @@ export function TreinoAtivo({ session, suggestions = {}, onChange, onFinished, o
   };
 
   const togglePause = () => run(async () => {
-    const r = await treinoApi.pausa(session.id, !paused);
+    const r = await fila.pausa(session, !paused);
     onChange(r.session);
   });
 
   const finish = () => run(async () => {
-    const r = await treinoApi.finalizar(session.id);
+    const r = await fila.finalizar(session);
     setConfirm(null);
     onFinished(r.session, { habitoId: habitoId || null });
   });
 
   const discard = () => run(async () => {
-    await treinoApi.descartar(session.id);
+    await fila.descartar(session);
     setConfirm(null);
     onDiscarded();
   });
@@ -301,6 +303,8 @@ export function TreinoAtivo({ session, suggestions = {}, onChange, onFinished, o
           </BotaoVidro>
         )}
       </div>
+
+      <AvisoDaFila showToast={showToast} />
 
       {/* Card flutuante de tempo de descanso */}
       {rest && restLeft > 0 && (
