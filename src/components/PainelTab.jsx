@@ -338,9 +338,18 @@ export function PainelTab({
     .filter((w) => toMin(w.scheduledTime) !== null)
     .map((w) => ({ id: `treino_${w.id}`, title: w.name, startTime: w.scheduledTime, endTime: null, isWorkout: true, exercicios: (w.exercises || []).length }));
   const timedComTreino = [...timed, ...treinosHoje].sort((a, b) => toMin(a.startTime) - toMin(b.startTime));
-  const live = timedComTreino.find((e) => toMin(e.startTime) <= nowMin && nowMin < (toMin(e.endTime) ?? toMin(e.startTime) + 60) && !e.completed);
+  // Fim do compromisso em minutos de hoje: sem fim, dura 1 h; se passa da meia-noite, vai até o fim do dia.
+  const fimMin = (e) => {
+    const ini = toMin(e.startTime);
+    const fim = toMin(e.endTime);
+    if (fim === null || fim === undefined || fim === ini) return ini + 60;
+    return fim < ini || (e.endDate && e.endDate > todayStr) ? 1440 : fim;
+  };
+  const live = timedComTreino.find((e) => toMin(e.startTime) <= nowMin && nowMin < fimMin(e) && !e.completed);
   const next = timedComTreino.find((e) => toMin(e.startTime) > nowMin && !e.completed);
-  const nextOrLive = live || next || todayEvents.find((e) => !e.completed) || null;
+  // Sem nada agora nem depois, só vale o que é do dia inteiro ou não tem horário: o que já terminou
+  // não volta como "Agora" (avaliação de 26/12/2026).
+  const nextOrLive = live || next || todayEvents.find((e) => !e.completed && (e.allDay || toMin(e.startTime) === null)) || null;
 
   const pending = habits.filter((h) => !h.completed).sort((a, b) => (PRIORITY[b.priority] || 0) - (PRIORITY[a.priority] || 0));
   const completed = habits.filter((h) => h.completed);
@@ -695,7 +704,7 @@ export function PainelTab({
   // Linha do agora: compromissos e treinos de hoje com horário (hábitos não têm hora marcada)
   const eventosLinha = timedComTreino.map((e) => {
     const ini = toMin(e.startTime);
-    const fim = toMin(e.endTime) ?? ini + 60;
+    const fim = fimMin(e);
     return {
       id: e.id || `${e.title}-${e.startTime}`,
       t: ini / 60,
