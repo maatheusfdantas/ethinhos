@@ -116,6 +116,23 @@ if (typeof window !== 'undefined' && !window.__ETHOS_FETCH_SECURED__) {
   const nativeFetch = window.fetch.bind(window);
   window.__ETHOS_FETCH_SECURED__ = true;
 
+  const subDoToken = (t) => {
+    try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || null; } catch { return null; }
+  };
+  // Renovações possíveis: a desta aba e, se for da mesma conta, a mais nova guardada por outra aba.
+  const tokensDeRenovacao = () => {
+    const daAba = sessionStorage.getItem('ethos_refresh_token');
+    const doAparelho = localStorage.getItem('ethos_refresh_token');
+    if (!daAba) return doAparelho ? [doAparelho] : [];
+    return doAparelho && doAparelho !== daAba && subDoToken(doAparelho) === subDoToken(daAba) ? [daAba, doAparelho] : [daAba];
+  };
+  // O servidor recusou a renovação: avisa o App, que pede login. Falha de rede ou do servidor não encerra a sessão.
+  const avisarSessaoVencida = (tentados) => {
+    const temConta = localStorage.getItem('ethos_current_user') || sessionStorage.getItem('ethos_current_user');
+    const entrouDeNovo = tokensDeRenovacao().some((t) => !tentados.includes(t));
+    if (temConta && !entrouDeNovo) window.dispatchEvent(new CustomEvent('ethos:sessao-vencida'));
+  };
+
   window.fetch = async (input, init = {}) => {
     const urlStr = typeof input === 'string' ? input : input?.url || '';
     const isApiCall = urlStr.startsWith('/api/') || urlStr.includes('/api/');
@@ -155,16 +172,16 @@ if (typeof window !== 'undefined' && !window.__ETHOS_FETCH_SECURED__) {
     let response = await nativeFetch(input, init);
 
     if (isApiCall && response.status === 401 && !urlStr.includes('/api/auth/')) {
-      const refreshToken =
-        sessionStorage.getItem('ethos_refresh_token') ||
-        localStorage.getItem('ethos_refresh_token');
-      if (refreshToken) {
+      const tentados = tokensDeRenovacao();
+      let recusados = 0;
+      for (const refreshToken of tentados) {
         try {
           const refreshRes = await nativeFetch('/api/auth/refresh', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ refreshToken })
           });
+          if (refreshRes.status === 401 || refreshRes.status === 403) recusados += 1;
           if (refreshRes.ok) {
             const refreshData = await refreshRes.json();
             const newAccess = refreshData.accessToken || refreshData.auth?.accessToken;
@@ -179,10 +196,12 @@ if (typeof window !== 'undefined' && !window.__ETHOS_FETCH_SECURED__) {
               const retryHeaders = new Headers(init.headers || {});
               retryHeaders.set('Authorization', `Bearer ${newAccess}`);
               response = await nativeFetch(input, { ...init, headers: retryHeaders });
+              break;
             }
           }
         } catch (_e) {}
       }
+      if (recusados === tentados.length) avisarSessaoVencida(tentados);
     }
 
     return response;
