@@ -573,6 +573,7 @@ export function App() {
 
   // Handler: Login Success (US35)
   const handleLoginSuccess = (authenticatedUser) => {
+    setSessaoVencida(false);
     if (authenticatedUser?.auth?.accessToken) {
       sessionStorage.setItem('ethos_access_token', authenticatedUser.auth.accessToken);
       localStorage.setItem('ethos_access_token', authenticatedUser.auth.accessToken);
@@ -626,6 +627,20 @@ export function App() {
     setShowAddModal(false);
     setActiveTab('dashboard');
   };
+
+  // Sessão que não pode mais ser renovada (aviso do main.jsx): volta ao login. O que ainda não foi enviado
+  // continua guardado no aparelho e vai para o servidor depois de entrar.
+  const [sessaoVencida, setSessaoVencida] = useState(false);
+  const sairRef = useRef(handleLogout);
+  sairRef.current = handleLogout;
+  useEffect(() => {
+    const aoVencer = () => {
+      sairRef.current();
+      setSessaoVencida(true);
+    };
+    window.addEventListener('ethos:sessao-vencida', aoVencer);
+    return () => window.removeEventListener('ethos:sessao-vencida', aoVencer);
+  }, []);
 
   // System Reset (Requisito 5)
   const handleSystemReset = () => {
@@ -685,7 +700,16 @@ export function App() {
 
   // REQUISITO 5: SE NÃO ESTIVER LOGADO, MOSTRA A TELA DE LOGIN OBRIGATÓRIA
   if (!user) {
-    return <LoginScreen onLoginSuccess={handleLoginSuccess} />;
+    return (
+      <>
+        {sessaoVencida && (
+          <p role="alert" style={{ margin: 0, padding: '12px 20px', textAlign: 'center', fontSize: 14, lineHeight: 1.45, background: 'var(--rx-card-2)', color: 'var(--rx-ink)', borderBottom: '1px solid var(--rx-line)' }}>
+            Sua sessão terminou. Entre de novo: o que ainda não foi enviado está guardado neste aparelho.
+          </p>
+        )}
+        <LoginScreen onLoginSuccess={handleLoginSuccess} />
+      </>
+    );
   }
 
   // PORTAL DO ADMINISTRADOR DEDICADO (SEPARAÇÃO TOTAL DE ESCOPO E DESIGN ESTILO LANDING PAGE)
