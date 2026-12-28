@@ -649,13 +649,6 @@ export function App() {
     return () => window.removeEventListener('ethos:sessao-vencida', aoVencer);
   }, []);
 
-  // System Reset (Requisito 5)
-  const handleSystemReset = () => {
-    if (user) {
-      loadUserData(user);
-    }
-  };
-
   const estiloMenu = useEstiloMenu();
   const TAB_TITLES = { espacos: 'Espaços', 'pro-visao': 'Meu espaço', 'pro-turmas': 'Turmas e convites', 'pro-pessoas': proInfo?.peopleLabel || 'Pessoas', 'pro-conteudo': proInfo?.model === 'nutri' ? 'Planos alimentares' : 'Fichas e programas', 'pro-agenda': 'Agenda e avisos', 'pro-tarefas': 'Pendências administrativas', alimentacao: 'Alimentação', dashboard: 'Painel principal', habits: 'Hábitos e rotinas', calendar: 'Agenda', workouts: 'Treino', focus: 'Foco', bad_habits: 'Maus hábitos', notes: 'Notas', telemetry: 'Análise de progresso', social: 'Comunidade', profile: 'Perfil' };
   const isAdmin = user?.role === 'admin';
@@ -720,15 +713,11 @@ export function App() {
     );
   }
 
-  // PORTAL DO ADMINISTRADOR DEDICADO (SEPARAÇÃO TOTAL DE ESCOPO E DESIGN ESTILO LANDING PAGE)
+  // PORTAL DO ADMINISTRADOR DEDICADO (tela própria, fora do menu do app)
   if (activeTab === 'admin' && isAdmin) {
     return (
-      <div style={{ minHeight: '100vh', width: '100%', backgroundColor: '#0A0A0C' }}>
-        <AdminPortalTab
-          onSystemReset={handleSystemReset}
-          showToast={showToast}
-          onSwitchToApp={() => setActiveTab('dashboard')}
-        />
+      <div>
+        <AdminPortalTab onSwitchToApp={() => setActiveTab('dashboard')} />
         {/* Proposta 07: pergunta antes de sair com alterações não salvas */}
       <UnsavedHost />
       <Toast toast={toast} onDismiss={() => setToast(null)} />

@@ -7,6 +7,7 @@ import { ESPECIES, especiesPorTema } from '../components/foco/planta/especies';
 import { AdminPortalTab } from '../components/AdminPortalTab';
 
 vi.mock('../utils/api', () => ({
+  getActiveUserId: () => 'usr_adm',
   apiFetch: vi.fn(async () => ({ ok: true, json: async () => ({ users: [], waitlist: [], tickets: [], logs: [] }) }))
 }));
 
@@ -17,7 +18,7 @@ describe('Planta do Foco na aba Teste', () => {
 
   it('não aparece mais na aba administrativa após remoção do laboratório experimental', async () => {
     render(<AdminPortalTab />);
-    expect(await screen.findByText(/Total de Contas/i)).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Contas' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^teste$/i })).toBeNull();
     expect(screen.queryByTestId('pomodo-card')).toBeNull();
     expect(screen.queryByTestId('planta-lab')).toBeNull();

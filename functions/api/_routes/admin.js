@@ -12,21 +12,26 @@ import { edgeFallbackMemory } from '../_lib/db.js';
 import { formatTokenDisplayEdge, sendVerificationEmailEdge, sha256Hex } from '../_lib/email.js';
 import { jsonResponse } from '../_lib/http.js';
 import { passwordProblem } from '../../../src/domain/credentials.js';
-import { normalizeTicketStatus, SUBSCRIPTION_TIERS } from '../../../src/domain/adminPortal.js';
+import { EVENTOS_DE_SEGURANCA, normalizeTicketStatus, SUBSCRIPTION_TIERS } from '../../../src/domain/adminPortal.js';
 import { forgetAccountStatus } from '../_lib/guard.js';
 
 /** Devolve a Response da rota correspondente, ou null se nenhuma rota deste domínio casar. */
 export async function handleAdminRoutes(ctx) {
-  const { request, env, correlationId, clientIp, userAgent, pathname, method, body, storage, authClaims } = ctx;
+  const { request, env, correlationId, clientIp, userAgent, url, pathname, method, body, storage, authClaims } = ctx;
 
   // --------------------------------------------------------------------------
   // PORTAL ADMIN PROTEGIDO POR RBAC (`/api/admin/*`)
   // --------------------------------------------------------------------------
   if (pathname === '/api/admin/users' && method === 'GET') {
     if (storage.mode === 'd1') {
-      const res = await storage.db.prepare(`SELECT id, username, email, name, avatar, role, is_active, subscription_tier, is_public, permissions, streak_days, points, email_verified, validation_token_preview, validation_token_expires_at, created_at FROM users ORDER BY created_at DESC`).all();
+      const [res, logins] = await Promise.all([
+        storage.db.prepare(`SELECT id, username, email, name, avatar, role, is_active, subscription_tier, is_public, permissions, streak_days, points, email_verified, validation_token_preview, validation_token_expires_at, created_at FROM users ORDER BY created_at DESC`).all(),
+        storage.db.prepare(`SELECT user_id, MAX(created_at) AS at FROM auth_audit_logs WHERE event_type = 'LOGIN_SUCCESS' GROUP BY user_id`).all().catch(() => null)
+      ]);
+      const lastLogin = new Map((logins?.results || []).map((l) => [l.user_id, l.at]));
       const users = (res.results || []).map((u) => ({
         ...u,
+        last_login_at: lastLogin.get(u.id) || null,
         is_active: u.is_active === 1,
         is_public: u.is_public === 1,
         email_verified: u.email_verified === 1 || u.role === 'admin',
@@ -98,10 +103,10 @@ export async function handleAdminRoutes(ctx) {
       formattedToken: formatTokenDisplayEdge(rawToken),
       expiresAt,
       expiresInHours: 48,
-      emailSent: Boolean(emailResult?.success),
+      emailSent: Boolean(emailResult?.success && !emailResult.simulated),
       sandboxRedirected: Boolean(emailResult?.sandboxRedirected),
       deliveredTo: emailResult?.targetEmail || user.email,
-      message: `Token de 48h (${formatTokenDisplayEdge(rawToken)}) gerado e enviado para ${user.email}.`
+      message: `Código de 48h gerado para ${user.email}.`
     }, 200, correlationId, request);
   }
 
@@ -176,6 +181,14 @@ export async function handleAdminRoutes(ctx) {
     if (storage.mode === 'd1') {
       await storage.db.prepare(`UPDATE users SET permissions = ? WHERE id = ?`).bind(JSON.stringify(body.permissions), targetId).run();
     }
+    await recordAuditLogEdge(storage, {
+      eventType: 'ADMIN_PERMISSIONS_UPDATED',
+      userId: authClaims?.sub || 'usr_admin',
+      ipAddress: clientIp,
+      userAgent,
+      metadata: { targetId },
+      correlationId
+    });
     return jsonResponse({ success: true, permissions: body.permissions }, 200, correlationId, request);
   }
 
@@ -183,8 +196,12 @@ export async function handleAdminRoutes(ctx) {
   if (adminRoleMatch && method === 'POST') {
     const targetId = adminRoleMatch[1];
     const nextRole = ['user', 'moderator', 'admin'].includes(body.role) ? body.role : 'user';
+    if (nextRole !== 'admin' && targetId === authClaims?.sub) {
+      return jsonResponse({ error: 'Você não pode tirar o próprio acesso de admin.' }, 400, correlationId, request);
+    }
     if (storage.mode === 'd1') {
       await storage.db.prepare(`UPDATE users SET role = ? WHERE id = ?`).bind(nextRole, targetId).run();
+      forgetAccountStatus(storage.db, targetId);
     }
     await recordAuditLogEdge(storage, {
       eventType: 'ADMIN_ROLE_UPDATED',
@@ -222,6 +239,9 @@ export async function handleAdminRoutes(ctx) {
   const adminDeleteUserMatch = pathname.match(/^\/api\/admin\/user\/([^/]+)$/);
   if (adminDeleteUserMatch && method === 'DELETE') {
     const targetId = adminDeleteUserMatch[1];
+    if (targetId === authClaims?.sub) {
+      return jsonResponse({ error: 'Você não pode excluir a própria conta por aqui.' }, 400, correlationId, request);
+    }
     if (targetId === 'usr_admin') {
       return jsonResponse({ error: 'A conta administrativa principal não pode ser excluída.' }, 403, correlationId, request);
     }
@@ -265,6 +285,14 @@ export async function handleAdminRoutes(ctx) {
       } catch (_e) {}
     }
     edgeFallbackMemory.waitlist = edgeFallbackMemory.waitlist.filter((w) => w.id !== wlId);
+    await recordAuditLogEdge(storage, {
+      eventType: 'ADMIN_WAITLIST_REMOVED',
+      userId: authClaims?.sub || 'usr_admin',
+      ipAddress: clientIp,
+      userAgent,
+      metadata: { waitlistId: wlId },
+      correlationId
+    });
     return jsonResponse({ success: true }, 200, correlationId, request);
   }
 
@@ -296,9 +324,11 @@ export async function handleAdminRoutes(ctx) {
     if (reply === '' || (!status && reply === null)) {
       return jsonResponse({ error: 'Escreva uma resposta ou escolha a situação do chamado.' }, 400, correlationId, request);
     }
+    let ticketOwner = null;
     if (storage.mode === 'd1') {
       let res;
       try {
+        ticketOwner = (await storage.db.prepare('SELECT user_id FROM support_tickets WHERE id = ?').bind(ticketId).first())?.user_id || null;
         res = await storage.db
           .prepare(`UPDATE support_tickets SET status = COALESCE(?, status), admin_reply = COALESCE(?, admin_reply), updated_at = ? WHERE id = ?`)
           .bind(status, reply, nowIso, ticketId)
@@ -314,6 +344,14 @@ export async function handleAdminRoutes(ctx) {
     edgeFallbackMemory.supportTickets = edgeFallbackMemory.supportTickets.map((t) =>
       t.id === ticketId ? { ...t, status: status || t.status, admin_reply: reply ?? t.admin_reply, updated_at: nowIso } : t
     );
+    await recordAuditLogEdge(storage, {
+      eventType: reply === null ? 'ADMIN_TICKET_STATUS' : 'ADMIN_TICKET_REPLIED',
+      userId: authClaims?.sub || 'usr_admin',
+      ipAddress: clientIp,
+      userAgent,
+      metadata: { ticketId, targetId: ticketOwner, status },
+      correlationId
+    });
     return jsonResponse({ success: true }, 200, correlationId, request);
   }
 
@@ -367,11 +405,23 @@ export async function handleAdminRoutes(ctx) {
     let auditLogs = [];
     if (storage.mode === 'd1') {
       try {
-        const res = await storage.db.prepare(`SELECT * FROM auth_audit_logs ORDER BY created_at DESC LIMIT 60`).all();
+        // O filtro é feito aqui, e não na tela: senão os logins do dia empurram para fora o que importa.
+        const risk = `event_type IN (${EVENTOS_DE_SEGURANCA.map((e) => `'${e}'`).join(', ')})`;
+        const byAdmin = `(event_type LIKE 'ADMIN\\_%' ESCAPE '\\' OR event_type LIKE 'PRO\\_%' ESCAPE '\\' OR event_type = 'SUPPORT_DATA_VIEWED')`;
+        const where = { seguranca: `WHERE ${risk}`, admin: `WHERE ${byAdmin} AND NOT ${risk}`, conta: `WHERE NOT ${byAdmin} AND NOT ${risk}` }[url.searchParams.get('tipo')] || '';
+        const res = await storage.db.prepare(
+          `SELECT a.*, u.name AS actor_name, t.name AS target_name
+           FROM (SELECT * FROM auth_audit_logs ${where} ORDER BY created_at DESC LIMIT 100) a
+           LEFT JOIN users u ON u.id = a.user_id
+           LEFT JOIN users t ON t.id = CASE WHEN json_valid(a.metadata) THEN json_extract(a.metadata, '$.targetId') END
+           ORDER BY a.created_at DESC`
+        ).all();
         auditLogs = (res.results || []).map((r) => ({
           id: r.id,
           event_type: r.event_type,
           actor: r.user_id || 'Sistema',
+          actor_name: r.actor_name || null,
+          target_name: r.target_name || null,
           target: r.metadata || '',
           ip: r.ip_address || '0.0.0.0',
           created_at: r.created_at

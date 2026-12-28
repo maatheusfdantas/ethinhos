@@ -7,7 +7,7 @@ import { recordAuditLogEdge } from './audit.js';
 import { authenticateRequestEdge } from './auth.js';
 import { jsonResponse } from './http.js';
 
-// Conta desativada perde o acesso na hora, e não só quando o token de 1 hora vence. A resposta do banco
+// Conta desativada (ou admin rebaixado) perde o acesso na hora, e não só quando o token de 1 hora vence. A resposta do banco
 // vale 30 segundos na memória para não somar uma consulta a cada pedido.
 const STATUS_TTL_MS = 30 * 1000;
 const accountStatus = new WeakMap();
@@ -18,29 +18,29 @@ export function forgetAccountStatus(db, userId) {
 }
 
 /** Guarda a situação de uma conta que alguma rota já leu do banco. */
-export function rememberAccountStatus(db, userId, off) {
+export function rememberAccountStatus(db, userId, row) {
   let byUser = accountStatus.get(db);
   if (!byUser) accountStatus.set(db, (byUser = new Map()));
   if (byUser.size > 2000) byUser.clear();
-  byUser.set(userId, { off, until: Date.now() + STATUS_TTL_MS });
+  byUser.set(userId, { off: row?.is_active === 0, role: row?.role || null, until: Date.now() + STATUS_TTL_MS });
 }
 
 export const deactivatedResponse = (ctx) =>
   jsonResponse({ error: 'Sessão encerrada. Esta conta está desativada.' }, 401, ctx.correlationId, ctx.request);
 
-async function isDeactivated({ storage, pathname, method }, userId) {
-  if (storage.mode !== 'd1') return storage.store.users.get(userId)?.is_active === 0;
+/** { off, role } da conta. `role` é null quando não dá para saber (vale o que está no token). */
+async function accountState({ storage, pathname, method }, userId) {
+  if (storage.mode !== 'd1') return { off: storage.store.users.get(userId)?.is_active === 0, role: null };
   const known = accountStatus.get(storage.db)?.get(userId);
-  if (known && known.until > Date.now()) return known.off;
+  if (known && known.until > Date.now()) return known;
   // A abertura do app já lê a linha da conta e confere ali mesmo, sem uma ida a mais ao banco.
-  if (method === 'GET' && pathname === `/api/user/${userId}/data`) return false;
+  if (method === 'GET' && pathname === `/api/user/${userId}/data`) return { off: false, role: null };
   try {
-    const row = await storage.db.prepare('SELECT is_active FROM users WHERE id = ?').bind(userId).first();
-    const off = row?.is_active === 0;
-    rememberAccountStatus(storage.db, userId, off);
-    return off;
+    const row = await storage.db.prepare('SELECT is_active, role FROM users WHERE id = ?').bind(userId).first();
+    rememberAccountStatus(storage.db, userId, row);
+    return accountStatus.get(storage.db).get(userId);
   } catch (_e) {
-    return false; // Falha do banco aqui não derruba quem está ativo; a própria rota responde pelo erro.
+    return { off: false, role: null }; // Falha do banco aqui não derruba quem está ativo; a própria rota responde pelo erro.
   }
 }
 
@@ -55,7 +55,8 @@ export async function authorizeRequest(ctx) {
   ctx.authClaims = authClaims;
 
   // 401 faz o app tentar renovar a sessão; a renovação também recusa e a pessoa volta ao login.
-  if (authClaims && (await isDeactivated(ctx, authClaims.sub))) {
+  const account = authClaims ? await accountState(ctx, authClaims.sub) : null;
+  if (account?.off) {
     return deactivatedResponse(ctx);
   }
 
@@ -108,7 +109,7 @@ export async function authorizeRequest(ctx) {
         request
       );
     }
-    if (authClaims.role !== 'admin') {
+    if (authClaims.role !== 'admin' || (account?.role && account.role !== 'admin')) {
       await recordAuditLogEdge(storage, {
         eventType: 'ADMIN_ACCESS_DENIED',
         userId: authClaims.sub,
