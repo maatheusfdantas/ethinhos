@@ -13,6 +13,7 @@ import { WorkoutTab } from './components/WorkoutTab'; // eslint-disable-line no-
 import { TreinoTab } from './components/treino/TreinoTab'; // eslint-disable-line no-unused-vars -- tela antiga preservada no código, fora do sistema desde 28/12/2026
 import { AbaTreino } from './components/treino/novo/Chave';
 import { usarConta as usarContaNoTreino } from './components/treino/filaTreino';
+import { usarContaNaRotina } from './components/habitos/rotina/guardado';
 import { EspacosTab } from './components/espacos/EspacosTab';
 import { ProEspaco } from './components/espacos/ProEspaco';
 import { useProEspaco } from './hooks/useProEspaco';
@@ -635,7 +636,7 @@ export function App() {
   };
 
   // Séries de treino guardadas sem internet: vão para o servidor em qualquer tela, só na conta que as fez
-  useEffect(() => { usarContaNoTreino(user?.id); }, [user?.id]);
+  useEffect(() => { usarContaNoTreino(user?.id); usarContaNaRotina(user?.id); }, [user?.id]);
 
   // Sessão que não pode mais ser renovada (aviso do main.jsx): volta ao login. O que ainda não foi enviado
   // continua guardado no aparelho e vai para o servidor depois de entrar.

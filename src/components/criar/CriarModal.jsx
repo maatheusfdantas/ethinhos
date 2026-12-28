@@ -2,9 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import { BotaoVidro } from '../rx/Vidro';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { X, Check, CheckCircle2, Gauge, Calendar as CalendarIcon, Minus, Plus, ChevronDown, Info, Pencil } from 'lucide-react';
+import { X, Check, CheckCircle2, Gauge, Calendar as CalendarIcon, Minus, Plus, ChevronDown, Info, Pencil, WandSparkles } from 'lucide-react';
 import { HABIT_ICON_OPTIONS, getHabitIcon } from '../../utils/habitIcons';
 import { IconeRelevo, SeletorCorSimbolo } from '../rx/IconeRelevo';
+import { limparRotina } from '../../domain/rotina';
+import { EditorPassos, FuncoesEspeciais } from '../habitos/rotina/Editor';
 import { APPLE_SPRINGS } from '../../utils/applePhysics';
 import '../../styles/criar.css';
 
@@ -70,7 +72,7 @@ function estadoHabito() {
   return {
     titulo: '', icone: 'CheckCircle2', cor: '#16A34A', corSimbolo: null, tipo: 'done', meta: 1, unidade: 'vez', periodo: 'day', quando: 'daily', dias: [1, 2, 3, 4, 5], vezesSemana: 3,
     diasMes: [1, 10, 20], vezesMes: 10, intervalo: 'every_x_days', aCada: 2, categoria: 'Geral', sub: '',
-    esforco: '', prioridade: ''
+    esforco: '', prioridade: '', rotina: null, rotinaAntes: null
   };
 }
 function estadoEvento(tags) {
@@ -111,6 +113,8 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
   const catAtual = tags.find((t) => t.name === h.categoria) || tags[0];
   const temSub = Boolean(catAtual?.has_subclasses && Array.isArray(catAtual.subclasses) && catAtual.subclasses.length > 0);
   const ehHabito = modo === 'habit';
+  const rotina = h.rotina ? limparRotina(h.rotina) : null;
+  const pode = (ehHabito ? h.titulo : ev.titulo).trim().length > 0 && !(ehHabito && rotina && rotina.passos.length < 2);
   const setHab = (p) => setH((s) => ({ ...s, ...p }));
   const setEvt = (p) => setEv((s) => ({ ...s, ...p }));
 
@@ -119,6 +123,11 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
     else if (tipo === 'counter') setHab({ tipo, meta: h.meta < 2 ? 3 : h.meta, unidade: 'vezes' });
     else setHab({ tipo, meta: h.meta < 10 ? 30 : h.meta, unidade: 'min' });
   };
+  // Rotina conta como um hábito feito ou não; ao desligar, os passos escritos ficam guardados até fechar a janela.
+  const mudarFuncao = (r) => {
+    if (r && h.rotina) { setHab({ rotina: r }); return; }
+    setHab(r ? { rotina: r, tipo: 'done', meta: 1, unidade: 'vez', icone: h.icone === 'CheckCircle2' ? 'ListChecks' : h.icone } : { rotina: null, rotinaAntes: h.rotina, icone: h.icone === 'ListChecks' ? 'CheckCircle2' : h.icone });
+  };
   const escolherQuando = (q) => {
     // Mesmo modelo do modal antigo: frequências dentro de "Ao dia" (periodType 'day'); intervalo é 'custom'
     setHab({ quando: q, periodo: q === 'custom' ? 'custom' : 'day' });
@@ -126,7 +135,7 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
 
   const criarHabito = (e) => {
     e.preventDefault();
-    if (!h.titulo.trim()) return;
+    if (!pode) return;
     const sub = temSub && h.sub ? catAtual.subclasses.find((s) => s.name === h.sub) : null;
     let repeatDays = h.dias;
     if (h.periodo === 'day' && h.quando === 'daily') repeatDays = [0, 1, 2, 3, 4, 5, 6];
@@ -162,7 +171,8 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
         customIntervalType: h.intervalo,
         customIntervalDays: Number(h.aCada) || 2,
         color: h.cor || '#16A34A',
-        symbolColor: h.corSimbolo || null
+        symbolColor: h.corSimbolo || null,
+        ...(rotina && { rotina })
       }
     });
     onClose?.();
@@ -233,9 +243,8 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
       month_days: `Dias ${[...h.diasMes].sort((a, b) => a - b).join(', ')} do mês`, times_per_month: `${h.vezesMes}x por mês`,
       custom: h.intervalo === 'every_x_days' ? `A cada ${h.aCada} dias` : h.intervalo === 'even_days' ? 'Dias pares' : 'Dias ímpares'
     }[h.quando];
-    return [q, h.tipo === 'done' ? '1 vez' : `${h.meta} ${h.unidade}`, cats.some((c) => c.name === h.categoria) ? `${h.categoria}${h.sub ? ` › ${h.sub}` : ''}` : null].filter(Boolean).join(' · ');
+    return [q, rotina ? `Rotina, ${rotina.passos.length} ${rotina.passos.length === 1 ? 'passo' : 'passos'}` : h.tipo === 'done' ? '1 vez' : `${h.meta} ${h.unidade}`, cats.some((c) => c.name === h.categoria) ? `${h.categoria}${h.sub ? ` › ${h.sub}` : ''}` : null].filter(Boolean).join(' · ');
   };
-  const pode = (ehHabito ? h.titulo : ev.titulo).trim().length > 0;
 
   const SelectedHabitIcon = getHabitIcon(h.icone);
 
@@ -331,9 +340,11 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
             {/* Fase 4 (20/12/2026, decisão do usuário): uma tela só. Nome e "Quando" à vista;
                 como marcar, meta, categoria, prioridade e esforço em "Mais opções". Nada foi removido. */}
               <div className="cr-title-wrap">
-                <input ref={tituloRef} className="cr-title" aria-label="Nome do hábito" placeholder="Ler 20 páginas" maxLength={40} value={h.titulo} onChange={(e) => setHab({ titulo: e.target.value.slice(0, 40) })} />
+                <input ref={tituloRef} className="cr-title" aria-label="Nome do hábito" placeholder={rotina ? 'Manhã' : 'Ler 20 páginas'} maxLength={40} value={h.titulo} onChange={(e) => setHab({ titulo: e.target.value.slice(0, 40) })} />
                 <span className={`cr-char-count${h.titulo.length >= 36 ? ' warn' : ''}`} aria-live="polite">{h.titulo.length}/40</span>
               </div>
+
+              {h.rotina && <EditorPassos rotina={h.rotina} onChange={(r) => setHab({ rotina: r })} cor={h.cor} corSimbolo={h.corSimbolo || undefined} />}
 
               <div>
                 <p className="cr-l">Quando</p>
@@ -351,7 +362,7 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
               <details className="cr-more" data-testid="cr-mais-opcoes">
                 <summary><Plus size={18} /><span className="cr-more-t">Mais opções</span><span className="cr-sub">meta, categoria, prioridade</span><ChevronDown size={18} className="chev" /></summary>
                 <div className="in">
-              <div>
+              {!rotina && <div>
                 <p className="cr-l">Como você vai marcar</p>
                 <div className="cr-cards">
                   {TIPOS.map((t) => (
@@ -361,7 +372,7 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
                     </button>
                   ))}
                 </div>
-              </div>
+              </div>}
 
               {h.tipo !== 'done' && (
                 <div>
@@ -417,6 +428,14 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
                   <div className="cr-seg" role="group" aria-label="Esforço">{['Baixo', 'Médio', 'Alto'].map((x) => <button key={x} type="button" aria-pressed={h.esforco === x} onClick={() => setHab({ esforco: h.esforco === x ? '' : x })}>{x}</button>)}</div>
                 </div>
               </div>
+                </div>
+              </details>
+
+              {/* Funções especiais (28/12/2026): opcionais, desligadas até a pessoa escolher. */}
+              <details className="cr-more" data-testid="cr-funcoes">
+                <summary><WandSparkles size={18} /><span className="cr-more-t">Funções especiais</span><span className="cr-sub">{h.rotina ? 'Rotina ligada' : 'rotina com passos e tempo'}</span><ChevronDown size={18} className="chev" /></summary>
+                <div className="in">
+                  <FuncoesEspeciais rotina={h.rotina} guardada={h.rotinaAntes} onChange={mudarFuncao} />
                 </div>
               </details>
           </>) : (<>

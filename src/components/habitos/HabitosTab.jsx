@@ -1,13 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Calendar, CalendarOff, Check, ChevronDown, ChevronUp, Flame, History, Minus, MoreHorizontal, Pencil, Plus, RotateCcw, Sparkles, Sunrise, Tag, Trash2, TrendingUp, X } from 'lucide-react';
+import { Calendar, CalendarOff, Check, ChevronDown, ChevronUp, Flame, History, Minus, MoreHorizontal, Pencil, Play, Plus, RotateCcw, Sparkles, Sunrise, Tag, Trash2, TrendingUp, X } from 'lucide-react';
 import { diasEscolhidos, quandoVolta, somaDias, textoDosDias, valeNoDia } from '../../domain/diasDoHabito';
 import { comConfig, dataCurta, definirDiaMinimo, ehEssencial, separarHabitos } from '../../domain/pausas';
+import { limparRotina, rotinaDe } from '../../domain/rotina';
 import { useDiaMinimo } from '../../hooks/useDiaMinimo';
 import { HABIT_ICON_OPTIONS, getHabitIcon } from '../../utils/habitIcons';
 import { IconeRelevo, coresDoHabito, SeletorCorSimbolo } from '../rx/IconeRelevo';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import { GlassSelect } from '@/components/liquid-glass/glass-select';
+import { BotaoVidro } from '../rx/Vidro';
 import { apiFetch } from '../../utils/api';
+import { EditorPassos, FuncoesEspeciais } from './rotina/Editor';
+import { useRotina } from './rotina/useRotina';
 import { useFecharComEsc } from '../../hooks/useFecharComEsc';
 import '../../styles/espacos.css';
 import '../../styles/telas.css';
@@ -171,9 +175,13 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
     }
   };
 
+  // Função especial Rotina (28/12/2026): vários passos cronometrados que contam como um hábito só.
+  const rotina = useRotina({ todos, setHabits, recordDayStatus, showToast, onLogSubclassEffort, minimo: Boolean(diaMinimo) });
+
   const toggle = async (habitId) => {
     const h = habits.find((x) => x.id === habitId);
     if (!h) return;
+    if (rotinaDe(h) && rotina.alternar(h)) return;
     const completed = !h.completed;
     const current = completed ? h.target : 0;
     setHabits((prev) => prev.map((x) => (x.id === habitId ? { ...x, completed, current } : x)));
@@ -280,6 +288,7 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
   const dadosEdicao = (h) => ({
     ...h,
     terminaEm: h.periodConfig?.terminaEm || '',
+    rotina: rotinaDe(h) ? limparRotina(h.periodConfig.rotina) : null,
     iconName: h.iconName || h.icon_name || 'CheckCircle2',
     color: h.color || h.periodConfig?.color || '#16A34A',
     symbolColor: coresDoHabito(h).corSimbolo || null,
@@ -309,9 +318,11 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
   const salvarEdicao = async (e) => {
     e.preventDefault();
     if (!editingHabit || !editingHabit.title.trim()) return;
-    const { terminaEm, ...resto } = editingHabit;
+    const { terminaEm, rotina: rotEd, rotinaAntes: _antes, ...resto } = editingHabit;
+    const rotNova = rotEd ? limparRotina(rotEd) : null;
+    if (rotNova && rotNova.passos.length < 2) { showToast?.('Uma rotina precisa de pelo menos 2 passos.'); return; }
     // Marcação, meta, unidade, dias e prioridade agora se editam aqui, sem apagar o hábito nem o histórico.
-    const tipo = editingHabit.trackingType || 'done';
+    const tipo = rotNova ? 'done' : editingHabit.trackingType || 'done';
     const meta = tipo === 'done' ? 1 : Math.max(1, Number(editingHabit.target) || 1);
     const dias = diasEditaveis(editingHabit) && Array.isArray(editingHabit.repeatDays) && editingHabit.repeatDays.length
       ? [...editingHabit.repeatDays].sort((a, b) => a - b)
@@ -335,7 +346,7 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
         color: editingHabit.color || '#16A34A',
         symbolColor: editingHabit.symbolColor || null
       }
-    }, { terminaEm: terminaEm || null });
+    }, { terminaEm: terminaEm || null, ...((rotNova || editingHabit.periodConfig?.rotina) && { rotina: rotNova }) });
     setHabits((prev) => prev.map((x) => (x.id === updated.id ? { ...x, ...updated } : x)));
     setEditingHabit(null);
     const sai = !updated.completed && !valeNoDia(updated, todayIso) ? quandoVolta(updated, todayIso) : '';
@@ -407,6 +418,7 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
   const detailData = useMemo(() => {
     if (!activeHabit) return null;
     const recorded = new Set(Array.isArray(historyMap[activeHabit.id]) ? historyMap[activeHabit.id] : []);
+    for (const r of rotina.hist) if (r.rid === activeHabit.id && r.dia !== todayIso) recorded.add(r.dia);
     if (activeHabit.completed) recorded.add(todayIso);
 
     const year = today.getFullYear();
@@ -466,7 +478,7 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
       doneInMonth,
       streak
     };
-  }, [activeHabit, historyMap, today, todayIso]);
+  }, [activeHabit, historyMap, today, todayIso, rotina.hist]);
 
   // Cabeçalho da base v6 (aprovada em 19/12/2026): data e resumo real do dia
   const dataHoje = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()).replace(/^./, (c) => c.toUpperCase());
@@ -506,7 +518,8 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
   );
 
   const linha = (h) => {
-    const t = trackOf(h);
+    const ehRotina = Boolean(rotinaDe(h));
+    const t = ehRotina ? 'done' : trackOf(h);
     const prog = h.target > 0 ? Math.min(100, Math.round(((h.current || 0) / h.target) * 100)) : 0;
     const iconName = h.iconName || h.icon_name || 'CheckCircle2';
     const habitColor = h.color || h.periodConfig?.color || 'var(--rx-m-habitos)';
@@ -540,12 +553,16 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
           <div className="t">{h.title}</div>
           <div className="m">
             {temCategoria(h) && <span>{h.category}{h.subclassName ? `, ${h.subclassName}` : ''}</span>}
+            {ehRotina && <span className={rotina.andando(h) ? 'rt-andando' : undefined}>{rotina.meta(h)}</span>}
             <span>{periodoTexto(h)}</span>
             {h.priority && <span className={`prio ${prioClass(h.priority)}`}><i aria-hidden="true" />{h.priority}</span>}
             {t !== 'done' && <span>{h.current || 0} de {h.target} {h.unit}</span>}
           </div>
         </div>
         <div className="hb-acts" onClick={(ev) => ev.stopPropagation()}>
+          {!h.completed && ehRotina && (
+            <BotaoVidro pequeno className="rt-ini" icone={<Play aria-hidden="true" />} aria-label={`${rotina.andando(h) ? 'Continuar' : 'Iniciar'} ${h.title}`} onClick={() => { setSelectedId(h.id); rotina.iniciar(h); }}><span className="rt-ini-t">{rotina.andando(h) ? 'Continuar' : 'Iniciar'}</span></BotaoVidro>
+          )}
           {!h.completed && t === 'counter' && (
             <>
               <button type="button" className="step" aria-label={`Menos 1 em ${h.title}`} onClick={() => step(h.id, -1)}><Minus size={15} /></button>
@@ -596,6 +613,8 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
           <button type="button" className="rx-btn ghost tiny" onClick={desligarDiaMinimo}>Desligar</button>
         </div>
       )}
+
+      {rotina.aviso}
 
       {/* Topo: o dia à esquerda, resumo que gira a cada 10 s à direita */}
       <div className="hb-top-grid">
@@ -839,6 +858,8 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
                   </div>
                 </div>
 
+                {rotina.detalhe(activeHabit, habits.some((x) => x.id === activeHabit.id))}
+
                 <div className="hb-detail-grid">
                   {/* Mini calendário do mês */}
                   <div className="hb-detail-box">
@@ -917,6 +938,8 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
           </div>}
         </div>
       </section>
+
+      {rotina.telas}
 
       {/* Modal de somar valor */}
       {valor && (
@@ -1015,15 +1038,16 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
                 required
               />
             </div>
-            <div className="es-field">
+            {editingHabit.rotina && <EditorPassos rotina={editingHabit.rotina} onChange={(r) => setEditingHabit((a) => ({ ...a, rotina: r }))} cor={editingHabit.color} corSimbolo={editingHabit.symbolColor || undefined} />}
+            {!editingHabit.rotina && <div className="es-field">
               <span className="lbl">Como marcar</span>
               <div className="es-chips" role="group" aria-label="Como marcar">
                 {MARCACOES.map(([v, l]) => (
                   <button key={v} type="button" className="es-chip" aria-pressed={editingHabit.trackingType === v} onClick={() => setEditingHabit({ ...editingHabit, trackingType: v, target: v === 'done' ? 1 : Math.max(Number(editingHabit.target) || 1, v === 'counter' ? 2 : 1) })}>{l}</button>
                 ))}
               </div>
-            </div>
-            {editingHabit.trackingType !== 'done' && (
+            </div>}
+            {!editingHabit.rotina && editingHabit.trackingType !== 'done' && (
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                 <div className="es-field">
                   <label htmlFor="hb-ed-meta">Meta</label>
@@ -1090,6 +1114,10 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
                 <i className="pm-chave" aria-hidden="true" />
               </button>
               {editingHabit.terminaEm && <input type="date" className="es-input" aria-label="Termina em" required value={editingHabit.terminaEm} onChange={(e) => e.target.value && setEditingHabit({ ...editingHabit, terminaEm: e.target.value })} />}
+            </div>
+            <div className="es-field">
+              <span className="lbl">Funções especiais (opcional)</span>
+              <FuncoesEspeciais rotina={editingHabit.rotina} guardada={editingHabit.rotinaAntes} onChange={(r) => setEditingHabit((a) => ({ ...a, rotina: r, rotinaAntes: a.rotina }))} />
             </div>
             {tags.length > 0 && (
               <div className="es-field">
