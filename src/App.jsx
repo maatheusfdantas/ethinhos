@@ -10,6 +10,7 @@ import { AddModal } from './components/AddModal'; // eslint-disable-line no-unus
 import { CriarModal } from './components/criar/CriarModal';
 import { WorkoutTab } from './components/WorkoutTab'; // eslint-disable-line no-unused-vars -- módulo antigo preservado
 import { TreinoTab } from './components/treino/TreinoTab';
+import { ChaveDoTreino } from './components/treino/novo/Chave';
 import { usarConta as usarContaNoTreino } from './components/treino/filaTreino';
 import { EspacosTab } from './components/espacos/EspacosTab';
 import { ProEspaco } from './components/espacos/ProEspaco';
@@ -965,7 +966,11 @@ export function App() {
                 </div>
               ) : (
                 // Treino redesenhado (proposta 05, aprovada em 18/11/2026). O WorkoutTab antigo continua no código.
-                <TreinoTab
+                // Tela nova (plano de 27/12/2026): só para quem ligou; a antiga continua sendo a padrão.
+                <ChaveDoTreino
+                  Antiga={TreinoTab}
+                  podeTrocar={isAdmin}
+                  setUser={setUser}
                   workouts={workouts}
                   setWorkouts={setWorkouts}
                   onCompleteWorkout={handleCompleteWorkout}

@@ -325,20 +325,21 @@ export async function pausa(session, pausado) {
   return { session: vista(e) };
 }
 
-function encerra(e, endedAt = new Date().toISOString()) {
-  const ms = Math.max(0, tempoDe(e, Date.parse(endedAt)));
+/** `extra`: tempos de cada série, como foi, aquecimento e final (tela nova). Vai junto com o fim do treino. */
+function encerra(e, endedAt = new Date().toISOString(), elapsedMs = null, extra = null) {
+  const ms = Math.max(0, elapsedMs ?? tempoDe(e, Date.parse(endedAt)));
   const n = e.s.sets.length;
-  e.fim = { endedAt, elapsedMs: ms };
+  e.fim = { endedAt, elapsedMs: ms, ...(extra ? { extra } : {}) };
   e.rel = { ms, at: Date.now() };
-  e.s = { ...e.s, endedAt, pausedAt: null, status: e.s.plannedSets > 0 && n >= e.s.plannedSets ? 'concluida' : 'incompleta', doneSets: n };
+  e.s = { ...e.s, endedAt, pausedAt: null, status: e.s.plannedSets > 0 && n >= e.s.plannedSets ? 'concluida' : 'incompleta', doneSets: n, ...(extra ? { extra } : {}) };
   e.conflito = null; e.erro = '';
   if (dados.atual === e) dados.atual = null;
   dados.fechadas = [...dados.fechadas, e];
   return vista(e);
 }
 
-export async function finalizar(session) {
-  const s = encerra(daqui(session));
+export async function finalizar(session, { endedAt, elapsedMs, extra } = {}) {
+  const s = encerra(daqui(session), endedAt, elapsedMs, extra);
   mudou();
   await comEnvio(1500);
   return { session: s };

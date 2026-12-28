@@ -232,6 +232,7 @@ export function TreinoTab({ workouts = [], setWorkouts, onCompleteWorkout, showT
             restSec: e.restSec,
             showWeight: e.showWeight,
             showRestTimer: e.showRestTimer,
+            ...(e.metric ? { metric: e.metric } : {}),
             muscle: e.muscle || (resolved.primary?.[0] ? MUSCLES[resolved.primary[0]] : ''),
             primary: resolved.primary || [],
             secondary: resolved.secondary || []
