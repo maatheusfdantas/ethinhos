@@ -35,9 +35,11 @@ const ESTRELAS = (() => {
   return Array.from({ length: 70 }, () => ({ x: r() * 100, y: r() * 300, rad: r() * 0.9 + 0.35, op: r() * 0.6 + 0.25 }));
 })();
 
-export function Ceu({ periodo = 'day', claro = false }) {
+/** horizonte: altura em px onde a paisagem começa; sem valor, vale a do estilo. */
+export function Ceu({ periodo = 'day', claro = false, horizonte = null }) {
   const p = CEUS[(claro ? 'l-' : '') + periodo] || CEUS.day;
   const vars = Object.fromEntries(Object.entries(p).map(([k, v]) => [`--${k}`, v]));
+  if (horizonte) vars['--hz'] = `${horizonte}px`;
   return (
     <div className="v6-scene" style={vars} aria-hidden="true">
       <div className="v6-sky" />
