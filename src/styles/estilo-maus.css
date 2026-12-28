@@ -1,0 +1,104 @@
+/* Estilo do Treino, parte 4: Maus hábitos (autorizada pelo usuário em 28/12/2026).
+ * O destaque é o tempo limpo, enorme, e o caminho inteiro de marcos. O único cartão é o de apoio, que é a ação. */
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .es-head { align-items: center; margin-bottom: 40px; }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .es-head h1 { font-size: clamp(2.625rem, 5.6vw, 5rem); line-height: 1.02; letter-spacing: -.05em; }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .es-grid { grid-template-columns: minmax(0, 1fr) 340px; gap: 64px; }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .es-stack { gap: 0; }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .es-card { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-item + .mh-item { margin-top: 48px; padding-top: 44px; border-top: 1px solid var(--v6-sep); }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-item > h2 { margin: 0; font-size: 1.625rem; font-weight: 600; letter-spacing: -.035em; }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-item > h2 .rx-sub { font-size: 1rem; letter-spacing: 0; }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-editar { display: inline-flex; align-items: center; gap: 6px; font-size: .875rem; font-weight: 500; letter-spacing: 0; color: var(--v6-label-2); }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-count { align-items: flex-end; gap: 18px; margin: 18px 0 26px; }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-count .d { padding: .04em .06em .04em 0; font-size: clamp(6rem, 11vw, 9.5rem); font-weight: 600; line-height: .82; letter-spacing: -.065em; background: var(--titulo); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-count div { padding-bottom: 6px; }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-count div b { display: block; font-size: 1.625rem; font-weight: 600; letter-spacing: -.035em; line-height: 1.1; }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-count div small { display: block; margin-top: 3px; font-size: 1.0625rem; color: var(--v6-label-2); font-variant-numeric: tabular-nums; }
+
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .tl-big small { margin-left: .2em; }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-acts .rx-btn { min-height: 44px; padding-inline: 18px; }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-hist summary { display: inline-flex; align-items: center; min-height: 32px; list-style: none; text-decoration: underline; text-decoration-color: var(--v6-label-4); text-underline-offset: 4px; }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-hist summary::-webkit-details-marker { display: none; }
+
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-atalho { display: none; }
+/* o caminho: um trecho para cada marco */
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-caminho { list-style: none; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-caminho i { display: block; height: 16px; border-radius: 6px; overflow: hidden; background: var(--v6-fill); }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-caminho li:first-child i { border-radius: 10px 6px 6px 10px; }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-caminho li:last-child i { border-radius: 6px 10px 10px 6px; }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-caminho s { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--p3), var(--p4)); transition: width .45s cubic-bezier(.22, .9, .25, 1); }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-caminho span { display: block; margin-top: 8px; font-size: .8125rem; white-space: nowrap; color: var(--v6-label-3); }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-caminho .feito span { color: var(--v6-label-2); }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-caminho .atual span { font-weight: 600; color: var(--v6-label); }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-marco { margin: 14px 0 0; font-size: 1rem; color: var(--v6-label-2); }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-why { margin: 26px 0 0; padding: 0; border: 0; max-width: 40ch; font-size: 1.375rem; font-weight: 500; line-height: 1.35; letter-spacing: -.025em; color: var(--v6-label); text-wrap: pretty; }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-facts { gap: 8px 28px; margin-top: 22px; font-size: 1rem; color: var(--v6-label-2); }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-hist { margin-top: 18px; font-size: 1rem; }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-hist ul { margin: 0; padding: 0; list-style: none; }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-hist li { margin: 0; padding: 14px 0; line-height: 1.5; }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-hist li + li { border-top: 1px solid var(--v6-sep); }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-acts { margin-top: 26px; padding: 0; border: 0; }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-del { width: 44px; height: 44px; border-radius: 50%; }
+
+/* lado: apoio num cartão, o resto solto */
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .rx-rail { gap: 36px; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .rx-rail > section,
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .rx-rail > section.summary { padding: 0; border: 0; border-radius: 0; background: none; overflow: visible; }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .rx-rail > section.summary::before,
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .rx-rail > section.summary::after { content: none; }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .rx-rail h2 { font-size: 1.125rem; font-weight: 600; letter-spacing: -.02em; }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .rx-rail .rx-sub { font-size: .9375rem; line-height: 1.5; color: var(--v6-label-2); text-wrap: pretty; }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .rx-rail .summary .tl-big { font-size: 3.25rem; font-weight: 600; letter-spacing: -.06em; }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .rx-rail .summary .tl-big small { font-size: 1.125rem; letter-spacing: -.01em; color: var(--v6-label-2); }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .rx-rail > .mh-apoio { order: -1; padding: 26px; border-radius: 30px; background: var(--v6-mat); box-shadow: var(--brilho), var(--v6-shadow-card); }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-apoio h2 { font-size: 1.625rem; letter-spacing: -.035em; line-height: 1.15; }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-apoio .rx-sub { margin: 8px 0 18px; }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-apoio .rx-btn { width: 100%; min-height: 48px; padding-inline: 14px; }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-apoio .mh-help-mini { margin-top: 18px; font-size: .9375rem; }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .es-empty { padding: 8px 0; text-align: start; align-items: flex-start; }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .es-empty h3 { font-size: 1.625rem; font-weight: 600; letter-spacing: -.035em; }
+:root[data-ui="v6"][data-cor] body.rx-body .mh-tela .es-empty p { max-width: 52ch; margin-inline: 0; font-size: 1.0625rem; }
+
+@media (max-width: 1180px) {
+  :root[data-ui="v6"][data-cor] body.rx-body .mh-tela .es-grid { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+  :root[data-ui="v6"][data-cor] body.rx-body .mh-tela .rx-rail { display: grid; grid-template-columns: 1fr 1fr; gap: 36px 40px; }
+  :root[data-ui="v6"][data-cor] body.rx-body .mh-tela .rx-rail > .mh-apoio { grid-row: span 2; }
+}
+@media (max-width: 760px) {
+  :root[data-ui="v6"][data-cor] body.rx-body .mh-tela .es-head { margin-bottom: 28px; }
+  :root[data-ui="v6"][data-cor] body.rx-body .mh-tela .rx-rail { grid-template-columns: minmax(0, 1fr); }
+  :root[data-ui="v6"][data-cor] body.rx-body .mh-tela .rx-rail > .mh-apoio { padding: 22px 20px; border-radius: 26px; }
+  :root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-count { gap: 12px; margin: 14px 0 22px; }
+  :root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-count .d { font-size: 6.75rem; }
+  :root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-count div b { font-size: 1.375rem; }
+  :root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-count div small { font-size: 1rem; }
+  :root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-caminho { gap: 4px; }
+  :root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-caminho span { display: none; }
+  :root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-item > h2 { gap: 2px 12px; }
+  :root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-why { font-size: 1.1875rem; }
+  :root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-item + .mh-item { margin-top: 40px; padding-top: 36px; }
+}
+@media (max-width: 1180px) {
+  :root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-atalho { display: inline-flex; }
+}
+@media (max-width: 760px) {
+  :root[data-ui="v6"][data-cor] body.rx-body .mh-tela .es-head .acts { width: 100%; flex-wrap: wrap; gap: 8px; }
+  :root[data-ui="v6"][data-cor] body.rx-body .mh-tela .es-head .rx-btn { min-height: 44px; padding-inline: 11px; font-size: .875rem; white-space: nowrap; }
+  :root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-editar { padding-inline: 0; }
+  :root[data-ui="v6"][data-cor] body.rx-body .mh-tela .rx-dialog .ag-dt { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); display: grid; }
+  :root[data-ui="v6"][data-cor] body.rx-body .mh-tela .rx-dialog .ag-dt select { padding-inline: 12px 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-caminho s { transition: none; }
+}
+@media (prefers-contrast: more) {
+  :root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-count .d { background: none; color: var(--v6-label); }
+}
+@media (forced-colors: active) {
+  :root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-count .d { background: none; color: CanvasText; }
+  :root[data-ui="v6"][data-cor] body.rx-body .mh-tela .mh-caminho s { background: Highlight; }
+}
+@media (min-width: 375px) and (max-width: 760px) {
+  :root[data-ui="v6"][data-cor] body.rx-body .mh-tela .es-head .acts { flex-wrap: nowrap; }
+  :root[data-ui="v6"][data-cor] body.rx-body .mh-tela .es-head .mh-atalho { flex: 0 1 auto; min-width: 0; padding-inline: 8px; }
+}

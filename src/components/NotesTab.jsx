@@ -1,6 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BotaoVidro } from './rx/Vidro';
 import { Pin, PinOff, Pencil, Trash2, Plus, StickyNote } from 'lucide-react';
+import '../styles/estilo-notas.css';
 import { NOTE_MAX, POSTIT_COLORS, loadNotes, persistNotes, sortNotes } from '../utils/postits';
 
 /** Notas rápidas. Antes eram os "post-its" do Perfil; os mesmos dados, agora numa aba própria. */
@@ -14,7 +15,21 @@ export function NotesTab({ user, setUser, showToast }) {
   const [removing, setRemoving] = useState(null);
   const [query, setQuery] = useState('');
 
-  const save = (next) => { setNotes(next); persistNotes(user, setUser, next); };
+  const mexeu = useRef(false);
+  const apagadas = useRef(new Set());
+  const save = (next) => { mexeu.current = true; setNotes(next); persistNotes(user, setUser, next); };
+  // As notas do servidor podem chegar com a aba já aberta (aparelho novo ou cópia antiga). Sem isto, salvar aqui
+  // trocava a lista do servidor pela antiga. Se a pessoa já mexeu, junta as duas; lista vazia não esconde nada.
+  const recebidas = useRef(user?.postIts);
+  useEffect(() => {
+    if (recebidas.current === user?.postIts) return;
+    recebidas.current = user?.postIts;
+    if (!Array.isArray(user?.postIts) || !user.postIts.length || JSON.stringify(user.postIts) === JSON.stringify(notes)) return;
+    if (!mexeu.current) { setNotes(user.postIts); return; }
+    const daqui = new Set(notes.map((n) => n.id));
+    const faltam = user.postIts.filter((n) => !daqui.has(n.id) && !apagadas.current.has(n.id));
+    save([...notes, ...faltam]);
+  }, [user?.postIts]); // eslint-disable-line react-hooks/exhaustive-deps
   const open = (note) => {
     setEditing(note || 'new');
     setTitle(note?.title || ''); setContent(note?.content || ''); setColorId(note?.colorId || 'yellow'); setPinned(Boolean(note?.pinned));
@@ -32,7 +47,7 @@ export function NotesTab({ user, setUser, showToast }) {
     }
     setEditing(null);
   };
-  const remove = () => { save(notes.filter((n) => n.id !== removing.id)); setRemoving(null); showToast?.('Nota excluída.'); };
+  const remove = () => { apagadas.current.add(removing.id); save(notes.filter((n) => n.id !== removing.id)); setRemoving(null); showToast?.('Nota excluída.'); };
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -66,7 +81,7 @@ export function NotesTab({ user, setUser, showToast }) {
           {visible.map((n) => {
             const c = POSTIT_COLORS.find((x) => x.id === n.colorId) || POSTIT_COLORS[0];
             return (
-              <li key={n.id} className="nt-note" style={{ '--nt-bg': c.bg, '--nt-bd': c.border, '--nt-tx': c.text }}>
+              <li key={n.id} className={`nt-note ${n.pinned ? 'fixa' : ''} ${(n.content || '').length > 150 ? 'longa' : (n.content || '').length < 45 ? 'curta' : ''}`} style={{ '--nt-bg': c.bg, '--nt-bd': c.border, '--nt-tx': c.text, '--nt-pino': c.pin }}>
                 <div className="nt-note-head">
                   <b>{n.title}</b>
                   {n.pinned && <Pin size={15} aria-label="Fixada" style={{ color: c.pin }} />}
