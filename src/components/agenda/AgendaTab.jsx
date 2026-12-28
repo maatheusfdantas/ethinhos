@@ -247,20 +247,31 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
     return Array.from({ length: total }, (_, i) => new Date(y, m, 1 - off + i));
   }, [cursor]);
   const titulo = view === 'month' ? `${cap(MES[cursor.getMonth()])} de ${cursor.getFullYear()}`
-    : view === 'week' ? `${semana[0].getDate()} de ${MES[semana[0].getMonth()]} a ${semana[6].getDate()} de ${MES[semana[6].getMonth()]}`
-    : `${cap(SEMF[cursor.getDay()])}, ${cursor.getDate()} de ${MES[cursor.getMonth()]}`;
+    : view === 'week' ? `${semana[0].getDate()}${semana[0].getMonth() === semana[6].getMonth() ? '' : ` de ${MES[semana[0].getMonth()]}`} a ${semana[6].getDate()} de ${MES[semana[6].getMonth()]}`
+    : `${cap(MES[cursor.getMonth()])} de ${cursor.getFullYear()}`;
 
   const pendentesHoje = doDia(hoje).filter((e) => !e.completed && !e.cancelled);
   // Concluídos saem de "Próximos eventos" (auditoria de 21/12/2026).
   const proximos = todos.filter((e) => e.date >= hoje && !e.cancelled && !e.completed).sort((a, b) => `${a.date}${a.startTime || ''}`.localeCompare(`${b.date}${b.startTime || ''}`)).slice(0, 5);
 
   // Cabeçalho v6 (19/12/2026): data, resumo de hoje e o próximo compromisso com horário.
+  // Treinos dos próximos 7 dias, um por ficha: sem eles, quem só tem treino via "Nenhum compromisso" ao lado de um mês cheio.
+  const treinosProximos = [];
+  for (let i = 0; i < 7 && treinosProximos.length < 2; i++) {
+    const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + i);
+    const k = isoDia(d);
+    for (const w of fichasDo(d)) {
+      if (treinosProximos.length >= 2 || fichaFeita(w, k) || treinosProximos.some((x) => x.ref === w.id)) continue;
+      treinosProximos.push({ id: `ficha_${w.id}_${k}`, ref: w.id, treino: true, title: w.name, date: k, startTime: w.scheduledTime || '' });
+    }
+  }
+  const adiante = [...proximos, ...treinosProximos].sort((a, b) => `${a.date}${a.startTime || '99'}`.localeCompare(`${b.date}${b.startTime || '99'}`));
   const agoraHm = (() => { const d = new Date(); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; })();
   const hojeAtivos = doDia(hoje).filter((e) => !e.cancelled);
   // Treinos agendados contam no resumo de hoje e aparecem no mês (J05: "Agenda livre" com treino às 18h).
   const treinosHoje = fichasDo(new Date(`${hoje}T12:00:00`));
   const proximoTreinoHoje = treinosHoje.filter((w) => !fichaFeita(w, hoje) && (w.scheduledTime || '') >= agoraHm).sort((a, b) => (a.scheduledTime || '').localeCompare(b.scheduledTime || ''))[0];
-  const fichasComoEventos = (d) => fichasDo(d).map((w) => ({ id: `ficha_${w.id}_${isoDia(d)}`, title: w.name, startTime: w.scheduledTime || '', readOnly: true, completed: fichaFeita(w, isoDia(d)), customColor: 'var(--rx-m-treino)' }));
+  const fichasComoEventos = (d) => fichasDo(d).map((w) => ({ id: `ficha_${w.id}_${isoDia(d)}`, title: w.name, startTime: w.scheduledTime || '', readOnly: true, completed: fichaFeita(w, isoDia(d)), customColor: 'var(--rx-m-treino)', treino: true }));
   const proximoHoje = pendentesHoje.find((e) => !e.allDay && (e.startTime || '') >= agoraHm);
   const proximoDepois = proximos.find((e) => e.date > hoje);
   const dataHoje = (() => { const d = new Date(); return `${cap(SEMF[d.getDay()])}, ${d.getDate()} de ${MES[d.getMonth()]}`; })();
@@ -270,7 +281,7 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
     const d = new Date(`${k}T12:00:00`);
     const lista = doDia(k);
     const fichas = fichasDo(d);
-    if (!lista.length && !fichas.length) return <div className="es-empty"><p>Nada marcado para este dia.</p></div>;
+    if (!lista.length && !fichas.length) return <div className="es-empty"><p>Nada marcado para este dia.</p><button type="button" className="rx-btn ghost tiny" onClick={() => novo(k)}><Plus size={15} aria-hidden="true" />Marcar algo</button></div>;
     // Compromissos e treinos numa só fila, pelo horário (auditoria de 21/12/2026: treino das 18:00 aparecia depois das 20:00).
     const fila = ordenarDia(lista, fichas);
     return (<>
@@ -297,9 +308,9 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
           )}
         </div>
       ) : (
-        <div key={`${w.id}_${k}`} className={`ag-row ${fichaFeita(w, k) ? 'done' : ''}`} data-testid="ag-ficha">
-          <span className="hr">{w.scheduledTime || 'Treino'}</span><span aria-hidden="true" />
-          <div style={{ minWidth: 0 }}><div className="t">{w.name}</div><div className="m">{fichaFeita(w, k) && <span className="ag-feito"><Check size={12} strokeWidth={2.6} /> Treino feito</span>}<span><Dumbbell size={12} /> {w.exercises?.length || 0} exercícios</span></div></div>
+        <div key={`${w.id}_${k}`} className={`ag-row wo ${fichaFeita(w, k) ? 'done' : ''}`} data-testid="ag-ficha">
+          <span className="hr">{w.scheduledTime || 'Treino'}</span><span className="ag-wo-i" aria-hidden="true"><Dumbbell size={16} /></span>
+          <div style={{ minWidth: 0 }}><div className="t">{w.name}</div><div className="m">{fichaFeita(w, k) && <span className="ag-feito"><Check size={12} strokeWidth={2.6} /> Treino feito</span>}<span>{w.exercises?.length || 0} {w.exercises?.length === 1 ? 'exercício' : 'exercícios'}</span></div></div>
           <button type="button" className="rx-link" onClick={() => onSwitchTab?.('workouts')}>Abrir treino</button>
         </div>
       )))}
@@ -307,9 +318,22 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
   };
 
   // Mês em blocos (proposta 11): evento com traço da cor, título e horário; com mais de 2, os demais viram pontos.
-  const tick = (ev) => <span key={ev.id} className={`ag-tick ${ev.completed || ev.cancelled ? 'done' : ''} ${ev.readOnly ? 'ro' : ''}`} style={{ '--c': cor(ev) }}><b>{ev.title}</b><small>{ev.allDay ? 'Dia todo' : ev.startTime}</small></span>;
+  const tick = (ev) => <span key={ev.id} className={`ag-tick ${ev.completed || ev.cancelled ? 'done' : ''} ${ev.treino ? 'wo' : ev.readOnly ? 'ro' : ''}`} style={{ '--c': cor(ev) }}><b>{ev.title}</b><small>{ev.allDay ? 'Dia todo' : ev.startTime}</small></span>;
   const DIA_SEM = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-  const selD = new Date(`${sel}T12:00:00`);
+
+  /** O dia em destaque: número grande, nome do dia e o que há nele. É o mesmo no mês (dia escolhido) e na vista do dia. */
+  const dia = (k) => {
+    const d = new Date(`${k}T12:00:00`);
+    return (
+      <section className="ag-dia" aria-labelledby="ag-dia-t">
+        <h3 className="ag-sel" id="ag-dia-t" aria-label={`${cap(SEMF[d.getDay()])}, ${d.getDate()} de ${MES[d.getMonth()]}`}>
+          <span className="n">{d.getDate()}</span>
+          <span className="q">{cap(SEMF[d.getDay()])}<small>{k === hoje ? `Hoje, ${MES[d.getMonth()]}` : cap(MES[d.getMonth()])}</small></span>
+        </h3>
+        {linhas(k)}
+      </section>
+    );
+  };
 
   return (
     <div className="es ag">
@@ -341,14 +365,14 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
         <aside className="rx-rail ag-top-summary">
           <section className="summary">
             <h2>Próximos eventos</h2>
-            {proximos.length === 0 ? <p className="rx-sub">Nenhum compromisso marcado.</p> : (
-              <div className="ag-cards">{proximos.map((ev) => {
+            {adiante.length === 0 ? <p className="rx-sub">Nenhum compromisso marcado.</p> : (
+              <div className="ag-cards">{adiante.map((ev) => {
                 const dd = new Date(`${ev.date}T12:00:00`);
                 return (
-                  <div key={ev.id} className={`ag-card ${ev.readOnly ? 'ro' : ''}`} style={{ '--c': cor(ev) }} data-testid="ag-proximo">
+                  <div key={ev.id} className={`ag-card ${ev.readOnly ? 'ro' : ''}`} style={{ '--c': ev.treino ? 'var(--rx-m-treino)' : cor(ev) }} data-testid="ag-proximo">
                     <div className="d">{ev.date === hoje ? 'Hoje' : `${DIA_SEM[dd.getDay()]}, ${dd.getDate()} de ${MES[dd.getMonth()]}`}</div>
                     <div className="t">{ev.title}</div>
-                    <div className="m"><i aria-hidden="true" />{hora(ev)}<span aria-hidden="true">·</span>{ev.readOnly ? ev.spaceName : ev.category || 'Sem categoria'}{ev.location ? `, ${ev.location}` : ''}</div>
+                    <div className="m"><i aria-hidden="true" />{ev.treino ? ev.startTime || 'Sem horário' : hora(ev)}<span aria-hidden="true">·</span>{ev.treino ? 'Treino' : ev.readOnly ? ev.spaceName : ev.category || 'Sem categoria'}{ev.location ? `, ${ev.location}` : ''}</div>
                   </div>
                 );
               })}</div>
@@ -379,7 +403,7 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
             </div>
           </div>
 
-          {view === 'month' && (<>
+          {view === 'month' && (<div className="ag-mes">
             <div className="ag-month">
               {['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'].map((w) => <div key={w} className="wd">{w}</div>)}
               {celulas.map((d) => {
@@ -396,9 +420,8 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
                 );
               })}
             </div>
-            <h3 className="ag-sel">{cap(SEMF[selD.getDay()])}, {selD.getDate()} de {MES[selD.getMonth()]}</h3>
-            {linhas(sel)}
-          </>)}
+            {dia(sel)}
+          </div>)}
 
           {view === 'week' && (
             <div className="ag-week">
@@ -409,7 +432,7 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
                     <button type="button" className="h" onClick={() => abrirDia(k)}>{SEM[d.getDay()]}<b>{d.getDate()}</b></button>
                     {ordenarDia(doDia(k), fichasDo(d)).map(({ ev, w }) => (ev
                       ? <button key={ev.id} type="button" className={`ag-ev ${ev.completed || ev.cancelled ? 'done' : ''}`} style={{ '--c': cor(ev) }} onClick={() => abrirDia(k)}>{ev.title}<small>{hora(ev)}{ev.readOnly ? `, ${ev.spaceName}` : ''}</small></button>
-                      : <button key={`${w.id}_${k}`} type="button" className={`ag-ev wo ${fichaFeita(w, k) ? 'done' : ''}`} onClick={() => onSwitchTab?.('workouts')}>{w.name}<small>{fichaFeita(w, k) ? 'Treino feito' : 'Treino'}</small></button>))}
+                      : <button key={`${w.id}_${k}`} type="button" className={`ag-ev wo ${fichaFeita(w, k) ? 'done' : ''}`} onClick={() => onSwitchTab?.('workouts')}>{w.name}<small>{fichaFeita(w, k) ? 'Treino feito' : `Treino${w.scheduledTime ? `, ${w.scheduledTime}` : ''}`}</small></button>))}
                     <button type="button" className="ag-add" onClick={() => novo(k)}>+ Adicionar</button>
                   </div>
                 );
@@ -417,7 +440,7 @@ export function AgendaTab({ user, events = [], setEvents, workouts = [], friends
             </div>
           )}
 
-          {view === 'day' && linhas(isoDia(cursor))}
+          {view === 'day' && dia(isoDia(cursor))}
         </article>
       </div>
 

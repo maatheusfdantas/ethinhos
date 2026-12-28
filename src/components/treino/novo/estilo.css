@@ -921,3 +921,15 @@
 .tn.tn.tn .montar .tri.quatro { grid-template-columns: 1fr; gap: 0; }
 .tn.tn.tn .montar .tri-c { display: flex; min-height: 52px; font-size: .9375rem; }
 @media (max-width: 1023px) { .tn.tn.tn .montar-corpo .corpos { margin-top: 0; } }
+/* ===== correções de 27/12/2026 ===== */
+/* dentro do app o fundo é o do Ethos, que passa por trás do menu: com dois fundos havia uma emenda entre eles */
+.tn.tn.tn:not(.tela-cheia) .fundo { display: none; }
+.tn.tn.tn .face h1 { padding-bottom: .1em; }
+/* computador: a foto é um cartão alinhado ao resto, sem encostar no menu */
+@media (min-width: 1024px) {
+  .tn.tn.tn:not(.tela-cheia) :is(.cartaz, .cabeca) { margin: 20px 32px 0; clip-path: inset(0 round 32px); }
+  .tn.tn.tn:not(.tela-cheia) .cartaz { height: min(calc(100svh - 72px), 820px); }
+  .tn.tn.tn:not(.tela-cheia) .barra-n.na-foto { padding: 24px 64px; }
+  .tn.tn.tn:not(.tela-cheia) .cartaz .face h1 { font-size: clamp(2.75rem, 6.1vw, 6.25rem); }
+}
+@media (max-width: 1023px) { .tn.tn.tn:not(.tela-cheia) :is(.cartaz, .cabeca) { clip-path: inset(0 round 28px); } }

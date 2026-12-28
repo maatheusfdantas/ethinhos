@@ -209,7 +209,8 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
   const semCategorias = cats.length === 0 && (
     <div className="cr-note" role="note">
       <Info size={18} />
-      <span>Você ainda não tem categorias. Este registro fica <b>sem categoria</b>.{onCreateCategory && <> <button type="button" className="rx-btn ghost tiny" onClick={onCreateCategory}>Criar categoria</button></>}</span>
+      <span>Você ainda não tem categorias. Este registro fica <b>sem categoria</b>.</span>
+      {onCreateCategory && <button type="button" className="rx-btn ghost tiny" onClick={onCreateCategory}>Criar categoria</button>}
     </div>
   );
   const chipsCategoria = (sel, onSel) => semCategorias || (

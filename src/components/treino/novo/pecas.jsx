@@ -9,9 +9,9 @@ import { ehFoto } from './fichaApp';
 
 const ARQ = import.meta.glob('./fotos/*.webp', { eager: true, query: '?url', import: 'default' });
 /** Fotos de uso livre, com autoria em fotos/CREDITOS.txt. O segundo valor é o ponto que não pode ser cortado. */
-const FOCO = { pernas: '46% 34%', costas: '44% 34%', bracos: '70% 40%', calma: '50% 55%' };
+const FOCO = { pernas: '46% 34%', costas: '44% 34%', bracos: '80% 22%', calma: '50% 55%' };
 /** O mesmo ponto nas fichas, que são largas e baixas no computador. */
-const FOCO_F = { pernas: '46% 30%', costas: '40% 19%', bracos: '80% 30%', calma: '50% 45%' };
+const FOCO_F = { pernas: '46% 30%', costas: '40% 19%', bracos: '90% 42%', calma: '50% 45%' };
 const CENAS = Object.fromEntries(['pernas', 'costas', 'bracos', 'calma', 'forca', 'macro', 'pilha', 'descanso'].map((k) => [k, [ARQ[`./fotos/${k}-l.webp`], ARQ[`./fotos/${k}-r.webp`]]]));
 export const PORTA = 'pernas';
 /** Título em dois tons: a última palavra acesa, o resto mais baixo. */
