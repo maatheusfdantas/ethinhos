@@ -3,6 +3,10 @@
  * Toda regra usa o mesmo prefixo para vencer os estilos anteriores. Só vale com <html data-cor>. */
 
 /* fundo: a luz já vem do app; as estrelas ficam em volta do anel e o halo cresce com o nível, sem borda e sem cair sobre o texto */
+/* o isolamento sai da aba e vai para o anel: a janela de parar escurece também as barras do app */
+:root[data-ui="v6"][data-cor] body.rx-body .rf { isolation: auto; }
+:root[data-ui="v6"][data-cor] body.rx-body .rf-orbit { isolation: isolate; }
+:root[data-ui="v6"][data-cor] body.rx-body .rf .rx-dialog .rf-btns { margin-top: 20px; }
 :root[data-ui="v6"][data-cor] body.rx-body .rf-orbit::before { content: ''; position: absolute; inset: -22%; z-index: -2; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--m) 60%, transparent), transparent); opacity: var(--rf-neb); pointer-events: none; }
 :root[data-ui="v6"][data-cor] body.rx-body .rf-sky { inset: 0 -10%; z-index: -1; border-radius: 0; overflow: visible; -webkit-mask-image: radial-gradient(circle closest-side, transparent 64%, #000 80%); mask-image: radial-gradient(circle closest-side, transparent 64%, #000 80%); }
 :root[data-ui="v6"][data-cor] body.rx-body .rf-sky::before, :root[data-ui="v6"][data-cor] body.rx-body .rf-sky::after { content: none; }
