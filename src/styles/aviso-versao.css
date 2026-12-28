@@ -1,0 +1,28 @@
+/* Aviso de versão nova: embaixo, no centro, acima do menu e abaixo das janelas */
+.av-lugar { position: fixed; z-index: 45; inset-inline: 12px; bottom: calc(24px + env(safe-area-inset-bottom)); display: grid; justify-items: center; pointer-events: none; font-family: var(--rx-font); }
+body:has(.rx-app[data-nav="dock"]) .av-lugar { bottom: calc(108px + env(safe-area-inset-bottom)); }
+body:has([aria-modal="true"]) .av-lugar { display: none; }
+.av { display: flex; align-items: center; gap: 14px; max-width: 100%; padding: 10px 10px 10px 20px; border-radius: 28px; background: var(--sup, var(--rx-bg)); box-shadow: inset 0 0 0 1px var(--rx-line-2), var(--rx-shadow-pop); color: var(--rx-ink); pointer-events: auto; animation: av-entra .26s cubic-bezier(.22, 1, .36, 1); }
+.av-ic { flex: none; color: var(--rx-lavender); }
+.av p { flex: 1; min-width: 0; margin: 0; }
+.av b { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.av p span { display: block; margin-top: 1px; font-size: 14px; line-height: 1.35; color: var(--rx-ink-2); }
+.av button { flex: none; border: 0; cursor: pointer; font: 600 15px/1.2 var(--rx-font); transition: transform .12s ease-out; }
+.av button:active { transform: scale(.97); }
+.av button:focus-visible { outline: 2px solid var(--rx-lavender); outline-offset: 2px; }
+.av .av-ok { min-height: 44px; padding: 0 20px; border-radius: 22px; background: var(--v6-tint-btn, var(--rx-violet)); color: var(--v6-tint-on, var(--rx-on-accent)); }
+.av .av-x { display: grid; place-items: center; width: 44px; height: 44px; margin-inline-start: -8px; border-radius: 50%; background: none; color: var(--rx-ink-2); }
+@media (hover: hover) { .av .av-x:hover { background: var(--rx-wash); color: var(--rx-ink); } }
+@keyframes av-entra { from { opacity: 0; transform: translateY(16px); } }
+@media (max-width: 900px) {
+  body:has(.rx-app) .av-lugar { bottom: calc(92px + env(safe-area-inset-bottom)); }
+  .av { gap: 12px; padding-inline-start: 16px; }
+}
+@media (max-width: 560px) {
+  .av-pergunta { flex-wrap: wrap; padding: 16px; }
+  .av-pergunta .av-ic { display: none; }
+  .av-pergunta p { flex-basis: 100%; }
+  .av-pergunta .av-ok { flex: 1; }
+}
+@media (max-width: 380px) { .av-ic { display: none; } }
+@media (prefers-reduced-motion: reduce) { .av { animation: none; } .av button { transition: none; } }

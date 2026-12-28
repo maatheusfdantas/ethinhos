@@ -12,6 +12,7 @@ import './styles/estilo.css'
 import './styles/estilo-painel-habitos.css';
 import './styles/estilo-agenda.css'
 import './styles/estilo-janelas.css'
+import { AvisoVersao } from './components/AvisoVersao'
 import { aplicarTema, lerTema } from './components/rx/tema'
 import { initCursorSpotlight } from './utils/cursorSpotlight'
 import { abrirNoTopo } from './utils/rolagem'
@@ -219,5 +220,6 @@ createRoot(document.getElementById('root')).render(
     <GlobalErrorBoundary>
       <App />
     </GlobalErrorBoundary>
+    <AvisoVersao />
   </StrictMode>,
 )
