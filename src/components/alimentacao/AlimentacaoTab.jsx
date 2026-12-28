@@ -6,6 +6,7 @@ import { DiaRefeicoes, OpcoesRefeicao, RegistroDialog } from './DiaRefeicoes';
 import { addDays, LAYOUTS, LOG_STATUS, localISO, mondayOf, STATUS_KEYS } from './planoModel';
 import '../../styles/espacos.css';
 import '../../styles/alimentacao.css';
+import '../../styles/estilo-alimentacao.css';
 
 /** Contagens da relação com o plano: alternativa autorizada aparece junto com "conforme", nunca como erro. */
 export function Contagens({ counts = {} }) {
@@ -75,10 +76,10 @@ export function AlimentacaoTab({ showToast }) {
   useEffect(() => { if (tab === 'Dia') loadDia(); }, [tab, loadDia]);
   useEffect(() => { if (tab === 'Semana') loadSemana(); }, [tab, loadSemana]);
 
-  if (planos === null) return <div className="es"><p className="es-sub">Carregando sua alimentação…</p></div>;
+  if (planos === null) return <div className="es al-tela"><p className="es-sub">Carregando sua alimentação…</p></div>;
   if (planos.length === 0) {
     return (
-      <div className="es">
+      <div className="es al-tela">
         <div className="es-head"><div><h1>Alimentação</h1><p>Esta aba mostra o plano que a sua nutricionista publicar para você.</p></div></div>
         <section className="es-card" style={{ maxWidth: 640 }}><div className="es-empty"><h3>Nenhum plano publicado</h3><p>{erro || 'Quando houver um plano publicado, ele aparece aqui com as refeições do dia.'}</p></div></section>
       </div>
@@ -101,7 +102,6 @@ export function AlimentacaoTab({ showToast }) {
   };
 
   const n = dia?.numeros || { previstas: 0, registradas: 0, counts: {} };
-  const pct = n.previstas ? (n.registradas / n.previstas) * 100 : 0;
 
   let body = null;
   if (tab === 'Dia') {
@@ -116,9 +116,9 @@ export function AlimentacaoTab({ showToast }) {
           </div>
           {dia.versao ? (
             <>
-              <div className="rx-meter-row" style={{ marginTop: 0 }}>
-                <span data-testid="al-registro-dia">Registro do dia: {n.registradas} de {n.previstas} {n.previstas === 1 ? 'refeição' : 'refeições'}</span>
-                <div className="rx-meter" role="progressbar" aria-valuemin={0} aria-valuemax={n.previstas} aria-valuenow={n.registradas} aria-label="Refeições previstas com registro"><div className={`rx-fill ${n.registradas ? '' : 'zero'}`} style={{ width: `${pct}%` }} /></div>
+              <div className="rx-meter-row al-dia" style={{ marginTop: 0 }}>
+                <span data-testid="al-registro-dia"><small>Registro do dia: </small><b>{n.registradas}</b> de {n.previstas} {n.previstas === 1 ? 'refeição' : 'refeições'}</span>
+                <div className="rx-meter" role="progressbar" aria-valuemin={0} aria-valuemax={n.previstas} aria-valuenow={n.registradas} aria-label="Refeições previstas com registro">{dia.refeicoes.map((m) => <i key={m.key} className={dia.registros[m.key] ? 'on' : ''} />)}</div>
               </div>
               {dia.grupo && dia.grupo.key !== 'todos' && <p className="es-sub" style={{ marginTop: 8 }}>Cardápio de {dia.grupo.label.toLowerCase()}.</p>}
               <DiaRefeicoes meals={dia.refeicoes} registros={dia.registros} isToday={date === today} podeRegistrar={dia.podeRegistrar} onRegistrar={(meal) => setReg({ meal, log: dia.registros[meal.key] || null })} />
@@ -160,7 +160,7 @@ export function AlimentacaoTab({ showToast }) {
         </div>
         <div className="al-week">
           {semana.days.map((d) => (
-            <div key={d.date} className={`al-day ${d.date === today ? 'today' : ''}`}>
+            <div key={d.date} className={`al-day ${d.date === today ? 'today' : ''} ${d.futuro || !d.previstas ? 'sem' : ''}`}>
               <b>{fmtDia(d.date).split(',')[0]}</b><small>{fmtDia(d.date, { weekday: false })}</small>
               <div className="v">{d.futuro || !d.previstas ? '—' : <>{d.registradas}<small> de {d.previstas}</small></>}</div>
               {d.futuro ? <small>ainda não chegou</small> : d.previstas ? <div className="rx-ticks">{Array.from({ length: d.previstas }, (_, i) => <i key={i} className={i < d.registradas ? 'on' : ''} />)}</div> : <small>sem plano</small>}
@@ -168,8 +168,10 @@ export function AlimentacaoTab({ showToast }) {
             </div>
           ))}
         </div>
-        <p className="rx-sub" style={{ marginTop: 14 }}>Cada barrinha é uma refeição prevista com registro. Na semana: {semana.total.registradas} de {semana.total.previstas} até hoje.</p>
-        <Contagens counts={semana.total.counts} />
+        <div className="al-semana-pe">
+          <p className="rx-sub">Cada bloco é uma refeição prevista com registro. Na semana: {semana.total.registradas} de {semana.total.previstas} até hoje.</p>
+          <Contagens counts={semana.total.counts} />
+        </div>
       </>
     );
   } else {
@@ -192,7 +194,7 @@ export function AlimentacaoTab({ showToast }) {
   }
 
   return (
-    <div className="es">
+    <div className="es al-tela">
       <div className="es-head">
         <div><h1>Alimentação</h1><p>Plano de <b>{plano.proName || 'sua nutricionista'}</b>{plano.spaceName ? ` (${plano.spaceName})` : ''}. {plano.status === 'encerrado' ? 'Plano encerrado, só leitura.' : ''}</p></div>
         <div className="acts"><AbasVidro rotulo="Período" valor={tab} aoMudar={setTab} opcoes={['Dia', 'Semana', 'Histórico'].map((t) => ({ valor: t, rotulo: t }))} /></div>
