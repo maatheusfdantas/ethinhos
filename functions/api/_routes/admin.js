@@ -12,6 +12,8 @@ import { edgeFallbackMemory } from '../_lib/db.js';
 import { formatTokenDisplayEdge, sendVerificationEmailEdge, sha256Hex } from '../_lib/email.js';
 import { jsonResponse } from '../_lib/http.js';
 import { passwordProblem } from '../../../src/domain/credentials.js';
+import { normalizeTicketStatus, SUBSCRIPTION_TIERS } from '../../../src/domain/adminPortal.js';
+import { forgetAccountStatus } from '../_lib/guard.js';
 
 /** Devolve a Response da rota correspondente, ou null se nenhuma rota deste domínio casar. */
 export async function handleAdminRoutes(ctx) {
@@ -131,15 +133,37 @@ export async function handleAdminRoutes(ctx) {
   const adminToggleMatch = pathname.match(/^\/api\/admin\/user\/([^/]+)\/toggle-active$/);
   if (adminToggleMatch && method === 'POST') {
     const targetId = adminToggleMatch[1];
-    if (storage.mode === 'd1') {
-      await storage.db.prepare(`UPDATE users SET is_active = ? WHERE id = ?`).bind(body.is_active ? 1 : 0, targetId).run();
+    // O estado desejado é obrigatório: sem ele, reativar uma conta gravava "desativada" e respondia sucesso.
+    if (typeof body.is_active !== 'boolean') {
+      return jsonResponse({ error: 'Informe se a conta deve ficar ativa ou desativada.' }, 400, correlationId, request);
     }
-    return jsonResponse({ success: true, is_active: Boolean(body.is_active) }, 200, correlationId, request);
+    if (!body.is_active && targetId === authClaims?.sub) {
+      return jsonResponse({ error: 'Você não pode desativar a própria conta.' }, 400, correlationId, request);
+    }
+    if (storage.mode === 'd1') {
+      const res = await storage.db.prepare(`UPDATE users SET is_active = ? WHERE id = ?`).bind(body.is_active ? 1 : 0, targetId).run();
+      if (res?.meta?.changes === 0) {
+        return jsonResponse({ error: 'Usuário não encontrado.' }, 404, correlationId, request);
+      }
+      forgetAccountStatus(storage.db, targetId);
+    }
+    await recordAuditLogEdge(storage, {
+      eventType: body.is_active ? 'ADMIN_ACCOUNT_ACTIVATED' : 'ADMIN_ACCOUNT_DEACTIVATED',
+      userId: authClaims?.sub || 'usr_admin',
+      ipAddress: clientIp,
+      userAgent,
+      metadata: { targetId },
+      correlationId
+    });
+    return jsonResponse({ success: true, is_active: body.is_active }, 200, correlationId, request);
   }
 
   const adminSubMatch = pathname.match(/^\/api\/admin\/user\/([^/]+)\/subscription$/);
   if (adminSubMatch && method === 'POST') {
     const targetId = adminSubMatch[1];
+    if (!SUBSCRIPTION_TIERS.includes(body.subscription_tier)) {
+      return jsonResponse({ error: 'Plano inválido.' }, 400, correlationId, request);
+    }
     if (storage.mode === 'd1') {
       await storage.db.prepare(`UPDATE users SET subscription_tier = ? WHERE id = ?`).bind(body.subscription_tier, targetId).run();
     }
@@ -262,16 +286,33 @@ export async function handleAdminRoutes(ctx) {
   if (adminUpdateTicketMatch && method === 'PUT') {
     const ticketId = adminUpdateTicketMatch[1];
     const nowIso = new Date().toISOString();
+    const status = body.status === undefined ? null : normalizeTicketStatus(body.status);
+    if (body.status !== undefined && !status) {
+      return jsonResponse({ error: 'Situação do chamado inválida.' }, 400, correlationId, request);
+    }
+    // `adminReply` é o nome que versões antigas da tela (ainda abertas em alguma aba) enviam.
+    const sent = body.admin_reply ?? body.adminReply;
+    const reply = sent === undefined || sent === null ? null : String(sent).trim();
+    if (reply === '' || (!status && reply === null)) {
+      return jsonResponse({ error: 'Escreva uma resposta ou escolha a situação do chamado.' }, 400, correlationId, request);
+    }
     if (storage.mode === 'd1') {
+      let res;
       try {
-        await storage.db
+        res = await storage.db
           .prepare(`UPDATE support_tickets SET status = COALESCE(?, status), admin_reply = COALESCE(?, admin_reply), updated_at = ? WHERE id = ?`)
-          .bind(body.status || null, body.admin_reply !== undefined ? body.admin_reply : null, nowIso, ticketId)
+          .bind(status, reply, nowIso, ticketId)
           .run();
-      } catch (_e) {}
+      } catch (_e) {
+        // Nunca dizer que a resposta foi enviada se ela não foi gravada.
+        return jsonResponse({ error: 'Não foi possível salvar o chamado. Tente de novo.' }, 500, correlationId, request);
+      }
+      if (res?.meta?.changes === 0) {
+        return jsonResponse({ error: 'Chamado não encontrado.' }, 404, correlationId, request);
+      }
     }
     edgeFallbackMemory.supportTickets = edgeFallbackMemory.supportTickets.map((t) =>
-      t.id === ticketId ? { ...t, status: body.status || t.status, admin_reply: body.admin_reply ?? t.admin_reply, updated_at: nowIso } : t
+      t.id === ticketId ? { ...t, status: status || t.status, admin_reply: reply ?? t.admin_reply, updated_at: nowIso } : t
     );
     return jsonResponse({ success: true }, 200, correlationId, request);
   }

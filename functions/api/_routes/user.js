@@ -3,6 +3,7 @@
  * Extraído de functions/api/[[path]].js sem mudança de comportamento (Fase 1).
  */
 
+import { deactivatedResponse, rememberAccountStatus } from '../_lib/guard.js';
 import { jsonResponse } from '../_lib/http.js';
 import { validateDate, validateHexColor, validateNumber, validatePersonName, validateText, validateTime } from '../../../src/domain/validation.js';
 
@@ -138,6 +139,9 @@ export async function handleUserRoutes(ctx) {
       ]);
       const healthRow = healthRes.results?.[0] || null;
       const userRow = userRes.results?.[0] || null;
+      const desativada = userRow?.is_active === 0;
+      rememberAccountStatus(storage.db, userId, desativada);
+      if (desativada) return deactivatedResponse(ctx);
       let badHabitsList = badHabitsLidos?.results || [];
       if (badHabitsList.length === 0 && userRow?.bad_habits_json) {
         try { badHabitsList = JSON.parse(userRow.bad_habits_json); } catch (_e) {}

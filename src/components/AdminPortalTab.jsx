@@ -15,7 +15,6 @@ import {
   Lock,
   Unlock,
   RefreshCw,
-  Download,
   AlertTriangle,
   Sliders,
   UserCheck,
@@ -25,6 +24,8 @@ import {
   FlaskConical
 } from 'lucide-react';
 import { apiFetch } from '../utils/api';
+import { isAccountActive, isTicketResolved } from '../domain/adminPortal';
+import { passwordProblem } from '../domain/credentials';
 import { AdminSupportGrant } from './support/AdminSupportGrant';
 import { AdminProfissionais } from './espacos/AdminProfissionais';
 import { LabexTab } from './labex/LabexTab';
@@ -180,6 +181,12 @@ export function AdminPortalTab({ onSwitchToApp, onSystemReset, showToast: global
     setTimeout(() => setToastMessage(''), 3500);
   };
 
+  // Nenhuma ação termina em silêncio: se o servidor recusou, mostra o motivo.
+  const showFailure = async (res, fallback) => {
+    const data = await res.json().catch(() => null);
+    showLocalToast(data?.error || fallback);
+  };
+
   // Carrega todos os dados administrativos autorizados
   const fetchAdminData = async () => {
     setRefreshing(true);
@@ -218,7 +225,7 @@ export function AdminPortalTab({ onSwitchToApp, onSystemReset, showToast: global
       }
       if (logsRes?.ok) {
         const data = await logsRes.json();
-        setLogs(Array.isArray(data.logs) ? data.logs : []);
+        setLogs(Array.isArray(data.auditLogs) ? data.auditLogs : []);
       }
     } catch (err) {
       console.error('[Admin Console] Erro ao carregar dados:', err);
@@ -236,17 +243,23 @@ export function AdminPortalTab({ onSwitchToApp, onSystemReset, showToast: global
   const handleToggleSystemModule = async (modId) => {
     const nextValue = systemModules[modId] === false;
     const nextModules = { ...systemModules, [modId]: nextValue };
-    setSystemModules(nextModules);
-    try {
-      localStorage.setItem('ethos_system_modules', JSON.stringify(nextModules));
-      window.dispatchEvent(new CustomEvent('ethos:system-modules', { detail: nextModules }));
-    } catch (_e) {}
-    try {
-      await apiFetch('/api/admin/system/modules', {
-        method: 'PUT',
-        body: JSON.stringify({ modules: nextModules })
-      });
-    } catch (_e) {}
+    const applyModules = (modules) => {
+      setSystemModules(modules);
+      try {
+        localStorage.setItem('ethos_system_modules', JSON.stringify(modules));
+        window.dispatchEvent(new CustomEvent('ethos:system-modules', { detail: modules }));
+      } catch (_e) {}
+    };
+    applyModules(nextModules);
+    const res = await apiFetch('/api/admin/system/modules', {
+      method: 'PUT',
+      body: JSON.stringify({ modules: nextModules })
+    }).catch(() => null);
+    if (!res?.ok) {
+      applyModules(systemModules);
+      showLocalToast('Não foi possível salvar. A aba continua como estava.');
+      return;
+    }
     const label = SYSTEM_MODULE_LIST.find((m) => m.id === modId)?.label || modId;
     showLocalToast(nextValue ? `Aba "${label}" habilitada no sistema.` : `Aba "${label}" ocultada do sistema.`);
   };
@@ -255,13 +268,16 @@ export function AdminPortalTab({ onSwitchToApp, onSystemReset, showToast: global
   const handleToggleUserActive = async (userId, currentStatus) => {
     try {
       const res = await apiFetch(`/api/admin/user/${userId}/toggle-active`, {
-        method: 'POST'
+        method: 'POST',
+        body: JSON.stringify({ is_active: !currentStatus })
       });
       if (res.ok) {
         setUsers((prev) =>
-          prev.map((u) => (u.id === userId ? { ...u, is_active: currentStatus ? 0 : 1 } : u))
+          prev.map((u) => (u.id === userId ? { ...u, is_active: !currentStatus } : u))
         );
         showLocalToast(currentStatus ? 'Usuário desativado com sucesso.' : 'Usuário ativado com sucesso.');
+      } else {
+        await showFailure(res, 'Não foi possível mudar a situação da conta.');
       }
     } catch (_err) {
       showLocalToast('Erro ao alternar status do usuário.');
@@ -277,6 +293,8 @@ export function AdminPortalTab({ onSwitchToApp, onSystemReset, showToast: global
       if (res.ok) {
         setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, role: newRole } : u)));
         showLocalToast(`Papel alterado para: ${newRole === 'admin' ? 'Administrador' : 'Usuário'}.`);
+      } else {
+        await showFailure(res, 'Não foi possível alterar o papel.');
       }
     } catch (_err) {
       showLocalToast('Erro ao alterar papel.');
@@ -287,11 +305,13 @@ export function AdminPortalTab({ onSwitchToApp, onSystemReset, showToast: global
     try {
       const res = await apiFetch(`/api/admin/user/${userId}/subscription`, {
         method: 'POST',
-        body: JSON.stringify({ tier })
+        body: JSON.stringify({ subscription_tier: tier })
       });
       if (res.ok) {
         setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, subscription_tier: tier } : u)));
         showLocalToast(`Plano atualizado para ${tier}.`);
+      } else {
+        await showFailure(res, 'Não foi possível alterar o plano.');
       }
     } catch (_err) {
       showLocalToast('Erro ao atualizar plano.');
@@ -300,7 +320,12 @@ export function AdminPortalTab({ onSwitchToApp, onSystemReset, showToast: global
 
   const handleResetPasswordSubmit = async (e) => {
     e.preventDefault();
-    if (!selectedUserForModal || !tempPassword.trim()) return;
+    if (!selectedUserForModal) return;
+    const problem = passwordProblem(tempPassword.trim());
+    if (problem) {
+      showLocalToast(problem);
+      return;
+    }
 
     try {
       const res = await apiFetch(`/api/admin/user/${selectedUserForModal.id}/reset-password`, {
@@ -312,6 +337,8 @@ export function AdminPortalTab({ onSwitchToApp, onSystemReset, showToast: global
         setModalType(null);
         setSelectedUserForModal(null);
         setTempPassword('');
+      } else {
+        await showFailure(res, 'Não foi possível redefinir a senha.');
       }
     } catch (_err) {
       showLocalToast('Erro ao redefinir senha.');
@@ -334,6 +361,8 @@ export function AdminPortalTab({ onSwitchToApp, onSystemReset, showToast: global
         showLocalToast('Permissões de módulos salvas!');
         setModalType(null);
         setSelectedUserForModal(null);
+      } else {
+        await showFailure(res, 'Não foi possível salvar as permissões.');
       }
     } catch (_err) {
       showLocalToast('Erro ao salvar permissões.');
@@ -354,6 +383,8 @@ export function AdminPortalTab({ onSwitchToApp, onSystemReset, showToast: global
       if (res.ok) {
         setUsers((prev) => prev.filter((u) => u.id !== userObj.id));
         showLocalToast('Usuário removido do sistema.');
+      } else {
+        await showFailure(res, 'Não foi possível excluir a conta.');
       }
     } catch (_err) {
       showLocalToast('Erro ao excluir usuário.');
@@ -418,6 +449,8 @@ export function AdminPortalTab({ onSwitchToApp, onSystemReset, showToast: global
       if (res.ok) {
         setWaitlist((prev) => prev.filter((w) => w.id !== waitlistId));
         showLocalToast('Entrada removida da lista de espera.');
+      } else {
+        await showFailure(res, 'Não foi possível remover da lista de espera.');
       }
     } catch (_e) {
       showLocalToast('Erro ao remover da lista de espera.');
@@ -433,14 +466,14 @@ export function AdminPortalTab({ onSwitchToApp, onSystemReset, showToast: global
     }
 
     const currentTicket = tickets.find((t) => t.id === ticketId);
-    const targetStatus = andResolve ? 'resolved' : (currentTicket?.status || 'open');
+    const targetStatus = andResolve ? 'resolvido' : (isTicketResolved(currentTicket) ? 'resolvido' : 'em_andamento');
 
     try {
       const res = await apiFetch(`/api/admin/tickets/${ticketId}`, {
         method: 'PUT',
         body: JSON.stringify({
           status: targetStatus,
-          adminReply: reply.trim()
+          admin_reply: reply.trim()
         })
       });
       if (res.ok) {
@@ -453,6 +486,8 @@ export function AdminPortalTab({ onSwitchToApp, onSystemReset, showToast: global
         );
         setReplyTextMap((prev) => ({ ...prev, [ticketId]: '' }));
         showLocalToast(andResolve ? 'Resposta enviada e ticket finalizado como resolvido!' : 'Resposta enviada com sucesso!');
+      } else {
+        await showFailure(res, 'A resposta não foi enviada. Tente de novo.');
       }
     } catch (_e) {
       showLocalToast('Erro ao responder ticket de suporte.');
@@ -475,30 +510,12 @@ export function AdminPortalTab({ onSwitchToApp, onSystemReset, showToast: global
               : t
           )
         );
-        showLocalToast(nextStatus === 'resolved' ? 'Ticket finalizado como resolvido!' : 'Ticket reaberto em aberto!');
+        showLocalToast(nextStatus === 'resolvido' ? 'Chamado finalizado como resolvido!' : 'Chamado reaberto!');
+      } else {
+        await showFailure(res, 'Não foi possível mudar a situação do chamado.');
       }
     } catch (_e) {
       showLocalToast('Erro ao atualizar status do ticket.');
-    }
-  };
-
-  // Handlers: Backup
-  const handleDownloadBackup = async () => {
-    try {
-      const res = await apiFetch('/api/security/backup', { method: 'POST' });
-      if (res.ok) {
-        const data = await res.json();
-        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `ethos_backup_aes256gcm_${new Date().toISOString().slice(0, 10)}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showLocalToast('Backup criptografado exportado com sucesso!');
-      }
-    } catch (_e) {
-      showLocalToast('Erro ao gerar backup de segurança.');
     }
   };
 
@@ -514,8 +531,8 @@ export function AdminPortalTab({ onSwitchToApp, onSystemReset, showToast: global
       const matchesRole = roleFilter === 'all' || u.role === roleFilter;
       const matchesStatus =
         statusFilter === 'all' ||
-        (statusFilter === 'active' && u.is_active !== 0) ||
-        (statusFilter === 'inactive' && u.is_active === 0);
+        (statusFilter === 'active' && isAccountActive(u)) ||
+        (statusFilter === 'inactive' && !isAccountActive(u));
 
       return matchesSearch && matchesRole && matchesStatus;
     });
@@ -524,8 +541,8 @@ export function AdminPortalTab({ onSwitchToApp, onSystemReset, showToast: global
   // Tickets filtrados
   const filteredTickets = useMemo(() => {
     return tickets.filter((t) => {
-      if (ticketStatusFilter === 'open') return t.status === 'open';
-      if (ticketStatusFilter === 'resolved') return t.status === 'resolved';
+      if (ticketStatusFilter === 'open') return !isTicketResolved(t);
+      if (ticketStatusFilter === 'resolved') return isTicketResolved(t);
       return true;
     });
   }, [tickets, ticketStatusFilter]);
@@ -533,9 +550,9 @@ export function AdminPortalTab({ onSwitchToApp, onSystemReset, showToast: global
   // Métricas do Topo
   const stats = useMemo(() => {
     const totalUsers = users.length;
-    const activeUsers = users.filter((u) => u.is_active !== 0).length;
+    const activeUsers = users.filter(isAccountActive).length;
     const proUsers = users.filter((u) => u.subscription_tier && u.subscription_tier !== 'Gratuito').length;
-    const pendingTickets = tickets.filter((t) => t.status === 'open').length;
+    const pendingTickets = tickets.filter((t) => !isTicketResolved(t)).length;
     const waitlistCount = waitlist.length;
 
     return { totalUsers, activeUsers, proUsers, pendingTickets, waitlistCount };
@@ -796,7 +813,7 @@ export function AdminPortalTab({ onSwitchToApp, onSystemReset, showToast: global
               {
                 label: 'Usuários Ativos',
                 value: stats.activeUsers,
-                subtext: `${Math.round((stats.activeUsers / Math.max(1, stats.totalUsers)) * 100)}% de retenção`,
+                subtext: `${Math.round((stats.activeUsers / Math.max(1, stats.totalUsers)) * 100)}% das contas`,
                 icon: UserCheck,
                 accent: '#10B981'
               },
@@ -1062,7 +1079,7 @@ export function AdminPortalTab({ onSwitchToApp, onSystemReset, showToast: global
                       </tr>
                     ) : (
                       filteredUsers.map((u) => {
-                        const isActive = u.is_active !== 0;
+                        const isActive = isAccountActive(u);
                         const isAdmin = u.role === 'admin';
                         return (
                           <tr
@@ -1599,24 +1616,6 @@ export function AdminPortalTab({ onSwitchToApp, onSystemReset, showToast: global
                       </div>
 
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            showLocalToast(`Convite preparado para ${w.email}!`);
-                          }}
-                          style={{
-                            padding: '6px 14px',
-                            borderRadius: '10px',
-                            backgroundColor: 'rgba(139, 92, 246, 0.15)',
-                            border: '1px solid rgba(139, 92, 246, 0.35)',
-                            color: '#C4B5FD',
-                            fontSize: '12px',
-                            fontWeight: 700,
-                            cursor: 'pointer'
-                          }}
-                        >
-                          Convidar / Liberar
-                        </button>
 
                         <button
                           type="button"
@@ -1699,7 +1698,7 @@ export function AdminPortalTab({ onSwitchToApp, onSystemReset, showToast: global
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                   {filteredTickets.map((t) => {
-                    const isResolved = t.status === 'resolved';
+                    const isResolved = isTicketResolved(t);
                     return (
                       <div
                         key={t.id}
@@ -1732,7 +1731,7 @@ export function AdminPortalTab({ onSwitchToApp, onSystemReset, showToast: global
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                             <button
                               type="button"
-                              onClick={() => handleUpdateTicketStatus(t.id, isResolved ? 'open' : 'resolved')}
+                              onClick={() => handleUpdateTicketStatus(t.id, isResolved ? 'aberto' : 'resolvido')}
                               style={{
                                 fontSize: '11px',
                                 fontWeight: 700,
@@ -1891,31 +1890,8 @@ export function AdminPortalTab({ onSwitchToApp, onSystemReset, showToast: global
                     Trilha de Auditoria & Segurança de Infraestrutura
                   </h2>
                   <p style={{ margin: '4px 0 0', fontSize: '13px', color: '#9CA3AF' }}>
-                    Monitoramento cronológico de acessos, eventos Anti-IDOR, tentativas de força bruta e backups.
+                    Monitoramento cronológico de acessos, eventos Anti-IDOR e tentativas de força bruta.
                   </p>
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <button
-                    type="button"
-                    onClick={handleDownloadBackup}
-                    style={{
-                      padding: '9px 16px',
-                      borderRadius: '12px',
-                      backgroundColor: 'rgba(139, 92, 246, 0.15)',
-                      border: '1px solid rgba(139, 92, 246, 0.35)',
-                      color: '#C4B5FD',
-                      fontSize: '12.5px',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px'
-                    }}
-                  >
-                    <Download size={14} />
-                    <span>Backup AES-256-GCM</span>
-                  </button>
                 </div>
               </div>
 
@@ -1927,7 +1903,7 @@ export function AdminPortalTab({ onSwitchToApp, onSystemReset, showToast: global
                       <th style={{ padding: '10px 12px', fontWeight: 600 }}>Evento</th>
                       <th style={{ padding: '10px 12px', fontWeight: 600 }}>Usuário / IP</th>
                       <th style={{ padding: '10px 12px', fontWeight: 600 }}>Detalhes</th>
-                      <th style={{ padding: '10px 12px', fontWeight: 600, textAlign: 'right' }}>Horário (ISO)</th>
+                      <th style={{ padding: '10px 12px', fontWeight: 600, textAlign: 'right' }}>Data e hora</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1968,15 +1944,15 @@ export function AdminPortalTab({ onSwitchToApp, onSystemReset, showToast: global
                               </span>
                             </td>
                             <td style={{ padding: '10px 12px', color: '#D1D5DB' }}>
-                              {l.user_id || l.actor || 'Anônimo'} • {l.ip_address || '127.0.0.1'}
+                              {l.user_id || l.actor || 'Anônimo'} • {l.ip || l.ip_address || 'sem IP'}
                             </td>
                             <td style={{ padding: '10px 12px', color: '#9CA3AF' }}>
                               {typeof l.metadata === 'object'
                                 ? JSON.stringify(l.metadata)
-                                : l.details || '—'}
+                                : l.target || l.details || '—'}
                             </td>
                             <td style={{ padding: '10px 12px', textAlign: 'right', color: '#6B7280' }}>
-                              {new Date(l.created_at || Date.now()).toLocaleTimeString('pt-BR')}
+                              {new Date(l.created_at || Date.now()).toLocaleString('pt-BR')}
                             </td>
                           </tr>
                         );
@@ -2162,7 +2138,7 @@ export function AdminPortalTab({ onSwitchToApp, onSystemReset, showToast: global
             <form onSubmit={handleResetPasswordSubmit}>
               <input
                 type="password"
-                placeholder="Nova senha (mínimo 6 caracteres)"
+                placeholder="8 caracteres, 1 maiúscula e 1 especial"
                 value={tempPassword}
                 onChange={(e) => setTempPassword(e.target.value)}
                 autoFocus
