@@ -401,13 +401,13 @@ export function IconPicker({
             gap: '8px',
             padding: '7px 14px',
             borderRadius: '12px',
-            backgroundColor: '#FFFFFF',
+            backgroundColor: 'var(--rx-input)',
             border: `1.5px solid ${activeColor}`,
             boxShadow: `0 2px 8px ${activeColor}25`
           }}
         >
           <CleanIcon name={selectedIcon} size={18} color={activeColor} strokeWidth={2.2} />
-          <span style={{ fontSize: '12px', fontWeight: 700, color: '#1A1B2F' }}>
+          <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--rx-ink)' }}>
             {currentIconDef.name}
           </span>
         </div>}
@@ -415,7 +415,7 @@ export function IconPicker({
         <div style={{ flex: 1, minWidth: '180px', position: 'relative' }}>
           <Search
             size={14}
-            color="#7E7F9A"
+            color="var(--rx-ink-3)"
             style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)' }}
           />
           <input
@@ -427,12 +427,13 @@ export function IconPicker({
             onChange={(e) => setSearchQuery(e.target.value)}
             style={{
               width: '100%',
+              minHeight: '44px',
               padding: '7px 12px 7px 32px',
               borderRadius: '10px',
-              border: '1px solid #D5D6E2',
-              backgroundColor: '#FFFFFF',
-              fontSize: '12px',
-              color: '#1A1B2F',
+              border: '1px solid var(--rx-line-2)',
+              backgroundColor: 'var(--rx-input)',
+              fontSize: '15px',
+              color: 'var(--rx-ink)',
               outline: 'none',
               boxSizing: 'border-box'
             }}
@@ -456,9 +457,9 @@ export function IconPicker({
               style={{
                 padding: '5px 11px',
                 borderRadius: '999px',
-                border: isSelected ? '1px solid #211F38' : '1px solid rgba(33, 31, 56, 0.1)',
-                backgroundColor: isSelected ? '#211F38' : '#FFFFFF',
-                color: isSelected ? '#FFFFFF' : '#4E506B',
+                border: isSelected ? '1px solid transparent' : '1px solid var(--rx-line)',
+                backgroundColor: isSelected ? 'var(--rx-lavender)' : 'transparent',
+                color: isSelected ? 'var(--rx-on-accent)' : 'var(--rx-ink-2)',
                 fontSize: '11px',
                 fontWeight: 700,
                 cursor: 'pointer',
@@ -475,8 +476,8 @@ export function IconPicker({
                   fontSize: '9.5px',
                   padding: '1px 5px',
                   borderRadius: '999px',
-                  backgroundColor: isSelected ? 'rgba(255,255,255,0.2)' : 'rgba(33, 31, 56, 0.08)',
-                  color: isSelected ? '#FFFFFF' : '#64748B'
+                  backgroundColor: 'transparent',
+                  color: 'inherit'
                 }}
               >
                 {count}
@@ -496,12 +497,12 @@ export function IconPicker({
           overflowY: 'auto',
           padding: '10px',
           borderRadius: '16px',
-          backgroundColor: '#FFFFFF',
-          border: '1px solid #E2E4EC'
+          backgroundColor: 'var(--rx-input)',
+          border: '1px solid var(--rx-line)'
         }}
       >
         {groupedSections.length === 0 ? (
-          <div style={{ padding: '24px', textAlign: 'center', color: '#7E7F9A', fontSize: '12px' }}>
+          <div style={{ padding: '24px', textAlign: 'center', color: 'var(--rx-ink-3)', fontSize: '12px' }}>
             Nenhum ícone encontrado para "{searchQuery}".
           </div>
         ) : (
@@ -509,10 +510,10 @@ export function IconPicker({
             <div
               key={section.id}
               style={{
-                backgroundColor: '#F8FAFC',
+                backgroundColor: 'transparent',
                 borderRadius: '12px',
                 padding: '10px',
-                border: '1px solid #E2E8F0'
+                border: '1px solid var(--rx-line)'
               }}
             >
               {/* Cabeçalho da Seção de Ícones */}
@@ -523,7 +524,7 @@ export function IconPicker({
                   justifyContent: 'space-between',
                   marginBottom: '8px',
                   paddingBottom: '6px',
-                  borderBottom: '1px solid #E2E8F0'
+                  borderBottom: '1px solid var(--rx-line)'
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -535,11 +536,11 @@ export function IconPicker({
                       backgroundColor: section.badgeColor || activeColor
                     }}
                   />
-                  <span style={{ fontSize: '11px', fontWeight: 800, color: '#1E293B', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                  <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--rx-ink)' }}>
                     {section.label}
                   </span>
                 </div>
-                <span style={{ fontSize: '10px', fontWeight: 700, color: '#64748B' }}>
+                <span style={{ fontSize: '12px', fontWeight: 500, color: 'var(--rx-ink-3)' }}>
                   {section.items.length} ícones
                 </span>
               </div>
@@ -548,7 +549,7 @@ export function IconPicker({
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(66px, 1fr))',
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(72px, 1fr))',
                   gap: '6px'
                 }}
               >
@@ -568,9 +569,9 @@ export function IconPicker({
                         gap: '4px',
                         padding: '8px 4px',
                         borderRadius: '10px',
-                        border: isSelected ? `2px solid ${activeColor}` : '1px solid #E2E8F0',
-                        backgroundColor: isSelected ? `${activeColor}18` : '#FFFFFF',
-                        color: isSelected ? activeColor : '#3A3C58',
+                        border: isSelected ? `2px solid ${activeColor}` : '2px solid transparent',
+                        backgroundColor: isSelected ? `${activeColor}30` : 'transparent',
+                        color: isSelected ? 'var(--rx-ink)' : 'var(--rx-ink-2)',
                         cursor: 'pointer',
                         position: 'relative',
                         transition: 'all 0.15s ease'
@@ -579,14 +580,14 @@ export function IconPicker({
                       <CleanIcon
                         name={item.id}
                         size={19}
-                        color={isSelected ? activeColor : '#4A4C68'}
+                        color={isSelected ? activeColor : 'currentColor'}
                         strokeWidth={2}
                       />
                       <span
                         style={{
-                          fontSize: '9.5px',
+                          fontSize: '11px',
                           fontWeight: isSelected ? 700 : 500,
-                          maxWidth: '58px',
+                          maxWidth: '64px',
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
                           whiteSpace: 'nowrap',
@@ -635,7 +636,7 @@ export function IconField({ value = 'Bookmark', onChange, color = '#818cf8', lab
   const def = CLEAN_ICONS_MAP[value] || null;
   return (
     <div onKeyDown={(e) => { if (open && e.key === 'Escape') { e.stopPropagation(); setOpen(false); } }}>
-      <span style={{ display: 'block', fontSize: '11.5px', fontWeight: 700, color: '#3A3C58', marginBottom: '8px' }}>{label}</span>
+      <span style={{ display: 'block', fontSize: '14px', fontWeight: 500, color: 'var(--rx-ink-2)', marginBottom: '8px' }}>{label}</span>
       <button
         type="button"
         aria-expanded={open}
@@ -643,14 +644,14 @@ export function IconField({ value = 'Bookmark', onChange, color = '#818cf8', lab
         onClick={() => setOpen((o) => !o)}
         style={{
           display: 'inline-flex', alignItems: 'center', gap: '10px', minHeight: '44px', padding: '6px 14px 6px 8px',
-          borderRadius: '12px', border: `1.5px solid ${open ? color : '#D5D6E2'}`, backgroundColor: '#FFFFFF', cursor: 'pointer'
+          borderRadius: '12px', border: `1.5px solid ${open ? color : 'var(--rx-line-2)'}`, backgroundColor: 'var(--rx-input)', cursor: 'pointer'
         }}
       >
         <span style={{ width: '32px', height: '32px', borderRadius: '9px', display: 'grid', placeItems: 'center', backgroundColor: `${color}1F` }}>
           <CleanIcon name={value} size={18} color={color} strokeWidth={2.2} />
         </span>
-        <span style={{ fontSize: '13px', fontWeight: 600, color: '#1A1B2F' }}>{def ? def.name : 'Sem ícone'}</span>
-        <span style={{ fontSize: '12px', fontWeight: 600, color: '#5B4FD0', marginLeft: '6px' }}>{open ? 'Fechar' : 'Trocar ícone'}</span>
+        <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--rx-ink)' }}>{def ? def.name : 'Sem ícone'}</span>
+        <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--rx-lavender)', marginLeft: '6px' }}>{open ? 'Fechar' : 'Trocar ícone'}</span>
       </button>
       {open && (
         <div id="ethos-icon-library" style={{ marginTop: '10px' }}>

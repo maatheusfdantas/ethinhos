@@ -42,7 +42,7 @@ describe('ProfileModal — consistência de tema claro e escuro (tokens --rx-*)'
 
     // Expande os módulos do menu lateral e verifica que o texto usa --rx-ink
     fireEvent.click(personalizarModulosBtn);
-    const moduloPainel = screen.getByText('Painel Principal');
+    const moduloPainel = screen.getByText('Painel principal');
     expect(moduloPainel.style.color).toBe('var(--rx-ink)');
   });
 });

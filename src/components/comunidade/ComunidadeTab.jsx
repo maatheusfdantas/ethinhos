@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { BotaoVidro, AbasVidro } from '../rx/Vidro';
 import { AtSign, Copy, Check, Search, UserPlus, Users, Clock, Inbox, ShieldCheck, X } from 'lucide-react';
 import '../../styles/comunidade.css';
+import '../../styles/estilo-pessoas.css';
 
 /**
  * Comunidade (proposta 14, aprovada em 22/11/2026). Mesmas chamadas ao servidor da SocialTab antiga,
@@ -134,7 +135,7 @@ export function ComunidadeTab({ user, friends = [], setFriends }) {
   };
 
   return (
-    <div className="cm">
+    <div className="cm cm-tela">
       <div className="cm-head">
         <h1>Comunidade</h1>
         <p>Conecte-se com pessoas pelo @ e acompanhe quem você escolheu.</p>
@@ -156,8 +157,8 @@ export function ComunidadeTab({ user, friends = [], setFriends }) {
             </div>
           </section>
 
-          <section className="cm-card rx-glass-card">
-            <h2><span className="rx-tile sm solid" style={{ '--c': 'var(--rx-m-social)' }}><Search size={16} /></span>Encontrar pessoas</h2>
+          <section className="cm-card cm-busca rx-glass-card">
+            <h2>Encontrar pessoas</h2>
             <label className="cm-field">
               <Search size={18} />
               <input type="search" placeholder="Buscar por @ ou nome" aria-label="Buscar pessoas" value={busca} onChange={(e) => setBusca(e.target.value)} />

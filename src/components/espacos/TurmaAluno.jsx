@@ -4,6 +4,7 @@ import { ArrowLeft, Bell, CalendarClock, Dumbbell, Flag, Megaphone, Ticket } fro
 import { espacosApi, fmtUntil, initialsOf } from './espacosApi';
 import { prepararImagem } from './imagem';
 import '../../styles/espacos.css';
+import '../../styles/estilo-pessoas.css';
 
 const NOTIF = { evento_convite: 'Convite de evento', evento_cancelado: 'Evento cancelado', evento_texto: 'Evento atualizado', comentario: 'Resposta a um comentário', plano_publicado: 'Plano publicado' };
 
@@ -54,12 +55,12 @@ export function TurmaAluno({ memberId, onBack, onOpenTab, toast }) {
     espacosApi.minhaTurma(memberId).then(setD, (e) => setErro(e.message));
     top.current?.focus();
   }, [memberId]);
-  if (erro) return <div className="es"><button type="button" className="rx-btn ghost tiny" onClick={onBack}><ArrowLeft size={15} />Espaços</button><div className="es-error" style={{ marginTop: 12 }}>{erro}</div></div>;
-  if (!d) return <div className="es"><p className="es-sub">Carregando a turma…</p></div>;
+  if (erro) return <div className="es es-tela es-turma"><button type="button" className="rx-btn ghost tiny" onClick={onBack}><ArrowLeft size={15} />Espaços</button><div className="es-error" style={{ marginTop: 12 }}>{erro}</div></div>;
+  if (!d) return <div className="es es-tela es-turma"><p className="es-sub">Carregando a turma…</p></div>;
   return (
-    <div className="es">
+    <div className="es es-tela es-turma">
       <button ref={top} type="button" className="rx-btn ghost tiny" onClick={onBack} style={{ marginBottom: 14 }}><ArrowLeft size={15} />Espaços</button>
-      <article className="tc-card" style={{ marginBottom: 18 }}>
+      <article className="tc-card tc-topo">
         <CapaTurma capaUrl={d.turma.capaUrl} fotoUrl={d.espaco.fotoUrl} proName={d.espaco.proName} />
         <div className="tc-in">
           <h1 style={{ margin: 0, fontSize: 'clamp(26px, 2.6vw, 34px)' }}>{d.turma.name}</h1>
