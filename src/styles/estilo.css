@@ -151,7 +151,7 @@
 /* dois tons, como no Treino; o Treino novo (.tn) cuida dos dele */
 :root[data-ui="v6"][data-cor] body.rx-body .rx-main :is(h1, .rf-head h2, .nt-head h2):not(.tn *) {
   width: fit-content;
-  max-width: 100%;
+  max-width: calc(100% + .1em);
   font-size: clamp(2.25rem, 3.7vw, 3.25rem);
   line-height: 1.06;
   font-weight: 600;
@@ -160,8 +160,10 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  padding-bottom: .1em;
-  margin-bottom: -.1em;
+  /* folga para o degradê cobrir a última letra e o que desce da linha (ç, vírgula), sem mudar o lugar de nada */
+  padding: 0 .1em .16em 0;
+  margin-right: -.1em;
+  margin-bottom: -.16em;
 }
 
 /* =================== botões principais =================== */

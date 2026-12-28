@@ -15,17 +15,19 @@ const abrir = (props = {}) => {
 };
 
 describe('Criar hábito', () => {
-  it('padrão: marcar como feito, todo dia, primeira categoria; mesmo formato de antes', () => {
+  it('padrão: marcar como feito, todo dia; categoria, prioridade e esforço ficam em branco se ninguém escolher', () => {
     const { onAddHabit, onClose } = abrir({ initialMode: 'habit' });
+    fireEvent.click(screen.getByText('Mais opções'));
+    for (const n of ['Alta', 'Média', 'Baixa', 'Baixo', 'Médio', 'Alto', 'Saúde', 'Faculdade']) expect(screen.getByRole('button', { name: n })).toHaveAttribute('aria-pressed', 'false');
     const criar = screen.getByRole('button', { name: 'Criar hábito' });
     expect(criar.disabled).toBe(true);
     fireEvent.change(screen.getByLabelText('Nome do hábito'), { target: { value: 'Beber água' } });
     expect(criar.disabled).toBe(false);
     fireEvent.click(criar);
     expect(onAddHabit).toHaveBeenCalledWith(expect.objectContaining({
-      title: 'Beber água', category: 'Saúde', tagId: 'tag_saude', target: 1, unit: 'vez', current: 0, completed: false,
+      title: 'Beber água', category: 'Geral', tagId: 'tag_geral', target: 1, unit: 'vez', current: 0, completed: false,
       trackingType: 'done', completionStyle: 'quick', periodType: 'day', repeatDays: [0, 1, 2, 3, 4, 5, 6],
-      priority: 'Média', effort: 'Médio', subclassId: null
+      priority: '', effort: '', subclassId: null
     }));
     expect(onAddHabit.mock.calls[0][0].periodConfig).toMatchObject({ dayFrequency: 'daily', timesPerWeek: 3, customIntervalDays: 2 });
     expect(onClose).toHaveBeenCalled();

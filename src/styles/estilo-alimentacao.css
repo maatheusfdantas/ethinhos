@@ -41,7 +41,7 @@
 
 /* a refeição de agora */
 :root[data-ui="v6"][data-cor] body.rx-body .al-tela .rx-spine .rx-row.live { margin: 8px 0 14px; padding: 28px; grid-template-columns: minmax(0, 1fr) auto; border: 0; border-radius: 30px; background: var(--v6-mat); box-shadow: var(--brilho), var(--v6-shadow-card); }
-:root[data-ui="v6"][data-cor] body.rx-body .al-tela .rx-spine .rx-row.live .time { grid-column: 1; font-size: 4.5rem; line-height: .9; letter-spacing: -.06em; padding-bottom: .06em; background: var(--titulo); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:root[data-ui="v6"][data-cor] body.rx-body .al-tela .rx-spine .rx-row.live .time { grid-column: 1; font-size: 4.5rem; line-height: .9; letter-spacing: -.06em; padding: 0 .1em .06em 0; margin-right: -.1em; background: var(--titulo); -webkit-background-clip: text; background-clip: text; color: transparent; }
 :root[data-ui="v6"][data-cor] body.rx-body .al-tela .rx-spine .rx-row.live .rx-act { grid-column: 2; grid-row: 1; }
 :root[data-ui="v6"][data-cor] body.rx-body .al-tela .rx-spine .rx-row.live .rx-act .rx-btn { min-height: 48px; padding-inline: 24px; font-size: 1rem; }
 :root[data-ui="v6"][data-cor] body.rx-body .al-tela .rx-spine .rx-row.live .body { grid-column: 1 / -1; margin-top: 16px; }

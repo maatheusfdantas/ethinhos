@@ -152,6 +152,10 @@ button.pm-linha[aria-disabled="true"] { cursor: default; }
 .hb-ed-corpo .cr-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 4px; max-height: none; overflow: visible; padding: 2px 0; }
 .hb-ed-corpo .cr-icon-opt.relevo { justify-self: center; }
 .hb-ed-pe { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 14px 26px 18px; border-top: 1px solid var(--rx-line); }
+.hb-ed-fim + .es-input { margin-top: 8px; }
+.hb-fora li .hb-opcoes { flex: none; }
+.hb-fora li .hb-menu { min-width: 228px; gap: 0; }
+.hb-master-col:has(.hb-menu) { z-index: 2; }
 
 /* =================== Ajuda =================== */
 :root[data-ui="v6"][data-cor] body.rx-body .hlp-dialog.hlp-dialog { max-width: 760px; padding: 30px 32px; gap: 26px; border-radius: 32px; }

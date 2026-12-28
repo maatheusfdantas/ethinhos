@@ -65,11 +65,12 @@ const HABIT_COLORS = [
   { hex: '#0D9488', label: 'Verde-água' }
 ];
 
-function estadoHabito(tags) {
+// Categoria, prioridade e esforço são opcionais: começam sem escolha (pedido do usuário em 28/12/2026).
+function estadoHabito() {
   return {
     titulo: '', icone: 'CheckCircle2', cor: '#16A34A', corSimbolo: null, tipo: 'done', meta: 1, unidade: 'vez', periodo: 'day', quando: 'daily', dias: [1, 2, 3, 4, 5], vezesSemana: 3,
-    diasMes: [1, 10, 20], vezesMes: 10, intervalo: 'every_x_days', aCada: 2, categoria: tags[0]?.name || 'Geral', sub: '',
-    esforco: 'Médio', prioridade: 'Média'
+    diasMes: [1, 10, 20], vezesMes: 10, intervalo: 'every_x_days', aCada: 2, categoria: 'Geral', sub: '',
+    esforco: '', prioridade: ''
   };
 }
 function estadoEvento(tags) {
@@ -84,7 +85,7 @@ function estadoEvento(tags) {
 export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [], onCreateCategory, initialMode = 'event' }) {
   const [modo, setModo] = useState(initialMode || 'event');
   const [pickerAberto, setPickerAberto] = useState(false);
-  const [h, setH] = useState(() => estadoHabito(tags));
+  const [h, setH] = useState(() => estadoHabito());
   const [ev, setEv] = useState(() => estadoEvento(tags));
   const tituloRef = useRef(null);
 
@@ -92,7 +93,7 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
   const [aberto, setAberto] = useState(false);
   if (isOpen !== aberto) {
     setAberto(isOpen);
-    if (isOpen) { setModo(initialMode || 'event'); setPickerAberto(false); setH(estadoHabito(tags)); setEv(estadoEvento(tags)); }
+    if (isOpen) { setModo(initialMode || 'event'); setPickerAberto(false); setH(estadoHabito()); setEv(estadoEvento(tags)); }
   }
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -146,7 +147,7 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
       unit: String(h.unidade || '').trim() || (h.tipo === 'counter' ? 'vezes' : h.tipo === 'value' ? 'min' : 'vez'),
       effort: h.esforco,
       priority: h.prioridade,
-      tagId: catAtual?.id || 'tag_geral',
+      tagId: tags.find((t) => t.name === h.categoria)?.id || 'tag_geral',
       repeatDays,
       completed: false,
       completionStyle: h.tipo === 'counter' ? 'increment' : h.tipo === 'value' ? 'numeric' : 'quick',
@@ -232,7 +233,7 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
       month_days: `Dias ${[...h.diasMes].sort((a, b) => a - b).join(', ')} do mês`, times_per_month: `${h.vezesMes}x por mês`,
       custom: h.intervalo === 'every_x_days' ? `A cada ${h.aCada} dias` : h.intervalo === 'even_days' ? 'Dias pares' : 'Dias ímpares'
     }[h.quando];
-    return [q, h.tipo === 'done' ? '1 vez' : `${h.meta} ${h.unidade}`, cats.length ? `${h.categoria}${h.sub ? ` › ${h.sub}` : ''}` : null].filter(Boolean).join(' · ');
+    return [q, h.tipo === 'done' ? '1 vez' : `${h.meta} ${h.unidade}`, cats.some((c) => c.name === h.categoria) ? `${h.categoria}${h.sub ? ` › ${h.sub}` : ''}` : null].filter(Boolean).join(' · ');
   };
   const pode = (ehHabito ? h.titulo : ev.titulo).trim().length > 0;
 

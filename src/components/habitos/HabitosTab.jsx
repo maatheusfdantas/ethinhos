@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Calendar, CalendarOff, Check, ChevronDown, ChevronUp, Flame, History, Minus, MoreHorizontal, Pencil, Plus, RotateCcw, Sparkles, Sunrise, Tag, Trash2, TrendingUp, X } from 'lucide-react';
+import { diasEscolhidos, quandoVolta, somaDias, textoDosDias, valeNoDia } from '../../domain/diasDoHabito';
 import { comConfig, dataCurta, definirDiaMinimo, ehEssencial, separarHabitos } from '../../domain/pausas';
 import { useDiaMinimo } from '../../hooks/useDiaMinimo';
 import { HABIT_ICON_OPTIONS, getHabitIcon } from '../../utils/habitIcons';
@@ -71,7 +72,7 @@ export function periodoTexto(habit) {
   const c = habit.periodConfig || {};
   if (p === 'day') {
     const f = c.dayFrequency || 'daily';
-    if (f === 'weekdays') return 'Dias da semana';
+    if (f === 'weekdays') return textoDosDias(diasEscolhidos(habit));
     if (f === 'times_per_week') return `${c.timesPerWeek || 3}x por semana`;
     if (f === 'month_days') return `${c.selectedMonthDays?.length || 3} dias no mês`;
     if (f === 'times_per_month') return `${c.timesPerMonth || 10}x por mês`;
@@ -109,7 +110,7 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
   const diaMinimo = useDiaMinimo(user?.id, todayIso);
   const grupos = useMemo(() => separarHabitos(todos, todayIso, diaMinimo), [todos, todayIso, diaMinimo]);
   const habits = grupos.ativos;
-  const foraDeHoje = grupos.folga.length + grupos.encerrados.length + grupos.minimo.length;
+  const foraDeHoje = grupos.folga.length + grupos.encerrados.length + grupos.outroDia.length + grupos.minimo.length;
   const [verFora, setVerFora] = useState(false);
   const [folgaDe, setFolgaDe] = useState(null); // { habit, ate }
   const [minimoAberto, setMinimoAberto] = useState(null); // { [id]: true }
@@ -285,13 +286,13 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
     trackingType: trackOf(h),
     target: h.target || 1,
     unit: h.unit || '',
-    priority: h.priority || 'Média',
+    priority: h.priority || '',
     repeatDays: Array.isArray(h.repeatDays) ? h.repeatDays : (h.periodConfig?.selectedDays || [0, 1, 2, 3, 4, 5, 6])
   });
   const abrirEdicao = (h) => setEditingHabit(dadosEdicao(h));
 
   const excluir = async (habitId) => {
-    const h = habits.find((x) => x.id === habitId);
+    const h = todos.find((x) => x.id === habitId);
     if (!h) return;
     setHabits((prev) => prev.filter((x) => x.id !== habitId));
     if (selectedId === habitId) setSelectedId(null);
@@ -326,7 +327,7 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
       target: meta,
       current: Math.min(Number(editingHabit.current) || 0, meta),
       unit: tipo === 'done' ? (editingHabit.unit || 'vez') : (String(editingHabit.unit || '').trim().slice(0, 20) || (tipo === 'value' ? 'min' : 'vezes')),
-      priority: editingHabit.priority || 'Média',
+      priority: editingHabit.priority || '',
       repeatDays: dias,
       periodConfig: {
         ...(editingHabit.periodConfig || {}),
@@ -337,7 +338,8 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
     }, { terminaEm: terminaEm || null });
     setHabits((prev) => prev.map((x) => (x.id === updated.id ? { ...x, ...updated } : x)));
     setEditingHabit(null);
-    showToast?.(`Hábito "${updated.title}" atualizado.`);
+    const sai = !updated.completed && !valeNoDia(updated, todayIso) ? quandoVolta(updated, todayIso) : '';
+    showToast?.(`Hábito "${updated.title}" atualizado.${sai ? ` Aparece ${sai}.` : ''}`);
     if (user) {
       try {
         await fetch(`/api/user/${user.id}/habit`, {
@@ -372,11 +374,11 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
 
   const activeHabit = useMemo(() => {
     if (selectedId) {
-      const found = filtrados.find((h) => h.id === selectedId) || habits.find((h) => h.id === selectedId);
+      const found = filtrados.find((h) => h.id === selectedId) || todos.find((h) => h.id === selectedId);
       if (found) return found;
     }
     return pendentes[0] || concluidos[0] || habits[0] || null;
-  }, [selectedId, filtrados, pendentes, concluidos, habits]);
+  }, [selectedId, filtrados, pendentes, concluidos, habits, todos]);
 
   // Semana atual (Seg -> Dom) para o card rotativo superior
   const weekDays = useMemo(() => {
@@ -438,21 +440,22 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
         iso,
         label: WEEK_LABELS[(d.getDay() + 6) % 7].slice(0, 1),
         done,
+        vale: done || valeNoDia(activeHabit, iso),
         isToday: iso === todayIso
       });
     }
+    // só contam os dias em que o hábito vale: um hábito de sexta não falha na segunda
+    const valem7 = last7.filter((x) => x.vale).length;
     const doneInLast7 = last7.filter((x) => x.done).length;
-    const consistencyPct = Math.round((doneInLast7 / 7) * 100);
+    const consistencyPct = valem7 ? Math.round((doneInLast7 / valem7) * 100) : 0;
     const doneInMonth = cells.filter((c) => !c.empty && c.done).length;
 
     // Sequência atual (streak)
     let streak = 0;
-    for (let i = 0; i < 60; i++) {
-      const d = new Date(today);
-      d.setDate(today.getDate() - i);
-      const iso = toIsoDate(d);
+    for (let i = 0; i < 366; i++) {
+      const iso = somaDias(todayIso, -i);
       if (recorded.has(iso)) streak += 1;
-      else if (i > 0) break;
+      else if (i > 0 && valeNoDia(activeHabit, iso)) break;
     }
 
     return {
@@ -467,6 +470,40 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
 
   // Cabeçalho da base v6 (aprovada em 19/12/2026): data e resumo real do dia
   const dataHoje = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()).replace(/^./, (c) => c.toUpperCase());
+
+  // 'Geral' é o que fica gravado quando ninguém escolhe categoria
+  const temCategoria = (h) => Boolean(h.category) && (h.category !== 'Geral' || tags.some((t) => t.name === 'Geral'));
+
+  const opcoes = (h) => (
+    <div className="hb-opcoes">
+      <button
+        type="button"
+        className="del hb-opcoes-btn"
+        aria-label={`Opções de ${h.title}`}
+        title="Opções"
+        aria-haspopup="menu"
+        aria-expanded={menuId === h.id}
+        onClick={() => setMenuId((id) => (id === h.id ? null : h.id))}
+      >
+        <MoreHorizontal size={17} />
+      </button>
+      {menuId === h.id && (
+        <>
+          <div className="hb-menu-fundo" onClick={() => setMenuId(null)} aria-hidden="true" />
+          <div className="hb-menu" role="menu" aria-label={`Opções de ${h.title}`} onKeyDown={(ev) => { if (ev.key === 'Escape') setMenuId(null); }}>
+            <button type="button" role="menuitem" autoFocus onClick={() => { setMenuId(null); abrirEdicao(h); }}><Pencil size={15} aria-hidden="true" />Editar hábito</button>
+            <button type="button" role="menuitem" onClick={() => { setMenuId(null); setSelectedId(h.id); }}><History size={15} aria-hidden="true" />Ver histórico</button>
+            {h.completed && trackOf(h) !== 'done' && (
+              <button type="button" role="menuitem" onClick={() => { setMenuId(null); zerar(h.id); }}><RotateCcw size={15} aria-hidden="true" />Zerar progresso de hoje</button>
+            )}
+            <button type="button" role="menuitem" onClick={() => { setMenuId(null); setFolgaDe({ habit: h, ate: '' }); }}><CalendarOff size={15} aria-hidden="true" />Tirar folga</button>
+            <hr />
+            <button type="button" role="menuitem" className="perigo" onClick={() => { setMenuId(null); setApagando(h); }}><Trash2 size={15} aria-hidden="true" />Excluir hábito</button>
+          </div>
+        </>
+      )}
+    </div>
+  );
 
   const linha = (h) => {
     const t = trackOf(h);
@@ -502,9 +539,9 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
         <div className="hb-master-tx">
           <div className="t">{h.title}</div>
           <div className="m">
-            {h.category && <span>{h.category}{h.subclassName ? `, ${h.subclassName}` : ''}</span>}
+            {temCategoria(h) && <span>{h.category}{h.subclassName ? `, ${h.subclassName}` : ''}</span>}
             <span>{periodoTexto(h)}</span>
-            <span className={`prio ${prioClass(h.priority)}`}><i aria-hidden="true" />{h.priority || 'Média'}</span>
+            {h.priority && <span className={`prio ${prioClass(h.priority)}`}><i aria-hidden="true" />{h.priority}</span>}
             {t !== 'done' && <span>{h.current || 0} de {h.target} {h.unit}</span>}
           </div>
         </div>
@@ -519,34 +556,7 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
           {!h.completed && t === 'value' && (
             <button type="button" className="rx-btn ghost tiny" onClick={() => { setValor(h); setQuanto(''); }}><Plus size={14} />Somar {h.unit}</button>
           )}
-          <div className="hb-opcoes">
-            <button
-              type="button"
-              className="del hb-opcoes-btn"
-              aria-label={`Opções de ${h.title}`}
-              title="Opções"
-              aria-haspopup="menu"
-              aria-expanded={menuId === h.id}
-              onClick={() => setMenuId((id) => (id === h.id ? null : h.id))}
-            >
-              <MoreHorizontal size={17} />
-            </button>
-            {menuId === h.id && (
-              <>
-                <div className="hb-menu-fundo" onClick={() => setMenuId(null)} aria-hidden="true" />
-                <div className="hb-menu" role="menu" aria-label={`Opções de ${h.title}`} onKeyDown={(ev) => { if (ev.key === 'Escape') setMenuId(null); }}>
-                  <button type="button" role="menuitem" autoFocus onClick={() => { setMenuId(null); abrirEdicao(h); }}><Pencil size={15} aria-hidden="true" />Editar hábito</button>
-                  <button type="button" role="menuitem" onClick={() => { setMenuId(null); setSelectedId(h.id); }}><History size={15} aria-hidden="true" />Ver histórico</button>
-                  {h.completed && t !== 'done' && (
-                    <button type="button" role="menuitem" onClick={() => { setMenuId(null); zerar(h.id); }}><RotateCcw size={15} aria-hidden="true" />Zerar progresso de hoje</button>
-                  )}
-                  <button type="button" role="menuitem" onClick={() => { setMenuId(null); setFolgaDe({ habit: h, ate: '' }); }}><CalendarOff size={15} aria-hidden="true" />Tirar folga</button>
-                  <hr />
-                  <button type="button" role="menuitem" className="perigo" onClick={() => { setMenuId(null); setApagando(h); }}><Trash2 size={15} aria-hidden="true" />Excluir hábito</button>
-                </div>
-              </>
-            )}
-          </div>
+          {opcoes(h)}
         </div>
       </div>
     );
@@ -792,6 +802,12 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
                         <button type="button" className="rx-btn ghost tiny" onClick={() => reativar(h)}>Reativar</button>
                       </li>
                     ))}
+                    {grupos.outroDia.map((h) => (
+                      <li key={h.id}>
+                        <div><b>{h.title}</b><span>{periodoTexto(h)}. Volta {quandoVolta(h, todayIso)}.</span></div>
+                        {opcoes(h)}
+                      </li>
+                    ))}
                     {grupos.minimo.map((h) => (
                       <li key={h.id}>
                         <div><b>{h.title}</b><span>Pausado hoje pelo dia mínimo. Volta amanhã.</span></div>
@@ -804,7 +820,7 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
           </div>
 
           {/* Coluna direita: detalhes do hábito selecionado */}
-          {total > 0 && <div className="hb-detail-card" style={{ '--hb-c': activeColor }}>
+          {activeHabit && <div className="hb-detail-card" style={{ '--hb-c': activeColor }}>
             {activeHabit && detailData ? (
               <>
                 <div className="hb-detail-head">
@@ -812,7 +828,7 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
                   <div className="hb-detail-title">
                     <h3>{activeHabit.title}</h3>
                     <div className="hb-detail-meta">
-                      {activeHabit.category && (
+                      {temCategoria(activeHabit) && (
                         <span className="hb-detail-cat">
                           <Tag size={12} />
                           {activeHabit.category}{activeHabit.subclassName ? ` · ${activeHabit.subclassName}` : ''}
@@ -1038,10 +1054,10 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
               ) : <span className="rx-sub" style={{ fontSize: 13 }}>{periodoTexto(editingHabit)}. Para mudar esse tipo de frequência, crie o hábito de novo.</span>}
             </div>
             <div className="es-field">
-              <span className="lbl">Prioridade</span>
+              <span className="lbl">Prioridade (opcional)</span>
               <div className="es-chips" role="group" aria-label="Prioridade">
                 {PRIORIDADES.map((pr) => (
-                  <button key={pr} type="button" className="es-chip" aria-pressed={editingHabit.priority === pr} onClick={() => setEditingHabit({ ...editingHabit, priority: pr })}>{pr}</button>
+                  <button key={pr} type="button" className="es-chip" aria-pressed={editingHabit.priority === pr} onClick={() => setEditingHabit({ ...editingHabit, priority: editingHabit.priority === pr ? '' : pr })}>{pr}</button>
                 ))}
               </div>
             </div>
@@ -1069,16 +1085,18 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
               />
             </div>
             <div className="es-field">
-              <label htmlFor="hb-ed-fim">Termina em (opcional)</label>
-              <input id="hb-ed-fim" type="date" className="es-input" value={editingHabit.terminaEm || ''} onChange={(e) => setEditingHabit({ ...editingHabit, terminaEm: e.target.value })} />
-              <span className="rx-sub" style={{ fontSize: 13 }}>Depois dessa data ele sai de hoje e fica em "Fora de hoje", com todo o histórico.</span>
+              <button type="button" role="switch" aria-checked={Boolean(editingHabit.terminaEm)} className="pm-linha hb-ed-fim" onClick={() => setEditingHabit({ ...editingHabit, terminaEm: editingHabit.terminaEm ? '' : somaDias(todayIso, 30) })}>
+                <span><b>Terminar em uma data</b><small>Depois dela, o hábito sai de hoje e guarda o histórico.</small></span>
+                <i className="pm-chave" aria-hidden="true" />
+              </button>
+              {editingHabit.terminaEm && <input type="date" className="es-input" aria-label="Termina em" required value={editingHabit.terminaEm} onChange={(e) => e.target.value && setEditingHabit({ ...editingHabit, terminaEm: e.target.value })} />}
             </div>
             {tags.length > 0 && (
               <div className="es-field">
                 <GlassSelect
                   label="Categoria"
                   className="hb-glass-select"
-                  value={editingHabit.category || SEM_CATEGORIA}
+                  value={temCategoria(editingHabit) ? editingHabit.category : SEM_CATEGORIA}
                   onValueChange={(v) => setEditingHabit({ ...editingHabit, category: !v || v === SEM_CATEGORIA ? '' : v })}
                   options={[{ value: SEM_CATEGORIA, label: 'Sem categoria' }, ...tags.map((t) => ({ value: t.name, label: t.name }))]}
                 />
