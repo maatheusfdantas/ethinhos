@@ -4,6 +4,7 @@ import { Check, HeartHandshake, Pencil, Phone, Plus, Trash2, X } from 'lucide-re
 import { useFecharComEsc } from '../../hooks/useFecharComEsc';
 import '../../styles/espacos.css';
 import '../../styles/telas.css';
+import '../../styles/estilo-maus.css';
 
 /** Sugestões do formulário (as mesmas do módulo antigo; o texto de impacto com percentuais não aparece mais). */
 // Sugestões de um toque. Automutilação saiu daqui (J06, 20/12/2026): é tema clínico, não um "mau hábito" a sugerir.
@@ -48,6 +49,22 @@ const dias1 = (n) => (n === 1 ? '1 dia' : `${n} dias`);
 export function textoMarco(m) {
   if (!m.falta) return `Marco atual: ${m.atual}.`;
   return `Marco atual: ${m.atual}. Próximo: ${dias1(m.proximo)} (${m.falta === 1 ? 'falta' : 'faltam'} ${dias1(m.falta)}).`;
+}
+
+/** O caminho inteiro, em trechos entre um marco e o outro: feito, em andamento (com a parte já andada) ou por vir. */
+const CURTO = { 1: '24 h', 3: '3 dias', 7: '1 semana', 14: '2 semanas', 30: '1 mês', 90: '90 dias', 180: '6 meses', 365: '1 ano', 730: '2 anos' };
+export function trechos(dias) {
+  return MARCOS.slice(1).map(([fim], i) => {
+    const ini = MARCOS[i][0];
+    return { fim, nome: CURTO[fim], pct: Math.round(Math.max(0, Math.min(1, (dias - ini) / (fim - ini))) * 100), atual: dias >= ini && dias < fim };
+  });
+}
+function Caminho({ dias }) {
+  return (
+    <ol className="mh-caminho" aria-hidden="true">
+      {trechos(dias).map((x) => <li key={x.fim} className={x.pct === 100 ? 'feito' : x.atual ? 'atual' : ''}><i><s style={{ width: `${x.pct}%` }} /></i><span>{x.nome}</span></li>)}
+    </ol>
+  );
 }
 
 const formVazio = () => ({ title: '', category: '', reason: '', costValue: '', costPeriod: 'none' });
@@ -185,11 +202,13 @@ export function MausHabitosTab({ user, showToast }) {
   );
 
   return (
-    <div className="es mh">
+    <div className="es mh mh-tela">
       <div className="es-head">
         <div><h1>Maus hábitos</h1></div>
         <div className="acts">
           <BotaoVidro type="button" onClick={() => setNovo(formVazio())}><Plus size={16} />Novo acompanhamento</BotaoVidro>
+          {/* no celular o cartão de apoio fica depois da lista: este atalho deixa a ajuda no topo */}
+          <button type="button" className="rx-btn ghost mh-atalho" onClick={() => setSos('resp')}>Está difícil agora</button>
         </div>
       </div>
       <div className="es-grid">
@@ -202,7 +221,7 @@ export function MausHabitosTab({ user, showToast }) {
             const gasto = t.dias * (Number(h.cost_per_day) || 0);
             const rel = h.relapses || [];
             return (
-              <article className="es-card" key={h.id} data-testid="mau-habito">
+              <article className="es-card mh-item" key={h.id} data-testid="mau-habito">
                 {editando?.id === h.id ? (
                   <form onSubmit={salvarNome} style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 8 }}>
                     <input
@@ -222,10 +241,10 @@ export function MausHabitosTab({ user, showToast }) {
                       <span>{h.title}</span>
                       <button
                         type="button"
-                        className="rx-link"
+                        className="rx-link mh-editar"
                         aria-label={`Editar nome de ${h.title}`}
                         onClick={() => setEditando({ id: h.id, title: h.title })}
-                        style={{ fontSize: 12.5, display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                       
                       >
                         <Pencil size={13} />
                         <span>Editar nome</span>
@@ -235,10 +254,10 @@ export function MausHabitosTab({ user, showToast }) {
                   </h2>
                 )}
                 <div className="mh-count" aria-label={`${t.dias} dias, ${t.horas} horas e ${t.minutos} minutos sem recaída`}>
-                  <b>{t.dias}<span>{t.dias === 1 ? 'dia' : 'dias'}</span></b><b>{t.horas}<span>h</span></b><b>{t.minutos}<span>min</span></b>
+                  <b className="d">{t.dias}</b><div><b>{t.dias === 1 ? 'dia' : 'dias'}</b><small>{t.horas} h e {t.minutos} min</small></div>
                 </div>
-                <div className="rx-meter" style={{ maxWidth: 'none', marginTop: 10 }}><div className={`rx-fill ${m.pct ? '' : 'zero'}`} style={{ width: `${m.pct}%` }} /></div>
-                <p className="rx-sub" style={{ margin: '8px 0 0' }}>{textoMarco(m)}</p>
+                <Caminho dias={t.dias} />
+                <p className="rx-sub mh-marco">{textoMarco(m)}</p>
                 {h.motivational_reason && <p className="mh-why">{h.motivational_reason}</p>}
                 <div className="mh-facts">
                   <span>Recorde <b>{Math.max(h.best_streak_days || 0, t.dias)} dias</b></span>
@@ -266,12 +285,13 @@ export function MausHabitosTab({ user, showToast }) {
             <div className="tl-big" style={{ marginTop: 12 }}>{maior}<small> {maior === 1 ? 'dia' : 'dias'}</small></div>
             {economia > 0 && <p className="rx-sub" style={{ marginTop: 10 }}>{reais(economia)} que deixaram de ser gastos, pelo custo que você informou.</p>}
           </section>
-          <section>
+          <section className="mh-apoio">
             <h2>Se estiver difícil agora</h2>
-            <button type="button" className="rx-link" style={{ marginTop: 8, paddingLeft: 0 }} onClick={() => setSos('resp')}>Exercícios para passar o impulso</button>
+            <p className="rx-sub">Respiração, cinco sentidos, onda de 15 minutos e água fria.</p>
+            <button type="button" className="rx-btn" onClick={() => setSos('resp')}>Exercícios para passar o impulso</button>
             {apoio}
           </section>
-          <section><h2>Lembrete</h2><p className="rx-sub">“A vitória sobre si mesmo é a maior de todas as conquistas.” Platão</p></section>
+          <section className="mh-lembrete"><h2>Lembrete</h2><p className="rx-sub">“A vitória sobre si mesmo é a maior de todas as conquistas.” Platão</p></section>
         </aside>
       </div>
 
