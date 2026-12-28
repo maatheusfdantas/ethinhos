@@ -317,7 +317,7 @@ export function ProfileAccountSections({ user, setUser, health, setHealth, showT
 
       <section id="ps-seguranca" className="ps-card" aria-labelledby="psSeg">
         <h3 id="psSeg">Segurança e preferências</h3>
-        <p className="ps-muted">Troque a senha quando quiser. Idioma, menu e módulos visíveis ficam logo abaixo.</p>
+        <p className="ps-muted">Troque a senha quando quiser. Fuso horário, menu e módulos visíveis ficam logo abaixo.</p>
         <button type="button" className="ps-btn ghost" onClick={onOpenSettings}>Trocar senha</button>
       </section>
 

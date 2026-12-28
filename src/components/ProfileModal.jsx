@@ -23,7 +23,6 @@ export function ProfileModal({ isOpen, onClose, user, onUpdateUser, onLogout, he
   const fileInputRef = useRef(null);
 
   // Preferências
-  const [language, setLanguage] = useState(user?.language || 'Portuguese');
   const [timezone, setTimezone] = useState(user?.timezone || 'UTC-3');
   const [emailNotifications, setEmailNotifications] = useState(user?.emailNotifications !== false);
 
@@ -116,7 +115,6 @@ export function ProfileModal({ isOpen, onClose, user, onUpdateUser, onLogout, he
       avatar: initials,
       avatarUrl,
       weight: numericWeightKg,
-      language,
       timezone,
       emailNotifications,
       pagePreferences
@@ -378,13 +376,6 @@ export function ProfileModal({ isOpen, onClose, user, onUpdateUser, onLogout, he
         <section className="pm-sec">
           <h3>Preferências</h3>
           <div className="pm-campos">
-            <label className="pm-campo">Idioma
-              <select className="es-input" value={language} onChange={(e) => setLanguage(e.target.value)}>
-                <option value="Portuguese">Português</option>
-                <option value="English">English</option>
-                <option value="Español">Español</option>
-              </select>
-            </label>
             <label className="pm-campo">Fuso horário
               <select className="es-input" value={timezone} onChange={(e) => setTimezone(e.target.value)}>
                 <option value="UTC-3">UTC-3 (Brasília)</option>
