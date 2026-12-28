@@ -5,7 +5,10 @@
 //   npm run scope:allow-delete -- <arquivo> --aprovado-por "..."
 //   npm run scope:allow-large-removal -- <arquivo> --aprovado-por "..."
 //   npm run scope:show
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+// allow-delete e allow-large-removal também gravam .agent-approvals/<branch>.json, que vai no commit: é por ele que o GitHub reconhece a aprovação.
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { APPROVALS_DIR, approvalsFile } from './agent-guard.mjs';
 
 const FILE = '.agent-scope.json';
 const [cmd, ...rest] = process.argv.slice(2);
@@ -21,6 +24,26 @@ const approval = () => {
   return a;
 };
 
+const git = (...a) => execFileSync('git', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+/** Grava a aprovação que vai junto com o código: arquivo exato e, na remoção grande, o número de linhas que o usuário viu. */
+function registrar(tipo, arquivo, aprovadoPor) {
+  need(!/[*?]/.test(arquivo), 'Informe um arquivo exato, sem curinga: cada aprovação vale para um arquivo.');
+  const base = git('merge-base', 'origin/main', 'HEAD');
+  let linhas;
+  if (tipo === 'large-removal') {
+    linhas = Number(git('diff', '--numstat', base, '--', arquivo).split('\t')[1]) || 0;
+    need(linhas > 0, `Nenhuma linha removida em ${arquivo}. Faça a mudança, mostre ao usuário e registre depois.`);
+  } else {
+    try { git('cat-file', '-e', `${base}:${arquivo}`); } catch { need(false, `${arquivo} não existe em origin/main.`); }
+  }
+  const branch = git('rev-parse', '--abbrev-ref', 'HEAD'); const file = approvalsFile(branch);
+  const atual = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : { branch, aprovacoes: [] };
+  atual.aprovacoes = [...atual.aprovacoes.filter((a) => !(a.tipo === tipo && a.arquivo === arquivo)), { tipo, arquivo, ...(linhas ? { linhas } : {}), aprovadoPor, em: new Date().toISOString() }];
+  mkdirSync(APPROVALS_DIR, { recursive: true });
+  writeFileSync(file, JSON.stringify(atual, null, 2) + '\n');
+  console.log(`Aprovação para o GitHub em ${file}${linhas ? ` (até ${linhas} linhas)` : ''}. Inclua esse arquivo no commit.`);
+}
+
 if (cmd === 'init') {
   const [task, ...globs] = positional();
   need(task && globs.length, 'Uso: scope:init -- "<tarefa>" <arquivo|glob>... [--criterio "..."]');
@@ -31,6 +54,7 @@ if (cmd === 'init') {
   const s = load(); need(s, 'Sem escopo. Rode scope:init primeiro.');
   const [target] = positional(); need(target, 'Informe o arquivo ou glob.');
   const by = approval();
+  if (cmd !== 'add') registrar(cmd.replace('allow-', ''), target, by);
   const key = { add: 'allowed', 'allow-delete': 'allowDelete', 'allow-large-removal': 'allowLargeRemoval' }[cmd];
   s[key] = [...new Set([...(s[key] || []), target])];
   s.approvals.push({ at: new Date().toISOString(), action: cmd, target, by });
