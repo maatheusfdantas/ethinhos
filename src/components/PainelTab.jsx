@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -631,7 +631,7 @@ export function PainelTab({
       {
         id: 'habitos',
         tag: 'Ritmo de hábitos',
-        title: total > 0 ? `${doneCount} de ${total} concluídos hoje (${taskPct}%)` : 'Pronto para o primeiro hábito',
+        title: total > 0 ? `${doneCount} de ${total} ${total === 1 ? 'concluído' : 'concluídos'} hoje (${taskPct}%)` : 'Pronto para o primeiro hábito',
         detail: pending[0] ? `Próximo: ${pending[0].title}` : total > 0 ? 'Todos os hábitos de hoje estão em dia.' : 'Use o Dock abaixo para criar.',
         cor: 'var(--rx-m-habitos)',
         Icon: CheckCircle2
@@ -699,6 +699,9 @@ export function PainelTab({
 
   // ---------- Base v6: céu, linha do agora, anéis e destaques (aprovada em 19/12/2026) ----------
   const temaClaro = useTemaClaro();
+  // Dia livre: o horizonte do céu termina junto com o herói, medido na tela, para não passar atrás dos números.
+  const heroiRef = useRef(null);
+  const [horizonte, setHorizonte] = useState(null);
   const periodoCeu = periodoDaAtmosfera(atmoOverride, hr);
 
   // Linha do agora: compromissos e treinos de hoje com horário (hábitos não têm hora marcada)
@@ -719,6 +722,31 @@ export function PainelTab({
   // Dia sem compromissos nem treinos: uma linha curta no lugar do cartão "A seguir" e da linha do céu
   // (decisão do usuário em 20/12/2026: "Linha curta, sem céu").
   const agendaVazia = todayEvents.length === 0 && todayWorkouts.length === 0;
+  const diaLivre = agendaVazia && !essencial;
+  useLayoutEffect(() => {
+    const heroi = heroiRef.current;
+    if (!diaLivre || !heroi) {
+      setHorizonte(null);
+      return undefined;
+    }
+    const medir = () => {
+      // Soma as posições até o elemento que segura o céu. A animação de entrada da tela cria um
+      // apoio temporário (position: static com transform), que não conta.
+      let fim = heroi.offsetHeight;
+      for (let el = heroi; el; el = el.offsetParent) {
+        if (el !== heroi && window.getComputedStyle(el).position !== 'static') break;
+        fim += el.offsetTop;
+      }
+      setHorizonte(fim > 0 ? fim + 24 : null);
+    };
+    medir();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(medir);
+    ro.observe(heroi);
+    return () => ro.disconnect();
+  }, [diaLivre]);
+  // Com poucos hábitos, a semana vai para baixo da lista e as duas colunas ficam equilibradas.
+  const semanaNaLista = diaLivre && total <= 3;
   const qtdTreinosLinha = eventosLinha.length - timed.length;
   const rotuloLinha = eventosLinha.length
     ? `Linha do dia com ${[timed.length && `${timed.length} ${timed.length === 1 ? 'compromisso' : 'compromissos'}`, qtdTreinosLinha && `${qtdTreinosLinha} ${qtdTreinosLinha === 1 ? 'treino' : 'treinos'}`].filter(Boolean).join(' e ')}`
@@ -733,6 +761,13 @@ export function PainelTab({
       : faltam.length
         ? `Ainda hoje: ${faltam.join(' e ')}.`
         : 'Tudo feito por hoje.';
+
+  const semFazer = total > 0 && doneCount === 0;
+  const ledeInicio = semFazer
+    ? `${total} ${total === 1 ? 'hábito' : 'hábitos'} para hoje`
+    : `${doneCount} de ${total} ${total === 1 ? 'hábito' : 'hábitos'}`;
+  // Nota que vem só do sono: dizer de onde sai, para não parecer erro ao lado de tudo zerado.
+  const soSono = sleepLogged && doneCount === 0 && waterGlasses === 0 && focoMin === 0;
 
   // Foco nos últimos 7 dias (dados reais do Foco)
   const focoDias = (() => {
@@ -899,9 +934,158 @@ export function PainelTab({
   const EnvoltorioMais = essencial ? 'div' : React.Fragment;
   const envoltorioProps = essencial ? { id: 'ess-mais-conteudo', className: 'ess-mais-conteudo', 'data-testid': 'ess-mais-conteudo' } : {};
 
+  // ---------- Os dois cartões do dia: anéis e hábitos (no dia livre, os hábitos vêm primeiro) ----------
+  const semana = (
+    <>
+      <button type="button" className="v6-week" data-testid="widget-weekly" onClick={() => onSwitchTab?.('telemetry')} aria-label={`Vitalidade dos últimos 7 dias. Melhor dia: ${bestDay.value > 0 ? `${WEEK_LONG[WEEK_SHORT.indexOf(bestDay.label)]}, ${bestDay.value}%` : 'sem registro'}. Abrir Progresso`}>
+        {weeklySeries.map((d) => (
+          <span key={d.iso} className={`v6-wk${d.isToday ? ' today' : ''}`} title={`${d.label}: ${d.value}%`}>
+            <small>{d.isToday ? 'hoje' : d.label}</small>
+            <AnelUnico valor={d.value} />
+          </span>
+        ))}
+      </button>
+      <div className="v6-week-f">
+        <span>Melhor dia: <b>{bestDay.value > 0 ? `${WEEK_LONG[WEEK_SHORT.indexOf(bestDay.label)]} · ${bestDay.value}%` : 'ainda sem registro'}</b></span>
+        <button type="button" className="v6-link" onClick={() => onSwitchTab?.('telemetry')}>Progresso<ChevronRight size={13} aria-hidden="true" /></button>
+      </div>
+    </>
+  );
+  // ANÉIS: hábitos, água e foco de hoje, e a vitalidade da semana
+  const cartaoAneis = (
+    <article key="aneis" className="v6-glass v6-card v6-ringcard v6-lit v6-in" style={{ '--d': '280ms' }} data-testid="widget-vitality" aria-labelledby="v6-aneis-t">
+      <div className="v6-c-h">
+        <h2 className="v6-c-t" id="v6-aneis-t">Anéis</h2>
+        <span className="v6-sub">Hoje</span>
+        <span className="v6-end">
+          <span className="v6-vit num" title={`Vitalidade ${vitality} de 100: ${vitalityLabel} (modo ${MODE_PRESETS[mode]?.label || 'Padrão'})`}>Vitalidade <b>{vitality}</b>{soSono && <small>só pelo sono</small>}</span>
+        </span>
+      </div>
+      <div className="v6-rings-row">
+        <Aneis valores={[taskPct, waterPct, focusPct]} rotulo={ringsLabel} tamanho={diaLivre ? 196 : 248} espessura={diaLivre ? 20 : 25} folga={4} className="v6-rings-main" />
+        <div className="v6-legend">
+          <div style={{ '--a': 'var(--v6-rg-hab-a)', '--b': 'var(--v6-rg-hab-b)' }}>
+            <div className="v6-lg-k"><i aria-hidden="true" />Hábitos</div>
+            <div className="v6-lg-v num">{doneCount}<small>de {total}</small></div>
+          </div>
+          <div style={{ '--a': 'var(--v6-rg-agua-a)', '--b': 'var(--v6-rg-agua-b)' }}>
+            <div className="v6-lg-k"><i aria-hidden="true" />Água</div>
+            <div className="v6-lg-v num">{waterGlasses ? litersTxt : 0}<small>de {targetLitersTxt}{nbsp}L</small></div>
+            {diaLivre && <button type="button" className="v6-ib v6-lg-b" aria-label="Somar um copo de água" title="Somar um copo de água" onClick={() => addWater(1)}><Plus size={17} aria-hidden="true" /></button>}
+          </div>
+          <div style={{ '--a': 'var(--v6-rg-foco-a)', '--b': 'var(--v6-rg-foco-b)' }}>
+            <div className="v6-lg-k"><i aria-hidden="true" />Foco</div>
+            <div className="v6-lg-v num">{focoMin}<small>de {focoGoalMin}{nbsp}min</small></div>
+            {diaLivre && <button type="button" className="v6-ib v6-lg-b" aria-label="Abrir o Foco" title="Abrir o Foco" onClick={() => onSwitchTab?.('focus')}><Play size={15} aria-hidden="true" /></button>}
+          </div>
+        </div>
+      </div>
+      {!semanaNaLista && semana}
+    </article>
+  );
+  // HÁBITOS DE HOJE: alterna com a agenda do dia (no Essencial já está no topo)
+  const cartaoHabitos = essencial ? null : (
+    <article key="habitos" className="v6-glass v6-card v6-lit v6-in" style={{ '--d': '330ms' }} data-testid="widget-habits" aria-labelledby="v6-hab-t">
+      <div className="v6-c-h wrap">
+        <h2 className="v6-c-t" id="v6-hab-t">{hojeView === 'habitos' ? 'Hábitos de hoje' : 'Agenda de hoje'}</h2>
+        <span className="v6-sub num">{hojeView === 'habitos' ? (total ? `${doneCount} de ${total}` : '') : agendaHoje.length ? `${agendaHoje.length}` : ''}</span>
+        <span className="v6-end">
+          <GlassTabs
+            aria-label="Hoje"
+            size="sm"
+            value={hojeView}
+            onValueChange={setHojeView}
+            options={[
+              { value: 'habitos', label: 'Hábitos' },
+              { value: 'agenda', label: `Agenda${agendaHoje.length ? ` · ${agendaHoje.length}` : ''}` }
+            ]}
+          />
+          <button
+            type="button"
+            className="v6-ib"
+            aria-label={hojeView === 'habitos' ? 'Abrir Hábitos e rotinas' : 'Abrir a agenda semanal'}
+            title={hojeView === 'habitos' ? 'Abrir Hábitos e rotinas' : 'Abrir a agenda semanal'}
+            onClick={() => onSwitchTab?.(hojeView === 'habitos' ? 'habits' : 'calendar')}
+          >
+            <ArrowUpRight size={17} />
+          </button>
+        </span>
+      </div>
+      {hojeView === 'habitos' ? (
+        total > 0 ? (
+          <div className="v6-list">
+            {habitsShown.map((h) => {
+              const HIcon = getHabitIcon(h.iconName || h.icon_name || 'CheckCircle2');
+              const cat = catOf(h);
+              return (
+                <div key={h.id} className={`v6-row${h.completed ? ' done' : ''}`}>
+                  <IconeRelevo icon={HIcon} {...coresDoHabito(h)} tamanho={34} />
+                  <div className="v6-row-tx">
+                    <div className="v6-r-t">{h.title}</div>
+                    <div className="v6-r-s">{h.completed ? 'Feito hoje' : cat?.name || h.category || 'Hábito'}{h.target > 1 ? ` · ${h.current || 0} de ${h.target}` : ''}</div>
+                  </div>
+                  <button
+                    type="button"
+                    className="v6-check"
+                    aria-pressed={Boolean(h.completed)}
+                    aria-label={`${h.completed ? 'Desmarcar' : 'Concluir'} ${h.title}`}
+                    onClick={() => toggleHabit(h.id)}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8" /></svg>
+                  </button>
+                </div>
+              );
+            })}
+            <div className="v6-list-f">
+              {habits.length > habitsShown.length && (
+                <button type="button" className="v6-link" onClick={() => onSwitchTab?.('habits')}>Ver todos os {habits.length}<ChevronRight size={13} aria-hidden="true" /></button>
+              )}
+              <button type="button" className="v6-link" onClick={() => onOpenAdd?.('habit')}><Plus size={14} aria-hidden="true" />Criar hábito</button>
+            </div>
+          </div>
+        ) : (
+          <div className="v6-empty">
+            <span className="v6-tile lg" style={{ '--c': 'var(--v6-c-habitos)' }}><CheckCircle2 size={22} aria-hidden="true" /></span>
+            <div>
+              <b>Criar o primeiro hábito</b>
+              <small>Comece por algo pequeno, como beber um copo de água ao acordar.</small>
+            </div>
+            <GlassButton material="tinted" className="bg-[var(--v6-tint-btn)] text-white" iconPosition="start" icon={<Plus aria-hidden="true" />} onClick={() => onOpenAdd?.('habit')}>Criar hábito</GlassButton>
+          </div>
+        )
+      ) : agendaHoje.length ? (
+        <ol className="rx-spine v6-spine">
+          {agendaHoje.map((e) => (
+              <li key={e.id || `${e.title}-${e.startTime}`} className={e.completed ? 'done' : ''}>
+                <span className="hr num">{e.allDay || !e.startTime ? 'Dia todo' : e.startTime}</span>
+                <span className="tt">{e.title}</span>
+                {e.isWorkout && <span className="lc">Treino · {e.exercicios}{nbsp}{e.exercicios === 1 ? 'exercício' : 'exercícios'}</span>}
+                {e.location && <span className="lc">{e.location}</span>}
+              </li>
+            ))}
+        </ol>
+      ) : (
+        <div className="v6-empty">
+          <span className="v6-tile lg" style={{ '--c': 'var(--v6-c-agenda)' }}><CalendarDays size={22} aria-hidden="true" /></span>
+          <div>
+            <b>Agenda livre hoje</b>
+            <small>Marque um compromisso e ele entra na linha do agora.</small>
+          </div>
+          <GlassButton material="tinted" className="bg-[var(--v6-tint-btn)] text-white" iconPosition="start" icon={<Plus aria-hidden="true" />} onClick={() => onOpenAdd?.('event')}>Novo evento</GlassButton>
+        </div>
+      )}
+      {semanaNaLista && (
+        <section className="v6-sem-bloco" aria-labelledby="v6-sem-t">
+          <h3 id="v6-sem-t">Últimos 7 dias</h3>
+          {semana}
+        </section>
+      )}
+    </article>
+  );
+
   return (
-    <div className={`pn-bento-root pv6${essencial ? ' ess' : ''}`} data-atmo={activeAtmo} data-mode={modoAtual}>
-      <Ceu periodo={periodoCeu} claro={temaClaro} />
+    <div className={`pn-bento-root pv6${essencial ? ' ess' : ''}${diaLivre ? ' livre' : ''}`} data-atmo={activeAtmo} data-mode={modoAtual}>
+      <Ceu periodo={periodoCeu} claro={temaClaro} horizonte={diaLivre ? horizonte : null} />
 
       {essencial && (
         <EssencialHoje
@@ -928,12 +1112,12 @@ export function PainelTab({
 
       {/* Herói direto no céu: data, saudação e o resumo do dia */}
       {!essencial && (
-      <div className="v6-hero">
+      <div className="v6-hero" ref={heroiRef}>
         <div className="v6-hero-tx">
           <div className="v6-date v6-in">{dateCap}</div>
           <h1 className="v6-h-large v6-in" style={{ '--d': '60ms' }}>{greet}{firstName ? `, ${firstName}` : ''}</h1>
           <p className="v6-lede v6-in" style={{ '--d': '120ms' }}>
-            {total > 0 && <b>{doneCount} de {total} {total === 1 ? 'hábito' : 'hábitos'}</b>}{total > 0 ? ' feitos. ' : ''}{ledeResto}
+            {total > 0 && <b>{ledeInicio}</b>}{total === 0 ? '' : semFazer ? '. ' : total === 1 ? ' feito. ' : ' feitos. '}{semFazer ? `Comece por ${faltam[0]}.` : ledeResto}
           </p>
           {agendaVazia && (
             <p className="v6-agenda-livre v6-in" style={{ '--d': '140ms' }} data-testid="pn-agenda-livre">
@@ -1048,140 +1232,7 @@ export function PainelTab({
       )}
 
       <div className="v6-grid v6-grid-main">
-        {/* ANÉIS: hábitos, água e foco de hoje, e a vitalidade da semana */}
-        <article className="v6-glass v6-card v6-ringcard v6-lit v6-in" style={{ '--d': '280ms' }} data-testid="widget-vitality" aria-labelledby="v6-aneis-t">
-          <div className="v6-c-h">
-            <h2 className="v6-c-t" id="v6-aneis-t">Anéis</h2>
-            <span className="v6-sub">Hoje</span>
-            <span className="v6-end">
-              <span className="v6-vit num" title={`Vitalidade ${vitality} de 100: ${vitalityLabel} (modo ${MODE_PRESETS[mode]?.label || 'Padrão'})`}>Vitalidade <b>{vitality}</b></span>
-            </span>
-          </div>
-          <div className="v6-rings-row">
-            <Aneis valores={[taskPct, waterPct, focusPct]} rotulo={ringsLabel} tamanho={248} espessura={25} folga={4} className="v6-rings-main" />
-            <div className="v6-legend">
-              <div style={{ '--a': 'var(--v6-rg-hab-a)', '--b': 'var(--v6-rg-hab-b)' }}>
-                <div className="v6-lg-k"><i aria-hidden="true" />Hábitos</div>
-                <div className="v6-lg-v num">{doneCount}<small>de {total}</small></div>
-              </div>
-              <div style={{ '--a': 'var(--v6-rg-agua-a)', '--b': 'var(--v6-rg-agua-b)' }}>
-                <div className="v6-lg-k"><i aria-hidden="true" />Água</div>
-                <div className="v6-lg-v num">{litersTxt}<small>de {targetLitersTxt}{nbsp}L</small></div>
-              </div>
-              <div style={{ '--a': 'var(--v6-rg-foco-a)', '--b': 'var(--v6-rg-foco-b)' }}>
-                <div className="v6-lg-k"><i aria-hidden="true" />Foco</div>
-                <div className="v6-lg-v num">{focoMin}<small>de {focoGoalMin}{nbsp}min</small></div>
-              </div>
-            </div>
-          </div>
-          <button type="button" className="v6-week" data-testid="widget-weekly" onClick={() => onSwitchTab?.('telemetry')} aria-label={`Vitalidade dos últimos 7 dias. Melhor dia: ${bestDay.value > 0 ? `${WEEK_LONG[WEEK_SHORT.indexOf(bestDay.label)]}, ${bestDay.value}%` : 'sem registro'}. Abrir Progresso`}>
-            {weeklySeries.map((d) => (
-              <span key={d.iso} className={`v6-wk${d.isToday ? ' today' : ''}`} title={`${d.label}: ${d.value}%`}>
-                <small>{d.isToday ? 'hoje' : d.label}</small>
-                <AnelUnico valor={d.value} />
-              </span>
-            ))}
-          </button>
-          <div className="v6-week-f">
-            <span>Melhor dia: <b>{bestDay.value > 0 ? `${WEEK_LONG[WEEK_SHORT.indexOf(bestDay.label)]} · ${bestDay.value}%` : 'ainda sem registro'}</b></span>
-            <button type="button" className="v6-link" onClick={() => onSwitchTab?.('telemetry')}>Progresso<ChevronRight size={13} aria-hidden="true" /></button>
-          </div>
-        </article>
-
-        {/* HÁBITOS DE HOJE · alterna com a agenda do dia (no Essencial já está no topo) */}
-        {!essencial && (
-        <article className="v6-glass v6-card v6-lit v6-in" style={{ '--d': '330ms' }} data-testid="widget-habits" aria-labelledby="v6-hab-t">
-          <div className="v6-c-h wrap">
-            <h2 className="v6-c-t" id="v6-hab-t">{hojeView === 'habitos' ? 'Hábitos de hoje' : 'Agenda de hoje'}</h2>
-            <span className="v6-sub num">{hojeView === 'habitos' ? (total ? `${doneCount} de ${total}` : '') : agendaHoje.length ? `${agendaHoje.length}` : ''}</span>
-            <span className="v6-end">
-              <GlassTabs
-                aria-label="Hoje"
-                size="sm"
-                value={hojeView}
-                onValueChange={setHojeView}
-                options={[
-                  { value: 'habitos', label: 'Hábitos' },
-                  { value: 'agenda', label: `Agenda${agendaHoje.length ? ` · ${agendaHoje.length}` : ''}` }
-                ]}
-              />
-              <button
-                type="button"
-                className="v6-ib"
-                aria-label={hojeView === 'habitos' ? 'Abrir Hábitos e rotinas' : 'Abrir a agenda semanal'}
-                title={hojeView === 'habitos' ? 'Abrir Hábitos e rotinas' : 'Abrir a agenda semanal'}
-                onClick={() => onSwitchTab?.(hojeView === 'habitos' ? 'habits' : 'calendar')}
-              >
-                <ArrowUpRight size={17} />
-              </button>
-            </span>
-          </div>
-
-          {hojeView === 'habitos' ? (
-            total > 0 ? (
-              <div className="v6-list">
-                {habitsShown.map((h) => {
-                  const HIcon = getHabitIcon(h.iconName || h.icon_name || 'CheckCircle2');
-                  const cat = catOf(h);
-                  return (
-                    <div key={h.id} className={`v6-row${h.completed ? ' done' : ''}`}>
-                      <IconeRelevo icon={HIcon} {...coresDoHabito(h)} tamanho={34} />
-                      <div className="v6-row-tx">
-                        <div className="v6-r-t">{h.title}</div>
-                        <div className="v6-r-s">{h.completed ? 'Feito hoje' : cat?.name || h.category || 'Hábito'}{h.target > 1 ? ` · ${h.current || 0} de ${h.target}` : ''}</div>
-                      </div>
-                      <button
-                        type="button"
-                        className="v6-check"
-                        aria-pressed={Boolean(h.completed)}
-                        aria-label={`${h.completed ? 'Desmarcar' : 'Concluir'} ${h.title}`}
-                        onClick={() => toggleHabit(h.id)}
-                      >
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8" /></svg>
-                      </button>
-                    </div>
-                  );
-                })}
-                <div className="v6-list-f">
-                  {habits.length > habitsShown.length && (
-                    <button type="button" className="v6-link" onClick={() => onSwitchTab?.('habits')}>Ver todos os {habits.length}<ChevronRight size={13} aria-hidden="true" /></button>
-                  )}
-                  <button type="button" className="v6-link" onClick={() => onOpenAdd?.('habit')}><Plus size={14} aria-hidden="true" />Criar hábito</button>
-                </div>
-              </div>
-            ) : (
-              <div className="v6-empty">
-                <span className="v6-tile lg" style={{ '--c': 'var(--v6-c-habitos)' }}><CheckCircle2 size={22} aria-hidden="true" /></span>
-                <div>
-                  <b>Criar o primeiro hábito</b>
-                  <small>Comece por algo pequeno, como beber um copo de água ao acordar.</small>
-                </div>
-                <GlassButton material="tinted" className="bg-[var(--v6-tint-btn)] text-white" iconPosition="start" icon={<Plus aria-hidden="true" />} onClick={() => onOpenAdd?.('habit')}>Criar hábito</GlassButton>
-              </div>
-            )
-          ) : agendaHoje.length ? (
-            <ol className="rx-spine v6-spine">
-              {agendaHoje.map((e) => (
-                  <li key={e.id || `${e.title}-${e.startTime}`} className={e.completed ? 'done' : ''}>
-                    <span className="hr num">{e.allDay || !e.startTime ? 'Dia todo' : e.startTime}</span>
-                    <span className="tt">{e.title}</span>
-                    {e.isWorkout && <span className="lc">Treino · {e.exercicios}{nbsp}{e.exercicios === 1 ? 'exercício' : 'exercícios'}</span>}
-                    {e.location && <span className="lc">{e.location}</span>}
-                  </li>
-                ))}
-            </ol>
-          ) : (
-            <div className="v6-empty">
-              <span className="v6-tile lg" style={{ '--c': 'var(--v6-c-agenda)' }}><CalendarDays size={22} aria-hidden="true" /></span>
-              <div>
-                <b>Agenda livre hoje</b>
-                <small>Marque um compromisso e ele entra na linha do agora.</small>
-              </div>
-              <GlassButton material="tinted" className="bg-[var(--v6-tint-btn)] text-white" iconPosition="start" icon={<Plus aria-hidden="true" />} onClick={() => onOpenAdd?.('event')}>Novo evento</GlassButton>
-            </div>
-          )}
-        </article>
-        )}
+        {diaLivre ? [cartaoHabitos, cartaoAneis] : [cartaoAneis, cartaoHabitos]}
       </div>
 
       {/* DESTAQUES: água e sono sempre; treino, foco e humor pelo modo ou por Personalizar */}
