@@ -79,9 +79,20 @@ describe('Confirmação de exclusão', () => {
 describe('Configurações', () => {
   it('mantém os campos, a senha, a posição do menu, a cópia dos dados e a exclusão', () => {
     render(<ProfileModal isOpen onClose={vi.fn()} user={{ id: 'u1', name: 'Ana Lima', username: 'ana', email: 'ana@exemplo.com' }} setUser={vi.fn()} showToast={vi.fn()} />);
-    for (const n of ['Nome completo', 'E-mail', 'Idioma', 'Fuso horário', 'Tema']) expect(screen.getByLabelText(n)).toBeInTheDocument();
+    for (const n of ['Nome completo', 'E-mail', 'Idioma', 'Fuso horário']) expect(screen.getByLabelText(n)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Salvar alterações' })).toBeInTheDocument();
     for (const t of ['Alterar senha', 'Posição do menu', 'Exportar dados', 'Desativar sessão', 'Excluir conta permanentemente']) expect(screen.getByText(t)).toBeInTheDocument();
+  });
+});
+
+describe('Seletor Tema (retirado a pedido do usuário em 28/12/2026: não tinha efeito)', () => {
+  it('não aparece mais, e salvar mantém o valor que já estava guardado', () => {
+    const onUpdateUser = vi.fn();
+    const user = { id: 'u1', name: 'Ana Lima', username: 'ana', email: 'ana@exemplo.com', theme: 'AMOLED' };
+    render(<ProfileModal isOpen onClose={vi.fn()} user={user} onUpdateUser={onUpdateUser} showToast={vi.fn()} />);
+    expect(screen.queryByLabelText('Tema')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar alterações' }));
+    expect(onUpdateUser.mock.calls[0][0].theme).toBe('AMOLED');
   });
 });
 

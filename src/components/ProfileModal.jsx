@@ -25,7 +25,6 @@ export function ProfileModal({ isOpen, onClose, user, onUpdateUser, onLogout, he
   // Preferências
   const [language, setLanguage] = useState(user?.language || 'Portuguese');
   const [timezone, setTimezone] = useState(user?.timezone || 'UTC-3');
-  const [theme, setTheme] = useState(user?.theme || 'Escuro');
   const [emailNotifications, setEmailNotifications] = useState(user?.emailNotifications !== false);
 
   // Estados de Interface e Feedback
@@ -119,7 +118,6 @@ export function ProfileModal({ isOpen, onClose, user, onUpdateUser, onLogout, he
       weight: numericWeightKg,
       language,
       timezone,
-      theme,
       emailNotifications,
       pagePreferences
     };
@@ -379,7 +377,7 @@ export function ProfileModal({ isOpen, onClose, user, onUpdateUser, onLogout, he
         {/* Preferências do sistema */}
         <section className="pm-sec">
           <h3>Preferências</h3>
-          <div className="pm-campos tres">
+          <div className="pm-campos">
             <label className="pm-campo">Idioma
               <select className="es-input" value={language} onChange={(e) => setLanguage(e.target.value)}>
                 <option value="Portuguese">Português</option>
@@ -393,13 +391,6 @@ export function ProfileModal({ isOpen, onClose, user, onUpdateUser, onLogout, he
                 <option value="UTC-4">UTC-4 (Manaus)</option>
                 <option value="UTC+0">UTC+0 (Londres)</option>
                 <option value="UTC-5">UTC-5 (Nova York)</option>
-              </select>
-            </label>
-            <label className="pm-campo">Tema
-              <select className="es-input" value={theme} onChange={(e) => setTheme(e.target.value)}>
-                <option value="Escuro">Escuro (Padrão)</option>
-                <option value="AMOLED">Preto Puro (AMOLED)</option>
-                <option value="Cyberpunk">Cyberpunk Neon</option>
               </select>
             </label>
           </div>
