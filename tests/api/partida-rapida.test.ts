@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Partida do servidor (28/12/2026): cada instância nova fazia 40 idas ao banco antes da primeira resposta
  * (38 ALTER TABLE sempre recusados). Agora confere o esquema numa consulta e só cria o que falta.
