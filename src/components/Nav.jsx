@@ -4,6 +4,7 @@ import { corModulo } from './rx/modulos';
 import { IconeRelevo } from './rx/IconeRelevo';
 import { BotaoFundo } from './rx/FundoDeLuz';
 import { atalhoTexto } from './rx/CaixaComando';
+import { MenuDesktop } from './nav/MenuDesktop';
 import '../styles/espacos.css';
 import { User, LayoutGrid, Calendar, TrendingUp, Plus, Settings, LogOut, ShieldAlert, Timer, Dumbbell, Users, CheckCircle2, ShieldOff, LifeBuoy, Menu, StickyNote, Building2, Ticket, ClipboardList, Utensils, ChevronsLeft, Search } from 'lucide-react';
 
@@ -92,7 +93,24 @@ function initials(user) {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('') || 'E';
 }
 
-export function DesktopSidebar({
+/** Menu do computador. Com `estilo` (trilho, topo ou dock) usa o menu novo; sem ele, a barra lateral anterior. */
+export function DesktopSidebar({ estilo, ...props }) {
+  if (!estilo) return <BarraLateral {...props} />;
+  const { pro = null, proMode = false, user, userPermissions, hasMealPlan = false, onToggleProMode } = props;
+  const inSpace = Boolean(proMode && pro?.status === 'ativo');
+  return (
+    <MenuDesktop
+      {...props}
+      estilo={estilo}
+      inSpace={inSpace}
+      modulos={inSpace ? proModules(pro) : buildModules(user, userPermissions, { hasMealPlan })}
+      marca={<BrandMark size={28} />}
+      contexto={(fechar) => <ContextSwitch pro={pro} proMode={inSpace} onToggleProMode={(v) => { fechar(); onToggleProMode?.(v); }} />}
+    />
+  );
+}
+
+function BarraLateral({
   activeTab,
   setActiveTab,
   isAdmin,

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 
 import { DesktopSidebar, MobileBottomNav, BrandMark } from './components/Nav';
+import { useEstiloMenu } from './components/nav/EscolhaMenu';
 import { EthosDock } from './components/rx/EthosDock';
 import { PainelTab } from './components/PainelTab';
 import { NotesTab } from './components/NotesTab';
@@ -655,6 +656,7 @@ export function App() {
     }
   };
 
+  const estiloMenu = useEstiloMenu();
   const TAB_TITLES = { espacos: 'Espaços', 'pro-visao': 'Meu espaço', 'pro-turmas': 'Turmas e convites', 'pro-pessoas': proInfo?.peopleLabel || 'Pessoas', 'pro-conteudo': proInfo?.model === 'nutri' ? 'Planos alimentares' : 'Fichas e programas', 'pro-agenda': 'Agenda e avisos', 'pro-tarefas': 'Pendências administrativas', alimentacao: 'Alimentação', dashboard: 'Painel principal', habits: 'Hábitos e rotinas', calendar: 'Agenda', workouts: 'Treino', focus: 'Foco', bad_habits: 'Maus hábitos', notes: 'Notas', telemetry: 'Análise de progresso', social: 'Comunidade', profile: 'Perfil' };
   const isAdmin = user?.role === 'admin';
   const [systemModules, setSystemModules] = useState(() => {
@@ -737,8 +739,17 @@ export function App() {
   return (
     <div className="rx-root">
       <FundoDeLuz aba={activeTab} />
-      <div key={`boot-${bootKey}`} className="rx-app">
+      <div key={`boot-${bootKey}`} className="rx-app" data-nav={estiloMenu}>
         <DesktopSidebar
+          estilo={estiloMenu}
+          onNovo={() => setShowAcoes(true)}
+          acoes={(
+            <>
+              <button type="button" className="rx-icon-btn" onClick={() => setShowAcoes(true)} aria-label="Ações rápidas" title="Ações rápidas"><Grip size={19} /></button>
+              <TemaBotao />
+              <PendenciasBell total={pend.data.total} onOpen={() => { setPendOpen(true); pend.refresh(); }} />
+            </>
+          )}
           onOpenComando={proMode ? undefined : () => setComandoAberto(true)}
           activeTab={activeTab}
           setActiveTab={(t) => requestLeave(() => setActiveTab(t))}
