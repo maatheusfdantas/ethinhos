@@ -145,6 +145,14 @@ button.pm-linha[aria-disabled="true"] { cursor: default; }
 :root[data-ui="v6"][data-cor] body.rx-body .rx-dialog:not(.tn *) { border: 0; border-radius: 30px; padding: 26px; box-shadow: inset 0 1px 0 var(--rx-line-2), var(--rx-shadow-pop); }
 :root[data-ui="v6"][data-cor] body.rx-body .rx-dialog:not(.tn *) > h2:first-child { font-size: 1.5rem; font-weight: 600; line-height: 1.15; letter-spacing: -.04em; }
 
+/* editar hábito: título e botões parados, só o meio rola */
+:root[data-ui="v6"][data-cor] body.rx-body .rx-dialog.hb-ed:not(.tn *) { display: flex; flex-direction: column; max-width: 500px; max-height: calc(100dvh - 32px); padding: 0; overflow: clip; }
+:root[data-ui="v6"][data-cor] body.rx-body .rx-dialog.hb-ed > h2 { flex: none; display: flex; align-items: center; justify-content: space-between; margin: 0; padding: 22px 20px 14px 26px; }
+.hb-ed-corpo { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 26px 22px; }
+.hb-ed-corpo .cr-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 4px; max-height: none; overflow: visible; padding: 2px 0; }
+.hb-ed-corpo .cr-icon-opt.relevo { justify-self: center; }
+.hb-ed-pe { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 14px 26px 18px; border-top: 1px solid var(--rx-line); }
+
 /* =================== Ajuda =================== */
 :root[data-ui="v6"][data-cor] body.rx-body .hlp-dialog.hlp-dialog { max-width: 760px; padding: 30px 32px; gap: 26px; border-radius: 32px; }
 :root[data-ui="v6"][data-cor] body.rx-body .hlp-head { padding: 0; border: 0; }

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import React, { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -200,6 +201,22 @@ describe('Fase 5: aba Hábitos', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Fora de hoje (1)' }));
     fireEvent.click(screen.getByRole('button', { name: 'Reativar' }));
     expect(screen.getByRole('button', { name: 'Opções de Meditar' })).toBeTruthy();
+  });
+
+  it('editar hábito: só o meio rola, e salvar fica fora da parte que rola', () => {
+    render(<Harness />);
+    fireEvent.click(screen.getByRole('button', { name: 'Opções de Meditar' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Editar hábito' }));
+    const janela = screen.getByRole('dialog', { name: /Editar hábito/ });
+    const corpo = janela.querySelector('.hb-ed-corpo');
+    const salvar = screen.getByRole('button', { name: 'Salvar alterações' });
+    expect(janela.contains(salvar)).toBe(true);
+    expect(corpo.contains(salvar)).toBe(false);
+    expect(corpo.contains(screen.getByLabelText('Nome do hábito'))).toBe(true);
+    const css = readFileSync('src/styles/estilo-janelas.css', 'utf8');
+    expect(css).toMatch(/\.rx-dialog\.hb-ed[^{]*\{[^}]*max-height: calc\(100dvh/);
+    expect(css).toMatch(/\.hb-ed-corpo \{[^}]*overflow-y: auto/);
+    expect(readFileSync('src/styles/roxo.css', 'utf8')).toMatch(/\.rx-overlay \{[^}]*overflow-y: auto/);
   });
 
   it('com todos fora de hoje, a tela não diz "Nenhum hábito ainda"', () => {

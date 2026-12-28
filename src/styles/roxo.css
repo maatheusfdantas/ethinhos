@@ -308,7 +308,7 @@ body.rx-body {
 .rx-list p { margin: 2px 0 0; font-size: 13.5px; color: var(--rx-ink-2); }
 
 /* ---------- Subclasse (escolha opcional após concluir) ---------- */
-.rx-overlay { position: fixed; inset: 0; z-index: 60; background: rgba(6, 5, 20, .6); display: grid; place-items: center; padding: 16px; }
+.rx-overlay { position: fixed; inset: 0; z-index: 60; background: rgba(6, 5, 20, .6); display: grid; place-items: center; padding: 16px; overflow-y: auto; overscroll-behavior: contain; }
 .rx-dialog { width: 100%; max-width: 420px; background: var(--rx-glass-strong); backdrop-filter: blur(22px) saturate(140%); -webkit-backdrop-filter: blur(22px) saturate(140%); border: 1px solid var(--rx-line); border-radius: 20px; padding: 20px; box-shadow: var(--rx-shadow-pop); color: var(--rx-ink); font-family: var(--rx-font); }
 .rx-dialog h2 { margin: 0; font-size: 19px; font-weight: 640; }
 .rx-dialog p { margin: 6px 0 14px; color: var(--rx-ink-2); font-size: 14px; }
