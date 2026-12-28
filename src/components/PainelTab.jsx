@@ -24,7 +24,7 @@ import {
   X
 } from 'lucide-react';
 import { isEventForDate } from '../services/storage';
-import { withWaterToday } from '../utils/healthDay';
+import { todayLocal, withWaterToday } from '../utils/healthDay';
 import { loadState as loadFoco } from './rx/focoStore';
 import { calculateDailyWaterTarget } from '../utils/biometricsAndAnalytics';
 import { getHabitIcon } from '../utils/habitIcons';
@@ -495,7 +495,7 @@ export function PainelTab({
   const saveSleep = (e) => {
     e.preventDefault();
     const h = sleepHours(bedIn, wakeIn);
-    saveHealth({ ...health, sleep: { ...(health?.sleep || {}), bedTime: bedIn, wakeTime: wakeIn, targetHours: health?.sleep?.targetHours || 8, logged: true } });
+    saveHealth({ ...health, sleep: { ...(health?.sleep || {}), bedTime: bedIn, wakeTime: wakeIn, targetHours: health?.sleep?.targetHours || 8, logged: true, date: todayLocal() } });
     setSleepEdit(false);
     showToast?.(`Sono registrado: ${String(h).replace('.', ',')} h`);
   };
