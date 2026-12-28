@@ -879,8 +879,6 @@
 @media (max-width: 379px) { .tn.tn.tn .barra-n { padding-inline: 12px; } .tn.tn.tn .barra-n .abas button { padding-inline: 8px; font-size: .875rem; } }
 .tn.tn.tn .prox button { padding: 9px 0; }
 .tn.tn.tn .prox b > i { align-self: start; margin-top: 7px; }
-.tn.tn.tn .antiga { padding: 0 32px 44px; margin-top: -40px; }
-@media (max-width: 1023px) { .tn.tn.tn .antiga { padding: 0 16px 120px; margin-top: -84px; } }
 .tn.tn.tn .fila-n { position: relative; z-index: 3; max-width: 1240px; margin: auto; padding: 84px 32px 0; color: var(--rx-ink, var(--label)); }
 .tn.tn.tn .fila-n + .cartaz { margin-top: 16px; }
 .tn.tn.tn .fila-n:empty { display: none; }

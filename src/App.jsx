@@ -10,8 +10,8 @@ import { MausHabitosTab } from './components/maus/MausHabitosTab';
 import { AddModal } from './components/AddModal'; // eslint-disable-line no-unused-vars -- modal antigo preservado (proposta 13)
 import { CriarModal } from './components/criar/CriarModal';
 import { WorkoutTab } from './components/WorkoutTab'; // eslint-disable-line no-unused-vars -- módulo antigo preservado
-import { TreinoTab } from './components/treino/TreinoTab';
-import { ChaveDoTreino } from './components/treino/novo/Chave';
+import { TreinoTab } from './components/treino/TreinoTab'; // eslint-disable-line no-unused-vars -- tela antiga preservada no código, fora do sistema desde 28/12/2026
+import { AbaTreino } from './components/treino/novo/Chave';
 import { usarConta as usarContaNoTreino } from './components/treino/filaTreino';
 import { EspacosTab } from './components/espacos/EspacosTab';
 import { ProEspaco } from './components/espacos/ProEspaco';
@@ -969,16 +969,10 @@ export function App() {
                   </p>
                 </div>
               ) : (
-                // Treino redesenhado (proposta 05, aprovada em 18/11/2026). O WorkoutTab antigo continua no código.
-                // Tela nova (plano de 27/12/2026): só para quem ligou; a antiga continua sendo a padrão.
-                <ChaveDoTreino
-                  Antiga={TreinoTab}
-                  podeTrocar={isAdmin}
-                  setUser={setUser}
+                <AbaTreino
                   workouts={workouts}
                   setWorkouts={setWorkouts}
                   onCompleteWorkout={handleCompleteWorkout}
-                  showToast={showToast}
                   user={user}
                   habitos={habitosHoje}
                   onConcluirHabito={(id) => concluirHabitoDeFora(id, 'Treino')}

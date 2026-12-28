@@ -1,19 +1,12 @@
 import React, { lazy, Suspense } from 'react';
-import { apiFetch } from '../../../utils/api';
 
-const Novo = lazy(() => import('./Novo'));
+const aviso = { padding: 32, color: 'var(--rx-ink)' };
+const SemTela = () => <div role="alert" style={aviso}><p style={{ margin: '0 0 16px' }}>Não foi possível abrir o Treino. Confira a conexão e recarregue a página.</p><button type="button" className="rx-btn" onClick={() => window.location.reload()}>Recarregar</button></div>;
+const baixa = () => import('./Novo');
+const Novo = lazy(() => baixa().catch(() => ({ default: SemTela })));
 
-/** Guarda a escolha junto das outras preferências de tela da conta, sem mexer nelas. */
-function salva(user, setUser, liga) {
-  const pagePreferences = { ...(user.pagePreferences || {}), treinoNovo: liga };
-  setUser((u) => ({ ...u, pagePreferences }));
-  try { localStorage.setItem(`ethos_pages_${user.id}`, JSON.stringify(pagePreferences)); } catch { /* vale nesta visita */ }
-  apiFetch(`/api/user/${encodeURIComponent(user.id)}/profile`, { method: 'PUT', body: JSON.stringify({ pagePreferences }) }).catch(() => { /* fica no aparelho */ });
-}
+// A tela vem em um arquivo à parte: baixa logo depois de abrir o app, para o Treino também abrir se a internet cair.
+if (typeof window !== 'undefined') window.addEventListener('load', () => setTimeout(() => baixa().catch(() => {}), 2500), { once: true });
 
-/** Escolhe entre a tela atual do Treino e a nova. A nova só aparece para a conta que ligou; hoje, só o administrador pode ligar. */
-export function ChaveDoTreino({ Antiga, podeTrocar, setUser, ...p }) {
-  const nova = podeTrocar && p.user?.pagePreferences?.treinoNovo === true;
-  if (nova) return <Suspense fallback={<p role="status" style={{ padding: 32 }}>Abrindo o Treino…</p>}><Novo {...p} onTelaAntiga={() => salva(p.user, setUser, false)} /></Suspense>;
-  return <>{podeTrocar && <p style={{ margin: '0 0 12px', textAlign: 'right' }}><button type="button" className="rx-btn ghost tiny" onClick={() => salva(p.user, setUser, true)}>Experimentar o Treino novo</button></p>}<Antiga {...p} /></>;
-}
+/** Aba Treino. Desde 28/12/2026 a tela nova é a única, para todas as contas. */
+export const AbaTreino = (p) => <Suspense fallback={<p role="status" style={aviso}>Abrindo o Treino…</p>}><Novo {...p} /></Suspense>;
