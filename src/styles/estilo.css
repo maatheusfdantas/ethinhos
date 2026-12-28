@@ -131,13 +131,13 @@
 .luz { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--v6-bg); transition: background-color .5s ease; }
 .luz i { position: absolute; left: calc(var(--x) - var(--w)); top: calc(var(--y) - var(--h)); width: calc(var(--w) * 2); height: calc(var(--h) * 2); will-change: transform; animation: luz-passeia 24s ease-in-out infinite paused; }
 .luz[data-mexe="true"] i { animation-play-state: running; }
-.luz i:nth-child(1) { --x: -60%; --y: 92%; --w: 150%; --h: 34%; background: radial-gradient(closest-side in oklab, var(--p4), var(--p3) 28%, var(--p2) 46%, #0000); }
+.luz i:nth-child(1) { --x: -60%; --y: 92%; --w: 150%; --h: 34%; background: radial-gradient(closest-side in oklab, rgb(from var(--p3) r g b / .5), rgb(from var(--p2) r g b / .55) 40%, #0000); }
 .luz i:nth-child(2) { --x: 112%; --y: 2%; --w: 120%; --h: 34%; background: radial-gradient(closest-side in oklab, rgb(from var(--p2) r g b / .9), #0000); animation-name: luz-cruza; animation-duration: 31s; }
 .luz i:nth-child(3) { display: none; }
 :root:not([data-theme="dark"]) .luz i:nth-child(1) { background: radial-gradient(closest-side in oklab, rgb(from var(--p4) r g b / .85), rgb(from var(--p4) r g b / .28) 52%, #0000); }
 :root:not([data-theme="dark"]) .luz i:nth-child(2) { background: radial-gradient(closest-side in oklab, rgb(from var(--p4) r g b / .5), #0000); }
 @media (min-width: 760px) {
-  .luz i:nth-child(1) { --x: -8%; --y: 86%; --w: 40%; --h: 66%; background: radial-gradient(closest-side in oklab, var(--p4), var(--p3) 32%, var(--p2) 60%, #0000); }
+  .luz i:nth-child(1) { --x: -8%; --y: 86%; --w: 40%; --h: 66%; background: radial-gradient(closest-side in oklab, rgb(from var(--p3) r g b / .5), rgb(from var(--p2) r g b / .55) 45%, #0000); }
   .luz i:nth-child(2) { --x: 104%; --y: 4%; --w: 58%; --h: 52%; }
   .luz i:nth-child(3) { display: block; --x: 46%; --y: 116%; --w: 80%; --h: 46%; background: radial-gradient(closest-side in oklab, rgb(from var(--p3) r g b / .42), #0000); animation-name: luz-cruza; animation-duration: 38s; }
 }

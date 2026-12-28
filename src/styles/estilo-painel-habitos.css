@@ -41,6 +41,9 @@
 :root[data-ui="v6"][data-cor] .pv6 .v6-row .v6-check:not(.ess-check) svg { width: 17px; height: 17px; }
 :root[data-ui="v6"][data-cor] .pv6 .v6-list-f { padding-inline: 0; }
 
+/* a trilha do foco é roxa como o fundo: mais clara no escuro, para o anel vazio aparecer */
+:root[data-theme="dark"] .pv6 .v6-rings-main .v6-rb:nth-child(3) .tr { background: color-mix(in srgb, var(--v6-rg-foco-b) 30%, transparent); }
+
 /* dia livre: a paisagem termina com o herói e o que há para fazer vem primeiro */
 .pv6.livre .v6-scene { --sun-y: calc(var(--hz) - 110px); height: calc(var(--hz) + 290px); }
 .pv6.livre .v6-ridges path:nth-of-type(n + 3) { display: none; }
