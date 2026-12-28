@@ -602,7 +602,7 @@
 .tn.tn.tn .resumo > .cheio, .tn.tn.tn .cheio { background: linear-gradient(120deg, var(--p3), var(--p4)); color: var(--p1); }
 .tn.tn.tn .cheio > h2, .tn.tn.tn .cheio p { color: var(--p1); }
 :root:not([data-theme="dark"]) .tn.tn.tn .resumo > .cheio, :root:not([data-theme="dark"]) .tn.tn.tn .cheio { background: linear-gradient(120deg, var(--p2), var(--m)); }
-.tn.tn.tn .miolo h1, .tn.tn.tn .gigante, .tn.tn.tn .corpo-v .corpo-n { width: fit-content; background: var(--titulo); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .08em; margin-bottom: -.08em; }
+.tn.tn.tn .miolo h1, .tn.tn.tn .gigante, .tn.tn.tn .corpo-v .corpo-n { width: fit-content; background: var(--titulo); -webkit-background-clip: text; background-clip: text; color: transparent; padding: 0 .1em .16em 0; margin-right: -.1em; margin-bottom: -.16em; }
 .tn.tn.tn .gigante small, .tn.tn.tn .corpo-n small { color: var(--sec); }
 .tn.tn.tn .miolo h1 { font-weight: 560; }
 .tn.tn.tn .gigante { font-weight: 520; }
