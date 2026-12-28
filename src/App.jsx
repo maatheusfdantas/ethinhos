@@ -29,6 +29,7 @@ import { useRegistroDiario } from './hooks/useRegistroDiario';
 import { useDiaMinimo } from './hooks/useDiaMinimo';
 import { CaixaComando, TELAS_DO_COMANDO, atalhoTexto } from './components/rx/CaixaComando';
 import { NOTE_MAX, loadNotes, persistNotes } from './utils/postits';
+import { quandoVolta, valeNoDia } from './domain/diasDoHabito';
 import { habitosDeHoje, tipoDoDia } from './domain/pausas';
 import { todayLocal as hojeLocalIso } from './utils/healthDay';
 import { SocialTab } from './components/SocialTab'; // eslint-disable-line no-unused-vars -- tela antiga preservada (proposta 14)
@@ -355,6 +356,7 @@ export function App() {
   // Handler: Add new Habit (US01, US19, US20, US39)
   const handleAddHabit = async (newHabit) => {
     setHabits(prev => [newHabit, ...prev]);
+    if (!valeNoDia(newHabit, hojeIso)) showToast(`"${newHabit.title}" criado. Aparece ${quandoVolta(newHabit, hojeIso)}.`);
 
     if (user) {
       try {
@@ -978,7 +980,7 @@ export function App() {
                   onCompleteWorkout={handleCompleteWorkout}
                   showToast={showToast}
                   user={user}
-                  habitos={habits}
+                  habitos={habitosHoje}
                   onConcluirHabito={(id) => concluirHabitoDeFora(id, 'Treino')}
                   onAgua={handleQuickWater}
                   mlCopo={health?.glassMl || 250}

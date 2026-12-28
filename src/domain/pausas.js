@@ -8,6 +8,8 @@
  * Hábitos fora de hoje não entram no registro do dia, então não contam como falha nem quebram a sequência.
  */
 
+import { valeNoDia } from './diasDoHabito';
+
 export const DIA_MINIMO_KEY = 'ethos_dia_minimo_v1';
 export const EVENTO_DIA_MINIMO = 'ethos:dia-minimo';
 
@@ -15,23 +17,26 @@ const cfg = (h) => (h && typeof h.periodConfig === 'object' && h.periodConfig) |
 
 export const ehEssencial = (h) => Boolean(cfg(h).essencial);
 
-/** 'ativo' | 'folga' | 'encerrado' | 'minimo' (pausado só hoje pelo dia mínimo). */
+/** 'ativo' | 'folga' | 'encerrado' | 'outroDia' (hoje não é dia dele) | 'minimo' (pausado só hoje pelo dia mínimo). */
 export function situacaoDoHabito(h, hoje, diaMinimo = false) {
   const c = cfg(h);
   if (c.terminaEm && String(c.terminaEm) < hoje) return 'encerrado';
   if (c.folga && (!c.folga.ate || String(c.folga.ate) >= hoje)) return 'folga';
+  // marcado hoje mesmo fora do dia dele: continua na lista, para não perder o registro
+  if (!h?.completed && !valeNoDia(h, hoje)) return 'outroDia';
   // hábito já feito hoje continua contando: o dia mínimo só pausa o que ainda falta
   if (diaMinimo && !c.essencial && !h?.completed) return 'minimo';
   return 'ativo';
 }
 
 export function separarHabitos(habits, hoje, diaMinimo = false) {
-  const out = { ativos: [], folga: [], encerrados: [], minimo: [] };
+  const out = { ativos: [], folga: [], encerrados: [], outroDia: [], minimo: [] };
   for (const h of Array.isArray(habits) ? habits : []) {
     const s = situacaoDoHabito(h, hoje, diaMinimo);
     if (s === 'ativo') out.ativos.push(h);
     else if (s === 'folga') out.folga.push(h);
     else if (s === 'encerrado') out.encerrados.push(h);
+    else if (s === 'outroDia') out.outroDia.push(h);
     else out.minimo.push(h);
   }
   return out;
@@ -46,7 +51,7 @@ export function habitosDeHoje(habits, hoje, diaMinimo = false) {
 
 /**
  * Tipo do dia para o registro diário: 'minimo' com o dia mínimo ligado; 'folga' quando a pessoa tem
- * hábitos mas nenhum vale hoje (todos de folga ou encerrados); senão 'normal'.
+ * hábitos mas nenhum vale hoje (todos de folga, encerrados ou de outros dias); senão 'normal'.
  */
 export function tipoDoDia(habits, habitosHoje, diaMinimo = false) {
   if (diaMinimo) return 'minimo';

@@ -193,7 +193,10 @@ describe('Fase 5: aba Hábitos', () => {
     render(<Harness />);
     fireEvent.click(screen.getByRole('button', { name: 'Opções de Meditar' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Editar hábito' }));
-    fireEvent.change(screen.getByLabelText('Termina em (opcional)'), { target: { value: iso(ontem) } });
+    // a data só existe depois que a pessoa liga a opção
+    expect(screen.queryByLabelText('Termina em')).toBeNull();
+    fireEvent.click(screen.getByRole('switch', { name: /Terminar em uma data/ }));
+    fireEvent.change(screen.getByLabelText('Termina em'), { target: { value: iso(ontem) } });
     fireEvent.click(screen.getByRole('button', { name: 'Salvar alterações' }));
     expect(screen.queryByRole('button', { name: 'Opções de Meditar' })).toBeNull();
     await waitFor(() => expect(posts.at(-1).periodConfig.terminaEm).toBe(iso(ontem)));
