@@ -101,19 +101,23 @@ export async function handleUserRoutes(ctx) {
     const userId = userDataMatch[1];
 
     if (storage.mode === 'd1') {
-      const habitsRes = await storage.db.prepare(`SELECT * FROM habits WHERE user_id = ?`).bind(userId).all();
-      const eventsRes = await storage.db.prepare(`SELECT * FROM events WHERE user_id = ? ORDER BY date ASC, start_time ASC`).bind(userId).all();
-      const healthRow = await storage.db.prepare(`SELECT * FROM health WHERE user_id = ?`).bind(userId).first();
-      const tagsRes = await storage.db.prepare(`SELECT * FROM tags WHERE user_id = ? OR user_id = 'global'`).bind(userId).all();
-      const catsRes = await storage.db.prepare(`SELECT * FROM categories WHERE user_id = ? OR user_id = 'global'`).bind(userId).all();
-      const subsRes = await storage.db.prepare(`SELECT * FROM subclasses`).all();
-      const memsRes = await storage.db.prepare(`SELECT * FROM category_members`).all();
-      const userRow = await storage.db.prepare(`SELECT id, username, email, name, avatar, bio, playlists, shared_metrics, post_its, active_track, workouts_json, bad_habits_json, page_preferences, role, is_active, subscription_tier, is_public, streak_days, points, weight, height FROM users WHERE id = ?`).bind(userId).first();
-      let badHabitsList = [];
-      try {
-        const bhRes = await storage.db.prepare(`SELECT * FROM bad_habits WHERE user_id = ? ORDER BY created_at DESC`).bind(userId).all();
-        badHabitsList = bhRes.results || [];
-      } catch (_e) {}
+      // Leituras independentes numa ida só ao banco (28/12/2026): em fila eram 9 idas, cerca de 1 segundo a cada abertura do app.
+      const [[habitsRes, eventsRes, healthRes, tagsRes, catsRes, subsRes, memsRes, userRes], badHabitsLidos] = await Promise.all([
+        storage.db.batch([
+          storage.db.prepare(`SELECT * FROM habits WHERE user_id = ?`).bind(userId),
+          storage.db.prepare(`SELECT * FROM events WHERE user_id = ? ORDER BY date ASC, start_time ASC`).bind(userId),
+          storage.db.prepare(`SELECT * FROM health WHERE user_id = ?`).bind(userId),
+          storage.db.prepare(`SELECT * FROM tags WHERE user_id = ? OR user_id = 'global'`).bind(userId),
+          storage.db.prepare(`SELECT * FROM categories WHERE user_id = ? OR user_id = 'global'`).bind(userId),
+          storage.db.prepare(`SELECT * FROM subclasses`),
+          storage.db.prepare(`SELECT * FROM category_members`),
+          storage.db.prepare(`SELECT id, username, email, name, avatar, bio, playlists, shared_metrics, post_its, active_track, workouts_json, bad_habits_json, page_preferences, role, is_active, subscription_tier, is_public, streak_days, points, weight, height FROM users WHERE id = ?`).bind(userId)
+        ]),
+        storage.db.prepare(`SELECT * FROM bad_habits WHERE user_id = ? ORDER BY created_at DESC`).bind(userId).all().catch(() => null)
+      ]);
+      const healthRow = healthRes.results?.[0] || null;
+      const userRow = userRes.results?.[0] || null;
+      let badHabitsList = badHabitsLidos?.results || [];
       if (badHabitsList.length === 0 && userRow?.bad_habits_json) {
         try { badHabitsList = JSON.parse(userRow.bad_habits_json); } catch (_e) {}
       }
