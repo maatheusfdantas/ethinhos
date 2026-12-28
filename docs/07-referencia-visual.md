@@ -21,7 +21,7 @@ O usuário escolheu o visual da aba Treino como o estilo do sistema. A migraçã
 
   Vermelho só para erro e para apagar.
 - **Fundo de luz** (`src/components/rx/FundoDeLuz.jsx`): luzes difusas na cor da aba, com movimento lento que a pessoa pode desligar no menu.
-- **Fonte Inter.** Títulos grandes em dois tons e números grandes.
+- **Fonte Inter.** Títulos grandes em dois tons e números grandes. O degradê só pinta dentro da caixa do texto: ao criar um título assim, mantenha a folga à direita e embaixo (`estilo.css`), senão a última letra e o "ç" saem cortados.
 - **Botão principal:** no escuro, fundo claro com texto escuro; no claro, fundo escuro com texto branco.
 - **Vidro** (`src/components/liquid-glass/`, usado por `src/components/rx/Vidro.jsx`): só em controles, menu, topo e alguns cartões. Não edite os arquivos do kit. O seletor fechado usa a cor da tela; a lista aberta é de vidro.
 - **Menos caixas, mais listas.** Cartão para destaque ou ação; texto e lista com fio para o resto. Nada de cartão dentro de cartão.
@@ -31,15 +31,20 @@ O usuário escolheu o visual da aba Treino como o estilo do sistema. A migraçã
 - **Navegação no celular:** barra de vidro com o "+" no centro.
 - **"+" único** (`src/components/rx/AcoesRapidas.jsx`): criar ou registrar qualquer coisa, só com as ações disponíveis para a pessoa.
 - **Notificações:** sino com contador, painel com filtros por tipo e um cartão no Painel.
-- **Tokens de `:root`** em `src/styles/roxo.css`: valem no login, no Portal admin e como base. Estão congelados em `tests/guard/approved-design.json`, e **o `npm test` falha se mudarem**.
+- **Aviso de versão nova** (`src/components/AvisoVersao.jsx`): fica embaixo, no centro, e só atualiza quando a pessoa toca no botão. Não aparece durante uma sessão de foco nem por cima de uma janela aberta.
+- **Portal admin** (`src/styles/portal-admin.css`, tudo dentro de `.pa`): refeito e aprovado em 28/12/2026. Usa a paleta roxa do app de forma mais contida, nos dois temas, com menu próprio e cinco áreas: Início, Pessoas, Chamados, Profissionais e Sistema. É tela de trabalho: listas, fichas e ações, sem vidro nem números decorativos.
+- **Tokens de `:root`** em `src/styles/roxo.css`: valem no login e como base. Estão congelados em `tests/guard/approved-design.json`, e **o `npm test` falha se mudarem**.
 
 ## O que o usuário decidiu não fazer
 - Foto grande em todas as telas.
 - O mesmo desenho repetido em todos os módulos.
+- No Portal admin, trazer de volta o que saiu na reforma: planos e "Assinaturas Premium", backup, "Convidar / Liberar", partículas e cartões repetidos.
+- A tela antiga do Treino. Desde 28/12/2026 a nova é a única, para todas as contas; não oferecer volta à antiga (`TreinoTab.jsx` só fica guardado no código).
 - Boneco 3D mostrando os exercícios (encerrado em 27/12/2026; não retomar nem propor).
 
 ## Estados conhecidos que NÃO são erro
-- O Portal admin e o login têm visual próprio e ficaram fora da migração.
+- O login tem visual próprio e ficou fora da migração.
+- O Labex, dentro de Sistema no Portal admin, continua com o visual escuro antigo dele.
 - O modo profissional ("Meu espaço") recebeu só a base do estilo (cor, títulos e textos).
 - Restam no código telas e folhas antigas, como `AddModal`, `.rx-sheet-legacy` e `.rx-sheet-dark`. Não são modelo a copiar nem autorização para redesenhar ou apagar.
 
