@@ -419,7 +419,7 @@ export function CriarModal({ isOpen, onClose, onAddHabit, onAddEvent, tags = [],
                 </div>
               </details>
           </>) : (<>
-            <input ref={tituloRef} className="cr-title" aria-label="Nome do evento" placeholder="Nome do compromisso. Ex.: Prova de Redes" maxLength={120} value={ev.titulo} onChange={(e) => setEvt({ titulo: e.target.value })} />
+            <input ref={tituloRef} className="cr-title" aria-label="Nome do evento" placeholder="Prova de Redes" maxLength={120} value={ev.titulo} onChange={(e) => setEvt({ titulo: e.target.value })} />
 
             <div className="cr-grid3">
               <label className="cr-field">Data<input className="cr-in" type="date" value={ev.data} onChange={(e) => setEvt({ data: e.target.value, fim: ev.fim < e.target.value ? e.target.value : ev.fim })} required /></label>

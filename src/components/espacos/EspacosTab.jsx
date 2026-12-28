@@ -5,6 +5,7 @@ import { espacosApi, fmtDate, initialsOf } from './espacosApi';
 import { AvisosRecebidos } from './AvisosRecebidos';
 import { TurmaAluno, TurmaCard } from './TurmaAluno';
 import '../../styles/espacos.css';
+import '../../styles/estilo-pessoas.css';
 
 /**
  * Espaços (pessoa): profissionais que acompanham você, entrar com código e sair.
@@ -81,7 +82,7 @@ export function EspacosTab({ showToast, initialCode = '', onOpenTab }) {
   if (turmaAberta) return <TurmaAluno memberId={turmaAberta} onBack={() => { setTurmaAberta(null); load(); }} onOpenTab={onOpenTab} toast={toast} />;
 
   return (
-    <div className="es">
+    <div className="es es-tela">
       <div className="es-head"><div><h1>Espaços</h1><p>Profissionais que acompanham você.</p></div></div>
       <div className="es-grid">
         <div className="es-stack">
@@ -90,7 +91,7 @@ export function EspacosTab({ showToast, initialCode = '', onOpenTab }) {
             <section className="es-card"><div className="es-empty"><h3>Nenhum espaço ainda</h3><p>Quando um personal, nutricionista ou organização convidar você, use o código ao lado para entrar.</p></div></section>
           )}
           {data.espacos.map((s) => (
-            <article className="es-card" key={s.linkId}>
+            <article className="es-card es-espaco" key={s.linkId}>
               <h2>
                 <span style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
                   <span className="es-avatar on" style={{ overflow: 'hidden' }}>{s.fotoUrl ? <img src={s.fotoUrl} alt={`Foto de ${s.proName}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : initialsOf(s.proName)}</span>
@@ -113,7 +114,7 @@ export function EspacosTab({ showToast, initialCode = '', onOpenTab }) {
           ))}
         </div>
         <aside className="es-stack">
-          <form className="es-card" onSubmit={askPreview}>
+          <form className="es-card es-entrar" onSubmit={askPreview}>
             <h2>Entrar com código</h2>
             <p className="es-sub">Peça o código ao profissional. Ele vale por 24 horas.</p>
             <div className="es-field" style={{ margin: '14px 0 10px' }}><label htmlFor="es-code">Código ou link do convite</label><input id="es-code" className="es-input" placeholder="Ex.: K7QM-2XRB" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} /></div>

@@ -11,6 +11,7 @@ import './styles/base-v6.css'
 import './styles/estilo.css'
 import './styles/estilo-painel-habitos.css';
 import './styles/estilo-agenda.css'
+import './styles/estilo-janelas.css'
 import { aplicarTema, lerTema } from './components/rx/tema'
 import { initCursorSpotlight } from './utils/cursorSpotlight'
 

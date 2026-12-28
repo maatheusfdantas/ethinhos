@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { BotaoVidro } from '../rx/Vidro';
-import { Camera, Check, Copy, ExternalLink, Music, Plus, Settings, Settings2, Target, Trash2, X } from 'lucide-react';
+import { Camera, Check, Copy, ExternalLink, Music, Plus, Settings, Settings2, Trash2, X } from 'lucide-react';
 import { calculateUserLevelAndXp } from '../../utils/biometricsAndAnalytics';
 import '../../styles/espacos.css';
 import '../../styles/telas.css';
+import '../../styles/estilo-pessoas.css';
 
 const GOAL_LABELS = {
   perder_peso: 'Perder peso',
@@ -178,8 +179,11 @@ export function PerfilTab({ user, setUser, habits = [], workouts = [], events = 
     return 'Pendente';
   };
 
+  // Pedido ainda não aceito não é conexão (a Comunidade conta do mesmo jeito).
+  const conexoes = (friends || []).filter((f) => !f.status || f.status === 'approved').length;
+
   return (
-    <div className="es pf">
+    <div className="es pf pf-tela">
       <input ref={fileRef} type="file" accept="image/*" hidden onChange={trocarFoto} />
       <div className="pf-top">
         <button type="button" className="pf-ava" onClick={() => fileRef.current?.click()} aria-label="Trocar foto do perfil">
@@ -192,7 +196,7 @@ export function PerfilTab({ user, setUser, habits = [], workouts = [], events = 
             <button type="button" className="rx-link" style={{ paddingLeft: 0 }} onClick={copiar} aria-label={`Copiar @${user?.username || 'usuario'}`}>
               @{user?.username || 'usuario'} {copiado ? <Check size={13} /> : <Copy size={13} />}
             </button>
-            <span>{friends?.length || 0} {(friends?.length || 0) === 1 ? 'conexão' : 'conexões'}</span>
+            <span>{conexoes} {conexoes === 1 ? 'conexão' : 'conexões'}</span>
             <span>Nível {xp.currentLevel}, {xp.levelTitle}</span>
           </p>
         </div>
@@ -206,7 +210,7 @@ export function PerfilTab({ user, setUser, habits = [], workouts = [], events = 
 
       <div className="es-grid">
         <div className="es-stack">
-          <article className="es-card">
+          <article className="es-card pf-biocard">
             <h2>Bio {!editBio && <button type="button" className="rx-link" onClick={() => setEditBio(true)}>Editar</button>}</h2>
             {editBio ? (
               <div style={{ marginTop: 12 }}>
@@ -219,15 +223,12 @@ export function PerfilTab({ user, setUser, habits = [], workouts = [], events = 
                   </span>
                 </div>
               </div>
-            ) : <p className="es-sub" style={{ marginTop: 8 }}>{bio || 'Sem bio. Conte em até 150 caracteres o que você está construindo.'}</p>}
+            ) : <p className={bio ? 'pf-frase' : 'es-sub'}>{bio || 'Sem bio. Conte em até 150 caracteres o que você está construindo.'}</p>}
           </article>
 
           <article className="es-card" data-testid="pf-objetivo-card">
             <h2>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                <Target size={16} />
-                <span>Meu objetivo</span>
-              </span>
+              <span>Meu objetivo</span>
               {onOpenSettings && (
                 <button type="button" className="rx-link" onClick={onOpenSettings}>
                   {objetivoTexto ? 'Alterar em Configurações' : 'Definir em Configurações'}
@@ -235,12 +236,12 @@ export function PerfilTab({ user, setUser, habits = [], workouts = [], events = 
               )}
             </h2>
             {objetivoTexto ? (
-              <p className="es-sub" style={{ marginTop: 8, fontWeight: 600, color: 'var(--rx-ink)' }}>
+              <p className="es-sub" style={{ color: 'var(--rx-ink)' }}>
                 {objetivoTexto}
               </p>
             ) : (
               <p className="es-sub" style={{ marginTop: 8 }}>
-                Nenhum objetivo principal definido ainda. Abra Configurações → Perfil &amp; Saúde para preencher suas informações pessoais.
+                Nenhum objetivo definido ainda. Escolha o seu na seção Saúde das Configurações.
               </p>
             )}
           </article>
@@ -251,8 +252,8 @@ export function PerfilTab({ user, setUser, habits = [], workouts = [], events = 
               <div className="pf-track" style={{ marginBottom: musica ? 10 : 0 }}>
                 <span className="pf-cover" aria-hidden="true"><Music size={20} /></span>
                 <div>
-                  <span className="rx-sub" style={{ fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                    {spotifyNow.state === 'playing' ? 'Spotify · Ouvindo agora' : 'Spotify · Última escutada'}
+                  <span className="rx-sub">
+                    {spotifyNow.state === 'playing' ? 'Ouvindo agora no Spotify' : 'Última escutada no Spotify'}
                   </span>
                   <div><b>{spotifyNow.track.name}</b></div>
                   <p className="rx-sub" style={{ margin: '2px 0 0' }}>
@@ -265,7 +266,7 @@ export function PerfilTab({ user, setUser, habits = [], workouts = [], events = 
             {musica ? (
               <div className="pf-track"><span className="pf-cover" aria-hidden="true"><Music size={20} /></span><div><b>{musica.title}</b><p className="rx-sub" style={{ margin: '2px 0 0' }}>{musica.artist}{musica.album ? `, ${musica.album}` : ''}</p></div></div>
             ) : !spotifyNow?.track ? (
-              <p className="es-sub">Escolha uma música para destacar no seu perfil ou conecte o Spotify em Configurações → Contas conectadas para mostrar o que você está escutando.</p>
+              <p className="es-sub">Escolha uma música para destacar no seu perfil ou conecte o Spotify nas Configurações para mostrar o que você está escutando.</p>
             ) : null}
           </article>
 
@@ -286,7 +287,7 @@ export function PerfilTab({ user, setUser, habits = [], workouts = [], events = 
 
         <aside className="rx-rail">
           <section className="summary">
-            <h2>Nível {xp.currentLevel}<span className="rx-sub" style={{ margin: 0, fontWeight: 500 }}>{xp.totalXp.toLocaleString('pt-BR')} XP</span></h2>
+            <h2><span className="pf-nivel"><small>Nível </small>{xp.currentLevel}</span><span className="rx-sub">{xp.totalXp.toLocaleString('pt-BR')} XP</span></h2>
             <div className="pf-xp"><div className="rx-meter"><div className={`rx-fill ${xp.xpProgressPercent ? '' : 'zero'}`} style={{ width: `${xp.xpProgressPercent}%` }} /></div></div>
             <p className="rx-sub" style={{ marginTop: 8 }}>{xp.currentLevelProgressXp} de {xp.xpPerLevel} XP para o nível {xp.currentLevel + 1}.</p>
             <ul className="pf-regras">{REGRAS.map(([r, v]) => <li key={r}><span>{r}</span><span>+{v} XP</span></li>)}</ul>
