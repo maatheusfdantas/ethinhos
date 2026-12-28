@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { BotaoVidro } from './rx/Vidro';
-import { X, Download, Lock, ShieldAlert, Trophy, Clock, MessageSquarePlus, Droplets, Check } from 'lucide-react';
+import { X, Download, Lock, ShieldAlert, Trophy, Clock, MessageSquarePlus, Droplets, Check, ChevronDown, ChevronUp } from 'lucide-react';
 import { NOTE_MAX, loadNotes, persistNotes } from '../utils/postits';
 import '../styles/foco.css';
+import '../styles/estilo-foco.css';
 import {
   LEVELS, FOCO, CYCLE, LONG_AFTER, THEMES, BADGES, MISSIONS,
   loadState, saveState, levelIndex, missionsFor, recordSession, addNote, recordPause,
@@ -270,6 +271,7 @@ export function FocusTab({
 
 
   /* ---------- Poeira: início, conclusão e fim do ciclo ---------- */
+  const [todosDesafios, setTodosDesafios] = useState(false);
   const cardRef = useRef(null); const orbitRef = useRef(null); const canvasRef = useRef(null);
   const parts = useRef([]); const raf = useRef(0);
   const burst = useCallback((kind) => {
@@ -528,6 +530,9 @@ export function FocusTab({
     setIntensity(it.id);
     setMins(it.mins);
   };
+  // Os mais perto de concluir primeiro; os já concluídos vão para o fim da lista.
+  const desafiosEmOrdem = [...desafiosCultivo].sort((a, b) => Number(a.concluido) - Number(b.concluido) || b.progressoPct - a.progressoPct);
+  const desafiosFeitos = desafiosCultivo.filter((d) => d.concluido).length;
   const pts = [[24, 58], [64, 26], [106, 50], [148, 18], [190, 46], [232, 24], [274, 54]];
   const maxMin = Math.max(60, ...week.map((d) => d.min));
   const plural = (n, a, b) => (n === 1 ? a : b);
@@ -575,36 +580,16 @@ export function FocusTab({
   }, [g.sessions, periodoCultivo, today, especie.id]);
 
   return (
-    <div className="rf" data-level={simple ? 0 : li} data-reduce={reduce ? 'true' : 'false'}>
-      <div className="rf-sky" aria-hidden="true">
-        {STARS.map((s, i) => <i key={i} style={{ left: `${s.x}%`, top: `${s.y}%`, width: s.s, height: s.s, opacity: i < [30, 48, 70, 94, 120][simple ? 0 : li] ? s.o : 0 }} />)}
-      </div>
-
+    <div className="rf" data-level={simple ? 0 : li} data-reduce={reduce ? 'true' : 'false'} data-phase={phase}>
       <div className="rf-head">
         <div>
           <h2>Foco</h2>
           <p>{simple ? 'Cronômetro de foco, sem extras.' : `Nível ${LEVELS[li].name} · ${g.foco} de Foco · hoje ${todayN} de ${g.minGoal} ${plural(g.minGoal, 'sessão', 'sessões')}`}</p>
         </div>
-        <div className="rf-tools">
-          {!simple && <button type="button" className="rf-switch" role="switch" aria-checked={!!g.planta} onClick={() => set({ planta: !g.planta })}><span className="knob" />Planta</button>}
-          <button
-            type="button"
-            className="rf-switch"
-            role="switch"
-            aria-checked={!!g.focoTotal}
-            data-testid="rf-switch-foco-total"
-            disabled={running}
-            onClick={() => set({ focoTotal: !g.focoTotal })}
-          >
-            <span className="knob" />Modo Foco Total
-          </button>
-          <button type="button" className="rf-switch" role="switch" aria-checked={simple} onClick={() => set({ simple: !simple })}><span className="knob" />Modo simples</button>
-          <button type="button" className="rf-switch" role="switch" aria-checked={!!g.reduce} onClick={() => set({ reduce: !g.reduce })}><span className="knob" />Reduzir movimento</button>
-        </div>
       </div>
 
       <div className={`rf-grid${simple ? ' one' : ''}`}>
-        <div className="rf-col">
+        <>
           <section className="rf-card rf-session" ref={cardRef} aria-label="Sessão de foco">
             <canvas className="rf-burst" ref={canvasRef} aria-hidden="true" />
             {plantaOn && phase === 'idle' && (
@@ -629,8 +614,7 @@ export function FocusTab({
                     </div>
                     <div className="rf-cultivo-meta">
                       <span className="eyebrow">
-                        {(TEMAS_CULTIVO.find((t) => t.id === (especie.tema || 'plantas'))?.icone || '🌱')}{' '}
-                        {(TEMAS_CULTIVO.find((t) => t.id === (especie.tema || 'plantas'))?.nome || 'Plantas')} · Cultivando nesta sessão
+                        {(TEMAS_CULTIVO.find((t) => t.id === (especie.tema || 'plantas'))?.nome || 'Plantas')}
                       </span>
                       <b>{especie.nome}</b>
                       {especie.subtitulo && <small>{especie.subtitulo}</small>}
@@ -654,7 +638,7 @@ export function FocusTab({
                       </span>
                     )}
                     <span className="rf-cultivo-cta">
-                      {showCatalogo ? 'Recolher opções ▴' : 'Trocar cultivo ▾'}
+                      {showCatalogo ? <>Recolher opções<ChevronUp size={15} aria-hidden="true" /></> : <>Trocar cultivo<ChevronDown size={15} aria-hidden="true" /></>}
                     </span>
                   </div>
                 </button>
@@ -680,7 +664,7 @@ export function FocusTab({
                     )}
 
                     {/* Filtros dos 9 Temas e Busca */}
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div className="rf-cat-filtros">
                       <div className="rf-chips">
                         {TEMAS_CULTIVO.map((t) => (
                           <button
@@ -692,7 +676,7 @@ export function FocusTab({
                             onClick={() => setCatTema(t.id)}
                           >
                             <i style={{ background: catTema === t.id ? (especie.paleta?.c1 || '#A78BFA') : '#64748B' }} />
-                            {t.icone} {t.nome} ({especiesPorTema(t.id).length})
+                            {t.nome} ({especiesPorTema(t.id).length})
                           </button>
                         ))}
                         <button
@@ -762,7 +746,7 @@ export function FocusTab({
                                   {!liberado ? (
                                     <><Lock size={11} /> Bloqueado</>
                                   ) : Number(item.indiceTema ?? 0) <= 1 ? (
-                                    '★ Padrão'
+                                    'Padrão'
                                   ) : (
                                     `#${String(item.indiceTema || 1).padStart(2, '0')}`
                                   )}
@@ -813,6 +797,9 @@ export function FocusTab({
               </div>
             )}
             <div className={`rf-orbit${phase === 'break' ? ' break' : ''}`} ref={orbitRef}>
+              <div className="rf-sky" aria-hidden="true">
+                {STARS.map((s, i) => <i key={i} style={{ left: `${s.x}%`, top: `${s.y}%`, width: s.s, height: s.s, opacity: i < [30, 48, 70, 94, 120][simple ? 0 : li] ? s.o : 0 }} />)}
+              </div>
               <svg viewBox="0 0 340 340" aria-hidden="true">
                 <defs>
                   <linearGradient id="rfRing" x1="0" y1="0" x2="1" y2="1">
@@ -830,6 +817,9 @@ export function FocusTab({
                   style={{ strokeDasharray: C, strokeDashoffset: C * (1 - pct), stroke: phase === 'break' ? 'url(#rfBreak)' : 'url(#rfRing)' }} />
                 <circle className="planet" r="6" cx={170 + Math.cos(planetA) * R} cy={170 + Math.sin(planetA) * R} style={{ opacity: pct > 0 && pct < 1 ? 1 : 0 }} />
               </svg>
+              {plantaOn && phase === 'idle' && !murcha && (
+                <img className="rf-meta" src={urlDoAsset(especie.id, especie.estagios[especie.estagios.length - 1].assetKey) || ''} alt="" aria-hidden="true" draggable={false} />
+              )}
               {plantaOn && <Planta especie={especie} estagio={estagio} balanco={balanco} />}
               <div className={`center${plantaOn ? ' planta' : ''}`}>
                 <div className="time" role="timer" aria-label={`Tempo restante ${fmt(shownLeft)}`}>{fmt(shownLeft)}</div>
@@ -863,24 +853,21 @@ export function FocusTab({
                     )}
                   </div>
                   <div className="rf-field">
-                    <span className="lbl">Intensidade</span>
-                    <div className="rf-chips">
-                      {INTENSITY.map((it) => (
-                        <button type="button" key={it.id} className="rf-chip" aria-pressed={intensity === it.id && mins === it.mins} onClick={() => pickIntensity(it)}>
-                          {it.name} · {it.mins} min
-                        </button>
-                      ))}
-                      <button
-                        type="button"
-                        className="rf-chip"
-                        aria-pressed={intensity === 'custom'}
-                        onClick={() => setIntensity('custom')}
-                      >
-                        Personalizado {intensity === 'custom' ? `· ${mins} min` : ''}
+                    <div className="rf-lbl-row">
+                      <span className="lbl">Intensidade</span>
+                      <button type="button" className="rf-outro" aria-pressed={intensity === 'custom'} onClick={() => setIntensity('custom')}>
+                        Personalizado{intensity === 'custom' ? ` · ${mins} min` : ''}
                       </button>
                     </div>
+                    <div className="rf-tempos">
+                      {INTENSITY.map((it) => (
+                        <button type="button" key={it.id} className="rf-tempo" aria-label={`${it.name} · ${it.mins} min`} aria-pressed={intensity === it.id && mins === it.mins} onClick={() => pickIntensity(it)}>
+                          <b>{it.mins}</b><span>{it.name}</span>
+                        </button>
+                      ))}
+                    </div>
                     {intensity === 'custom' && (
-                      <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                      <div className="rf-custom">
                         <label htmlFor="rfCustomMins" className="lbl" style={{ margin: 0, whiteSpace: 'nowrap' }}>
                           Tempo personalizado:
                         </label>
@@ -895,19 +882,8 @@ export function FocusTab({
                             setMins(val);
                             setIntensity('custom');
                           }}
-                          style={{
-                            width: '80px',
-                            padding: '6px 10px',
-                            borderRadius: '10px',
-                            border: '1px solid var(--rx-line-2)',
-                            background: 'var(--rx-input)',
-                            color: 'var(--rx-ink)',
-                            fontWeight: 700,
-                            fontSize: '14px',
-                            textAlign: 'center'
-                          }}
                         />
-                        <span style={{ fontSize: '12px', color: 'var(--rx-ink-3)' }}>minutos (1 a 180 min)</span>
+                        <span className="rf-hint">minutos, de 1 a 180</span>
                       </div>
                     )}
                   </div>
@@ -925,6 +901,7 @@ export function FocusTab({
                       step="1"
                       aria-label="Temporizador de 5 a 120 minutos"
                       value={mins}
+                      style={{ '--cheio': `${((Math.max(5, Math.min(120, mins)) - 5) / 115) * 100}%` }}
                       onChange={(e) => {
                         const v = Math.max(5, Math.min(120, Math.round(Number(e.target.value)) || 25));
                         setMins(v);
@@ -933,11 +910,7 @@ export function FocusTab({
                       }}
                     />
                     <div className="rf-range-marks" aria-hidden="true">
-                      <span>5 min</span>
-                      <span>25 min</span>
-                      <span>60 min</span>
-                      <span>90 min</span>
-                      <span>120 min</span>
+                      {[5, 25, 60, 90, 120].map((v) => <span key={v} style={{ left: `${((v - 5) / 115) * 100}%` }}>{v}</span>)}
                     </div>
                   </div>
                   {focoTotalResetMsg && (
@@ -975,7 +948,7 @@ export function FocusTab({
                     </div>
                   )}
 
-                  <div className="rf-btns">
+                  <div className="rf-btns rf-ir">
                     <BotaoVidro type="button" base="rf-btn" onClick={start} disabled={abaixoDoMinimo}>
                       Começar sessão
                     </BotaoVidro>
@@ -1057,24 +1030,42 @@ export function FocusTab({
                 </>
               )}
             </div>
+          <div className="rf-tools" role="group" aria-label="Ajustes do foco">
+            {!simple && <button type="button" className="rf-switch" role="switch" aria-checked={!!g.planta} onClick={() => set({ planta: !g.planta })}><span className="knob" />Planta</button>}
+            <button
+              type="button"
+              className="rf-switch"
+              role="switch"
+              aria-checked={!!g.focoTotal}
+              data-testid="rf-switch-foco-total"
+              disabled={running}
+              onClick={() => set({ focoTotal: !g.focoTotal })}
+            >
+              <span className="knob" />Modo Foco Total
+            </button>
+            <button type="button" className="rf-switch" role="switch" aria-checked={simple} onClick={() => set({ simple: !simple })}><span className="knob" />Modo simples</button>
+            <button type="button" className="rf-switch" role="switch" aria-checked={!!g.reduce} onClick={() => set({ reduce: !g.reduce })}><span className="knob" />Reduzir movimento</button>
+          </div>
           </section>
 
-          <section className="rf-card" aria-labelledby="rfRep">
+          <section className="rf-card rf-semana" aria-labelledby="rfRep">
             <div className="rf-card-head"><div><h3 id="rfRep">Sua semana de foco</h3><p className="rf-sub">Segunda a domingo. Pausas planejadas não contam como falta.</p></div></div>
-            <div className="rf-stats">
-              <div><b>{rep.sessions}</b><span>{plural(rep.sessions, 'sessão concluída', 'sessões concluídas')}</span></div>
-              <div><b>{fmtMin(rep.minutes)}</b><span>de foco</span></div>
-              {!simple && <div><b>{rep.metDays} {plural(rep.metDays, 'dia', 'dias')}</b><span>com a meta mínima</span></div>}
-              <div><b>{rep.subjects.length}</b><span>{plural(rep.subjects.length, 'frente avançada', 'frentes avançadas')}</span></div>
+            <div className="rf-dado">
+              <strong>{rep.minutes >= 60 && <>{Math.floor(rep.minutes / 60)}<small>h</small>{' '}</>}{(rep.minutes < 60 || rep.minutes % 60 > 0) && <>{rep.minutes % 60}<small>min</small></>}</strong>
+              <ul>
+                <li><b>{rep.sessions}</b> {plural(rep.sessions, 'sessão concluída', 'sessões concluídas')}</li>
+                {!simple && <li><b>{rep.metDays}</b> {plural(rep.metDays, 'dia', 'dias')} com a meta mínima</li>}
+                <li><b>{rep.subjects.length}</b> {plural(rep.subjects.length, 'frente avançada', 'frentes avançadas')}</li>
+              </ul>
             </div>
             <div className="rf-report">
               <div>
                 <h4>Minutos por dia</h4>
-                <div className="rf-bars" role="img" aria-label={`Minutos de foco por dia: ${week.map((d) => `${d.name} ${d.st === 'rest' ? 'pausa' : d.min + ' min'}`).join(', ')}`}>
+                <div className={`rf-bars${week.some((d) => d.min) ? '' : ' vazia'}`} role="img" aria-label={`Minutos de foco por dia: ${week.map((d) => `${d.name} ${d.st === 'rest' ? 'pausa' : d.min + ' min'}`).join(', ')}`}>
                   {week.map((d) => (
-                    <div key={d.iso} className={`bar${d.isToday ? ' today' : ''}`} title={`${d.name}: ${d.st === 'rest' ? 'pausa planejada' : fmtMin(d.min)}`}>
+                    <div key={d.iso} className={`bar${d.isToday ? ' today' : ''}${d.min ? '' : ' zero'}`} title={`${d.name}: ${d.st === 'rest' ? 'pausa planejada' : fmtMin(d.min)}`}>
                       <span className="v">{d.st === 'rest' ? 'pausa' : d.min || ''}</span>
-                      <i className={d.st === 'rest' ? 'rest' : ''} style={{ height: d.st === 'rest' ? 2 : Math.round((d.min / maxMin) * 110) }} />
+                      <i className={d.st === 'rest' ? 'rest' : ''} style={{ height: d.st === 'rest' || !d.min ? 4 : Math.max(8, Math.round((d.min / maxMin) * 168)) }} />
                       <span>{d.name}</span>
                     </div>
                   ))}
@@ -1086,148 +1077,62 @@ export function FocusTab({
                   : <p className="rf-hint">Quando você concluir sessões nesta semana, elas aparecem aqui.</p>}
                 {!simple && rep.patterns.length > 0 && (<><h4>Padrões</h4>{rep.patterns.map((p) => <p key={p} className="rf-pattern">{p}</p>)}</>)}
               </div>
+              <div>
+                <h4>Sessões de hoje</h4>
+                {rep.today.length ? (
+                  <ul className="rf-log">{rep.today.map((l) => (
+                    <li key={l.id}><span>{l.at}</span><b>{l.subject}</b><span>{l.mins} min{l.full ? '' : ' · parcial'}</span>{(l.goal || l.note) && <em>{[l.goal, l.note].filter(Boolean).join(' → ')}</em>}</li>
+                  ))}</ul>
+                ) : <p className="rf-hint">Nenhuma sessão hoje ainda. Quando concluir, ela aparece aqui.</p>}
+              </div>
             </div>
-            <h4 className="rf-gap">Sessões de hoje</h4>
-            {rep.today.length ? (
-              <ul className="rf-log">{rep.today.map((l) => (
-                <li key={l.id}><span>{l.at}</span><b>{l.subject}</b><span>{l.mins} min{l.full ? '' : ' · parcial'}</span>{(l.goal || l.note) && <em>{[l.goal, l.note].filter(Boolean).join(' → ')}</em>}</li>
-              ))}</ul>
-            ) : <p className="rf-hint">Nenhuma sessão hoje ainda. Quando concluir, ela aparece aqui.</p>}
           </section>
 
-          {/* ACOMPANHAMENTO DE PLANTINHAS E ELEMENTOS PRODUZIDOS (SEMANA / MÊS) */}
-          <section className="rf-card" aria-labelledby="rfJardim" data-testid="rf-jardim-evolucao">
-            <div className="rf-card-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
-              <div>
-                <h3 id="rfJardim">Evolução de Cultivos e Elementos</h3>
-                <p className="rf-sub">
-                  Acompanhe as plantinhas, mundos, naves e elementos produzidos nas suas sessões reais de foco.
-                </p>
-              </div>
-              <div className="rf-chips" role="group" aria-label="Período de evolução dos cultivos">
-                <button
-                  type="button"
-                  className="rf-chip"
-                  aria-pressed={periodoCultivo === 'semana'}
-                  data-testid="rf-jardim-periodo-semana"
-                  onClick={() => setPeriodoCultivo('semana')}
-                >
-                  Semana (7d)
-                </button>
-                <button
-                  type="button"
-                  className="rf-chip"
-                  aria-pressed={periodoCultivo === 'mes'}
-                  data-testid="rf-jardim-periodo-mes"
-                  onClick={() => setPeriodoCultivo('mes')}
-                >
-                  Mês (30d)
-                </button>
-              </div>
-            </div>
-
-            <div className="rf-stats">
-              <div>
-                <b data-testid="rf-jardim-concluidos">{evolucaoCultivos.concluidos}</b>
-                <span>{plural(evolucaoCultivos.concluidos, 'cultivo concluído', 'cultivos concluídos')}</span>
-              </div>
-              <div>
-                <b data-testid="rf-jardim-tempo">{fmtMin(evolucaoCultivos.tempoTotalMin)}</b>
-                <span>tempo de foco associado</span>
-              </div>
-              <div>
-                <b>{evolucaoCultivos.emEvolucao}</b>
-                <span>{plural(evolucaoCultivos.emEvolucao, 'em evolução parcial', 'em evolução parcial')}</span>
-              </div>
-              <div>
-                <b>{evolucaoCultivos.variedades}</b>
-                <span>{plural(evolucaoCultivos.variedades, 'espécie cultivada', 'espécies cultivadas')}</span>
-              </div>
-            </div>
-
-            {evolucaoCultivos.itens.length === 0 ? (
-              <div className="rf-jardim-empty" data-testid="rf-cultivos-vazio">
-                <img
-                  src={urlDoAsset(especie.id, 'semente')}
-                  alt=""
-                  width="54"
-                  height="54"
-                />
-                <div>
-                  <b>Nenhum cultivo registrado {periodoCultivo === 'semana' ? 'nesta semana' : 'neste mês'}</b>
-                  <p className="rf-hint" style={{ margin: '4px 0 0' }}>
-                    Inicie e conclua uma sessão de foco para produzir {especie.nome} ou qualquer elemento do catálogo e acompanhar sua linha do tempo aqui.
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <ul className="rf-jardim-list" data-testid="rf-cultivos-lista">
-                {evolucaoCultivos.itens.slice(0, 24).map((item) => (
-                  <li key={item.id} className="rf-jardim-item" data-testid="rf-cultivo-item">
-                    <div className="rf-jardim-thumb">
-                      <img
-                        src={urlDoAsset(item.especie.id, item.estagio.assetKey)}
-                        alt={`${item.especie.nome} — ${item.estagio.nome}`}
-                        width="48"
-                        height="48"
-                      />
-                    </div>
-                    <div className="rf-jardim-info">
-                      <div className="rf-jardim-top">
-                        <b>{item.especie.nome}</b>
-                        <span
-                          className="rf-jardim-stage"
-                          data-full={item.full ? 'true' : 'false'}
-                        >
-                          {item.estagio.nome}
-                        </span>
-                      </div>
-                      <span className="rf-jardim-meta">
-                        {item.subject} · <b>{item.mins} min</b> · {item.dataFormatada} às {item.at}
-                      </span>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          {/* DESAFIOS E DESBLOQUEIOS DE CULTIVO */}
-          <section className="rf-card" aria-labelledby="rfDesafios" data-testid="rf-desafios-cultivo">
-            <div className="rf-card-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
-              <div>
-                <h3 id="rfDesafios">Desafios de Cultivo</h3>
-                <p className="rf-sub">
-                  Conclua sessões de diferentes durações e desafios para desbloquear novos cultivos em todos os temas.
-                </p>
-              </div>
-              <span className="rf-pal-pill">
-                <Trophy size={13} /> {desafiosCultivo.filter((d) => d.concluido).length} de {desafiosCultivo.length} desafios · {totalDesbloqueados}/{ESPECIES.length} cultivos
-              </span>
-            </div>
-            <ul className="rf-desafios-grid">
-              {desafiosCultivo.map((d) => (
-                <li key={d.id} className={`rf-desafio${d.concluido ? ' done' : ''}`} data-testid={`rf-desafio-${d.id}`}>
-                  <div className="rf-desafio-top">
-                    <b>{d.titulo}</b>
-                    <span className="rf-desafio-reward">
-                      {d.concluido ? '✓ Liberado' : `+${d.qtdCultivos} cultivos`}
-                    </span>
-                  </div>
-                  <p>{d.descricao}</p>
-                  <div className="rf-desafio-bar" aria-hidden="true">
-                    <i style={{ width: `${d.progressoPct}%` }} />
-                  </div>
-                  <small>{d.atual} / {d.meta} {d.tipo === 'sessao_min' || d.tipo === 'minutos_acumulados' ? 'min' : d.tipo === 'dias_distintos' ? 'dias' : 'sessões'}</small>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
+        </>
 
         {!simple && (
-          <div className="rf-col">
-            <section className="rf-card" aria-label="Cristal de foco e nível">
+          <>
+            <section className="rf-card rf-constel" aria-labelledby="rfCon">
+              <div className="rf-card-head"><div><h3 id="rfCon">Constância da semana</h3>
+                <p className="rf-sub">{rep.metDays} de {week.filter((d) => d.st === 'met' || d.st === 'below' || d.st === 'today').length} {plural(week.filter((d) => d.st === 'met' || d.st === 'below' || d.st === 'today').length, 'dia', 'dias')} até hoje com a meta mínima de {g.minGoal} {plural(g.minGoal, 'sessão', 'sessões')}. Hoje: {todayN} de {g.minGoal}.</p></div></div>
+              <svg viewBox="0 0 300 120" role="img" aria-label={`Constância da semana: ${rep.metDays} dias com a meta mínima`}>
+                <defs><linearGradient id="rfLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#A78BFA" /><stop offset="1" stopColor="#60A5FA" /></linearGradient></defs>
+                {week.slice(0, 6).map((d, i) => {
+                  const a = d.st; const b = week[i + 1].st;
+                  const ok = (x) => x === 'met' || x === 'rest';
+                  return ok(a) && ok(b) && (a === 'met' || b === 'met')
+                    ? <line key={d.iso} className="ln" x1={pts[i][0]} y1={pts[i][1]} x2={pts[i + 1][0]} y2={pts[i + 1][1]} /> : null;
+                })}
+                {week.map((d, i) => {
+                  const [x, y] = pts[i];
+                  const label = { met: 'meta cumprida', below: 'abaixo da meta', rest: 'pausa planejada', future: 'ainda não chegou', today: 'hoje, em andamento' }[d.st];
+                  const toggle = () => setG(toggleRest(g, d.iso));
+                  return (
+                    <g key={d.iso}>
+                      <title>{`${d.name}: ${label}${d.n ? `, ${d.n} sessões` : ''}`}</title>
+                      <circle className={d.st === 'today' ? 'star-today' : `star-${d.st}`} cx={x} cy={y} r={d.st === 'below' ? 3.5 : 6} />
+                      {d.iso > today && <circle className="hit" cx={x} cy={y} r="16" tabIndex={0} role="button" aria-label={`${d.name}: ${d.st === 'rest' ? 'desfazer pausa planejada' : 'planejar pausa'}`}
+                        onClick={toggle} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } }} />}
+                      <text x={x} y="108" textAnchor="middle" className={d.isToday ? 'today' : ''}>{d.name}</text>
+                    </g>
+                  );
+                })}
+              </svg>
+              <div className="rf-legend">
+                <span><i className="l-met" />Meta mínima</span><span><i className="l-below" />Abaixo da meta</span><span><i className="l-rest" />Pausa planejada</span>
+              </div>
+              <p className="rf-hint">Toque num dia futuro para planejar uma pausa.</p>
+              <div className="rf-goal">
+                <span>Minha meta mínima por dia</span>
+                <span className="rf-stepper">
+                  <button type="button" aria-label="Diminuir meta" onClick={() => apply(setGoal(g, g.minGoal - 1))}>−</button>
+                  <b>{g.minGoal}</b>
+                  <button type="button" aria-label="Aumentar meta" onClick={() => apply(setGoal(g, g.minGoal + 1))}>+</button>
+                </span>
+              </div>
+            </section>
+
+            <section className="rf-card rf-nivel" aria-label="Cristal de foco e nível">
               <div className="rf-crystal">
                 <svg viewBox="0 0 84 100" aria-hidden="true">
                   <defs><linearGradient id="rfCrystal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#C4B5FD" /><stop offset=".55" stopColor="#A78BFA" /><stop offset="1" stopColor="#60A5FA" /></linearGradient></defs>
@@ -1243,8 +1148,7 @@ export function FocusTab({
               </div>
               <div className="rf-lvl">
                 <div className="rf-lvl-row"><b>{LEVELS[li].name}</b><span>{next ? `${next.min - g.metDates.length} ${plural(next.min - g.metDates.length, 'dia constante', 'dias constantes')} até ${next.name}` : 'Nível máximo'}</span></div>
-                <div className="rf-ladder" role="img" aria-label={`Nível ${li + 1} de ${LEVELS.length}`}>{LEVELS.map((l, i) => <i key={l.name} className={i <= li ? 'on' : ''} />)}</div>
-                <p className="rf-hint">{LEVELS.map((l, i) => <React.Fragment key={l.name}>{i > 0 && ' › '}{i === li ? <b>{l.name}</b> : l.name}</React.Fragment>)}</p>
+                <div className="rf-ladder" role="img" aria-label={`Nível ${li + 1} de ${LEVELS.length}`}>{LEVELS.map((l, i) => <span key={l.name} className={i === li ? 'aqui' : ''}><i className={i <= li ? 'on' : ''} />{l.name}</span>)}</div>
                 <p className="rf-hint">O nível sobe com dias em que você bate sua meta mínima. Ele nunca desce.</p>
               </div>
               <div className="rf-lvl">
@@ -1288,46 +1192,6 @@ export function FocusTab({
               </section>
             )}
 
-            <section className="rf-card rf-constel" aria-labelledby="rfCon">
-              <div className="rf-card-head"><div><h3 id="rfCon">Constância da semana</h3>
-                <p className="rf-sub">{rep.metDays} de {week.filter((d) => d.st === 'met' || d.st === 'below' || d.st === 'today').length} {plural(week.filter((d) => d.st === 'met' || d.st === 'below' || d.st === 'today').length, 'dia', 'dias')} até hoje com a meta mínima de {g.minGoal} {plural(g.minGoal, 'sessão', 'sessões')}. Hoje: {todayN} de {g.minGoal}.</p></div></div>
-              <svg viewBox="0 0 300 120" role="img" aria-label={`Constância da semana: ${rep.metDays} dias com a meta mínima`}>
-                <defs><linearGradient id="rfLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#A78BFA" /><stop offset="1" stopColor="#60A5FA" /></linearGradient></defs>
-                {week.slice(0, 6).map((d, i) => {
-                  const a = d.st; const b = week[i + 1].st;
-                  const ok = (x) => x === 'met' || x === 'rest';
-                  return ok(a) && ok(b) && (a === 'met' || b === 'met')
-                    ? <line key={d.iso} className="ln" x1={pts[i][0]} y1={pts[i][1]} x2={pts[i + 1][0]} y2={pts[i + 1][1]} /> : null;
-                })}
-                {week.map((d, i) => {
-                  const [x, y] = pts[i];
-                  const label = { met: 'meta cumprida', below: 'abaixo da meta', rest: 'pausa planejada', future: 'ainda não chegou', today: 'hoje, em andamento' }[d.st];
-                  const toggle = () => setG(toggleRest(g, d.iso));
-                  return (
-                    <g key={d.iso}>
-                      <title>{`${d.name}: ${label}${d.n ? `, ${d.n} sessões` : ''}`}</title>
-                      <circle className={d.st === 'today' ? 'star-today' : `star-${d.st}`} cx={x} cy={y} r={d.st === 'below' ? 3.5 : 6} />
-                      {d.iso > today && <circle className="hit" cx={x} cy={y} r="16" tabIndex={0} role="button" aria-label={`${d.name}: ${d.st === 'rest' ? 'desfazer pausa planejada' : 'planejar pausa'}`}
-                        onClick={toggle} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } }} />}
-                      <text x={x} y="108" textAnchor="middle" className={d.isToday ? 'today' : ''}>{d.name}</text>
-                    </g>
-                  );
-                })}
-              </svg>
-              <div className="rf-legend">
-                <span><i className="l-met" />Meta mínima</span><span><i className="l-below" />Abaixo da meta</span><span><i className="l-rest" />Pausa planejada</span>
-              </div>
-              <p className="rf-hint">Toque num dia futuro para planejar uma pausa.</p>
-              <div className="rf-goal">
-                <span>Minha meta mínima por dia</span>
-                <span className="rf-stepper">
-                  <button type="button" aria-label="Diminuir meta" onClick={() => apply(setGoal(g, g.minGoal - 1))}>−</button>
-                  <b>{g.minGoal}</b>
-                  <button type="button" aria-label="Aumentar meta" onClick={() => apply(setGoal(g, g.minGoal + 1))}>+</button>
-                </span>
-              </div>
-            </section>
-
             <section className="rf-card" aria-labelledby="rfBad">
               <div className="rf-card-head"><div><h3 id="rfBad">Emblemas</h3><p className="rf-sub">Só você vê. Sem ranking.</p></div></div>
               <div className="rf-badges">
@@ -1339,8 +1203,120 @@ export function FocusTab({
                 ))}
               </div>
             </section>
-          </div>
+          </>
         )}
+
+          {/* ACOMPANHAMENTO DE PLANTINHAS E ELEMENTOS PRODUZIDOS (SEMANA / MÊS) */}
+          <section className="rf-card" aria-labelledby="rfJardim" data-testid="rf-jardim-evolucao" data-larga>
+            <div className="rf-card-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
+              <div>
+                <h3 id="rfJardim">Seus cultivos</h3>
+                <p className="rf-sub">
+                  Cada sessão deixa um aqui: plantas, mundos, naves e outros elementos.
+                </p>
+              </div>
+              <div className="rf-chips" role="group" aria-label="Período de evolução dos cultivos">
+                <button
+                  type="button"
+                  className="rf-chip"
+                  aria-pressed={periodoCultivo === 'semana'}
+                  data-testid="rf-jardim-periodo-semana"
+                  onClick={() => setPeriodoCultivo('semana')}
+                >
+                  7 dias
+                </button>
+                <button
+                  type="button"
+                  className="rf-chip"
+                  aria-pressed={periodoCultivo === 'mes'}
+                  data-testid="rf-jardim-periodo-mes"
+                  onClick={() => setPeriodoCultivo('mes')}
+                >
+                  30 dias
+                </button>
+              </div>
+            </div>
+
+            <ul className="rf-fatos">
+              <li><b data-testid="rf-jardim-concluidos">{evolucaoCultivos.concluidos}</b> {plural(evolucaoCultivos.concluidos, 'cultivo concluído', 'cultivos concluídos')}</li>
+              <li><b data-testid="rf-jardim-tempo">{fmtMin(evolucaoCultivos.tempoTotalMin)}</b> de foco neles</li>
+              <li><b>{evolucaoCultivos.emEvolucao}</b> em evolução parcial</li>
+              <li><b>{evolucaoCultivos.variedades}</b> {plural(evolucaoCultivos.variedades, 'espécie cultivada', 'espécies cultivadas')}</li>
+            </ul>
+
+            {evolucaoCultivos.itens.length === 0 ? (
+              <div className="rf-jardim-empty" data-testid="rf-cultivos-vazio">
+                <img
+                  src={urlDoAsset(especie.id, especie.estagios[especie.estagios.length - 1].assetKey) || ''}
+                  alt=""
+                  width="54"
+                  height="54"
+                />
+                <div>
+                  <b>Nenhum cultivo registrado {periodoCultivo === 'semana' ? 'nos últimos 7 dias' : 'nos últimos 30 dias'}</b>
+                  <p className="rf-hint" style={{ margin: '4px 0 0' }}>
+                    Conclua uma sessão e {especie.nome} aparece aqui.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <ul className="rf-jardim-list" data-testid="rf-cultivos-lista">
+                {evolucaoCultivos.itens.slice(0, 24).map((item) => (
+                  <li key={item.id} className="rf-jardim-item" data-testid="rf-cultivo-item">
+                    <div className="rf-jardim-thumb">
+                      <img
+                        src={urlDoAsset(item.especie.id, item.estagio.assetKey)}
+                        alt={`${item.especie.nome} — ${item.estagio.nome}`}
+                        width="48"
+                        height="48"
+                      />
+                    </div>
+                    <div className="rf-jardim-info">
+                      <div className="rf-jardim-top">
+                        <b>{item.especie.nome}</b>
+                        <span
+                          className="rf-jardim-stage"
+                          data-full={item.full ? 'true' : 'false'}
+                        >
+                          {item.estagio.nome}
+                        </span>
+                      </div>
+                      <span className="rf-jardim-meta">
+                        <span>{item.subject} · <b>{item.mins} min</b></span> <span>{item.dataFormatada} às {item.at}</span>
+                      </span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          {/* DESAFIOS E DESBLOQUEIOS DE CULTIVO */}
+          <section className="rf-card" aria-labelledby="rfDesafios" data-testid="rf-desafios-cultivo" data-larga>
+            <div className="rf-card-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
+              <div>
+                <h3 id="rfDesafios">Próximos desafios</h3>
+                <p className="rf-sub">
+                  Cada desafio cumprido libera novos cultivos.
+                </p>
+              </div>
+              <p className="rf-placar"><b>{desafiosFeitos}</b> de {desafiosCultivo.length} desafios · <b>{totalDesbloqueados}</b> de {ESPECIES.length} cultivos</p>
+            </div>
+            <ul className="rf-desafios-grid" id="rfDesafiosLista">
+              {desafiosEmOrdem.map((d, i) => (
+                <li key={d.id} className={`rf-desafio${d.concluido ? ' done' : ''}`} data-testid={`rf-desafio-${d.id}`} hidden={!todosDesafios && i >= 3}>
+                  <strong>{d.atual}<small>/{d.meta} {d.tipo === 'sessao_min' || d.tipo === 'minutos_acumulados' ? 'min' : d.tipo === 'dias_distintos' ? 'dias' : 'sessões'}</small></strong>
+                  <div className="rf-desafio-bar" aria-hidden="true"><i style={{ width: `${d.progressoPct}%` }} /></div>
+                  <b>{d.titulo}</b>
+                  <p>{d.descricao}</p>
+                  <span className="rf-desafio-reward">{d.concluido ? <><Check size={14} aria-hidden="true" />Liberado</> : `+${d.qtdCultivos} cultivos`}</span>
+                </li>
+              ))}
+            </ul>
+            <button type="button" className="rf-btn ghost rf-mais" aria-expanded={todosDesafios} aria-controls="rfDesafiosLista" onClick={() => setTodosDesafios((v) => !v)}>
+              {todosDesafios ? <>Mostrar só os próximos<ChevronUp size={16} aria-hidden="true" /></> : <>Ver os {desafiosCultivo.length} desafios<ChevronDown size={16} aria-hidden="true" /></>}
+            </button>
+          </section>
       </div>
 
       {stopAsk && (
