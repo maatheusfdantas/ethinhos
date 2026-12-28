@@ -4,6 +4,7 @@ import React from 'react';
 import { AdminPortalTab } from '../components/AdminPortalTab';
 
 vi.mock('../utils/api', () => ({
+  getActiveUserId: () => 'usr_adm',
   apiFetch: vi.fn(async () => ({
     ok: true,
     json: async () => ({
@@ -26,7 +27,7 @@ describe('Portal do Administrador — Remoção do Laboratório Experimental', (
     render(<AdminPortalTab />);
 
     // Aguarda carregar dados iniciais
-    expect(await screen.findByText(/Total de Contas/i)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Contas' })).toBeInTheDocument();
 
     // Não deve exibir botão de aba Teste nem Laboratório Experimental / Lumo 2.0
     expect(screen.queryByRole('button', { name: /^teste$/i })).toBeNull();
@@ -35,8 +36,9 @@ describe('Portal do Administrador — Remoção do Laboratório Experimental', (
     expect(screen.queryByTestId('pomodo-card')).toBeNull();
 
     // Demais abas administrativas continuam funcionando
-    const tokensTabBtn = screen.getByRole('button', { name: /Tokens \(48h\)/i });
-    fireEvent.click(tokensTabBtn);
-    expect(screen.getByText(/Total de Contas/i)).toBeInTheDocument();
+    for (const tela of ['Pessoas', 'Chamados', 'Profissionais', 'Sistema']) {
+      fireEvent.click(screen.getByRole('button', { name: tela }));
+      expect(screen.getByRole('heading', { level: 1, name: tela })).toBeInTheDocument();
+    }
   });
 });

@@ -1,0 +1,12 @@
+{
+  "branch": "agent/portal-novo-20261228",
+  "aprovacoes": [
+    {
+      "tipo": "large-removal",
+      "arquivo": "src/components/AdminPortalTab.jsx",
+      "linhas": 2176,
+      "aprovadoPor": "usuario em 28/12: 'aprovo o protótipo, pode montar o novo portal'",
+      "em": "2026-12-28T17:40:53.363Z"
+    }
+  ]
+}

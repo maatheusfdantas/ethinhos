@@ -5,6 +5,7 @@ import { LumoMascot } from '../components/LumoMascot';
 import { AdminPortalTab } from '../components/AdminPortalTab';
 
 vi.mock('../utils/api', () => ({
+  getActiveUserId: () => 'usr_adm',
   apiFetch: vi.fn(async () => ({
     ok: true,
     json: async () => ({
@@ -75,7 +76,7 @@ describe('LumoMascot Component 3.0 (Organic Morphing Mascot)', () => {
 
   it('mantém o LumoMascot funcional isoladamente e confirma que o laboratório experimental foi removido do AdminPortalTab', async () => {
     render(<AdminPortalTab />);
-    expect(await screen.findByText(/Total de Contas/i)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Contas' })).toBeInTheDocument();
     expect(screen.queryByTestId('pomodo-card')).toBeNull();
     expect(screen.queryByText(/Mascote Lumo 2\.0/i)).toBeNull();
   });

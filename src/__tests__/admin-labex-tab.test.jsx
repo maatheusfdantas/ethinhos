@@ -6,6 +6,7 @@ import { LABEX_STORAGE_KEY, LABEX_EXPERIMENTS } from '../components/labex/labexC
 import { MOTION_LIBRARY } from '../components/labex/experiments/motionCatalog';
 
 vi.mock('../utils/api', () => ({
+  getActiveUserId: () => 'usr_adm',
   apiFetch: vi.fn(async () => ({
     ok: true,
     json: async () => ({
@@ -27,6 +28,12 @@ vi.mock('../utils/api', () => ({
   }))
 }));
 
+// O Labex fica dentro de Sistema.
+const abreLabex = () => {
+  fireEvent.click(screen.getByRole('button', { name: 'Sistema' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Labex' }));
+};
+
 describe('Portal do Administrador — Aba Labex', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -35,10 +42,9 @@ describe('Portal do Administrador — Aba Labex', () => {
 
   it('exibe a aba Labex e lista os experimentos iniciais com rótulo da solicitação', async () => {
     render(<AdminPortalTab />);
-    expect(await screen.findByText(/Total de Contas/i)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Contas' })).toBeInTheDocument();
 
-    const labexBtn = screen.getByRole('button', { name: /Labex/i });
-    fireEvent.click(labexBtn);
+    abreLabex();
 
     expect(screen.getByText(/Laboratório de Experimentos UX\/UI/i)).toBeInTheDocument();
     expect(screen.getByText('Biblioteca de animações')).toBeInTheDocument();
@@ -54,9 +60,9 @@ describe('Portal do Administrador — Aba Labex', () => {
 
   it('filtra experimentos por categoria', async () => {
     render(<AdminPortalTab />);
-    await screen.findByText(/Total de Contas/i);
+    await screen.findByRole('heading', { name: 'Contas' });
 
-    fireEvent.click(screen.getByRole('button', { name: /Labex/i }));
+    abreLabex();
     fireEvent.click(screen.getByRole('button', { name: 'Cursor & Hover' }));
 
     expect(screen.getByText('Micro-interações de Mouse em Cards e Botões')).toBeInTheDocument();
@@ -65,9 +71,9 @@ describe('Portal do Administrador — Aba Labex', () => {
 
   it('abre experimento no laboratório, alterna tema/viewport e salva decisão e anotação no localStorage', async () => {
     render(<AdminPortalTab />);
-    await screen.findByText(/Total de Contas/i);
+    await screen.findByRole('heading', { name: 'Contas' });
 
-    fireEvent.click(screen.getByRole('button', { name: /Labex/i }));
+    abreLabex();
 
     // Abre a Biblioteca de 216 animações pela posição dela no catálogo (a ordem muda quando entram experimentos novos)
     const idxBiblioteca = LABEX_EXPERIMENTS.findIndex((e) => e.requestLabel === 'Biblioteca de animações');
