@@ -17,6 +17,7 @@ Fonte única. `GEMINI.md` e `CLAUDE.md` só apontam para este arquivo. Vale para
 - Faça só a tarefa aprovada. Sem refatoração oportunista, sem "já que estou aqui".
 - **Antes de editar**, apresente ao usuário: objetivo, arquivos previstos e critérios de aceite. Depois registre com `npm run scope:init -- "<tarefa>" <arquivos ou globs>`.
 - Precisou mexer em algo fora do plano (arquivo, arquitetura, dependência)? **Pare e peça aprovação.** Só então `npm run scope:add -- <glob> --aprovado-por "<onde o usuário aprovou>"`.
+- Remoção grande ou arquivo protegido apagado, com aprovação do usuário: registre com `scope:allow-large-removal` ou `scope:allow-delete` **depois** de ele aprovar, citando a frase dele. O comando grava `.agent-approvals/<branch>.json`, que vai no commit: é assim que o GitHub reconhece a aprovação. Vale só para aquela branch, aquele arquivo e aquela quantidade de linhas. Nunca edite esse arquivo à mão nem registre aprovação que não existiu.
 - Não instale dependências sem aprovação explícita.
 
 ## 3. Preservação
@@ -69,8 +70,9 @@ Use o modelo de `docs/08-processo-de-revisao.md`: o que mudou (por arquivo), com
 |---|---|---|
 | Branch atrasada em relação a `origin/main` | Bloqueio (agente) / aviso | `npm run guard`, hooks |
 | Arquivos fora do escopo declarado | Bloqueio em branches `agent/*` | guard + hook de commit |
-| Apagar ou renomear arquivos protegidos | Bloqueio | guard (lista em `.agent-protected.json`) |
-| Remoção grande de linhas em um arquivo | Bloqueio / aviso | guard |
+| Apagar ou renomear arquivos protegidos | Bloqueio, salvo aprovação registrada | guard (lista em `.agent-protected.json`) |
+| Remoção grande de linhas em um arquivo | Bloqueio / aviso, salvo aprovação registrada | guard |
+| Aprovação registrada ser verdadeira | **Só instrução** + revisão humana (aparece na checagem do GitHub) | `.agent-approvals/` |
 | Segredos adicionados ao código | Bloqueio | guard |
 | Dependência nova sem aprovação | Bloqueio | guard |
 | Mexer nas regras, hooks ou no guard | Bloqueio em branches `agent/*` | guard |

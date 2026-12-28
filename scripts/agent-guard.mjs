@@ -3,7 +3,7 @@
 //
 //   node scripts/agent-guard.mjs --staged            (hook de commit)
 //   node scripts/agent-guard.mjs --range origin/main  (hook de push, manual)
-//   node scripts/agent-guard.mjs --range origin/main --ci   (CI: sem arquivo de escopo local)
+//   node scripts/agent-guard.mjs --range origin/main --ci   (CI: sem arquivo de escopo local; lê as aprovações em .agent-approvals/)
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -37,6 +37,17 @@ const matchesAny = (path, globs) => (globs || []).some((g) => globToRegExp(g).te
 export const isProtected = (path, cfg) => (cfg?.files || []).includes(path) || (cfg?.dirs || []).some((d) => path.startsWith(d.endsWith('/') ? d : `${d}/`));
 const isRulePath = (p) => RULE_FILES.includes(p) || RULE_PREFIXES.some((x) => p.startsWith(x));
 
+/** Aprovações do usuário que vão junto com o código, uma por branch: .agent-approvals/<branch>.json (gravado por agent-scope.mjs). */
+export const APPROVALS_DIR = '.agent-approvals';
+export const approvalsFile = (branch) => `${APPROVALS_DIR}/${String(branch).replace(/[^A-Za-z0-9._-]/g, '__')}.json`;
+/** Só vale registro completo, da própria branch, para um arquivo exato (sem curinga). Conteúdo estranho não aprova nada. */
+export function validApprovals(raw, branch) {
+  if (!raw || raw.branch !== branch || !Array.isArray(raw.aprovacoes)) return [];
+  return raw.aprovacoes.filter((a) => a && typeof a.arquivo === 'string' && a.arquivo && !/[*?]/.test(a.arquivo)
+    && typeof a.aprovadoPor === 'string' && a.aprovadoPor.trim().length >= 8
+    && (a.tipo === 'delete' || (a.tipo === 'large-removal' && Number.isInteger(a.linhas) && a.linhas > 0)));
+}
+
 export function scanSecrets(path, lines) {
   if (NO_SECRET_SCAN.test(path)) return [];
   const hits = [];
@@ -51,8 +62,9 @@ export function addedDependencies(base, head) {
 }
 
 /** Pura (testável): recebe os fatos do diff e devolve erros e avisos. */
-export function evaluate({ changes, scope, cfg, behind = 0, isAgentBranch = false, ci = false, addedLines = {}, depsAdded = [] }) {
-  const errors = []; const warnings = [];
+export function evaluate({ changes, scope, cfg, behind = 0, isAgentBranch = false, ci = false, addedLines = {}, depsAdded = [], approvals = [] }) {
+  const errors = []; const warnings = []; const used = [];
+  const approved = (tipo, path) => approvals.find((a) => a.tipo === tipo && a.arquivo === path);
   const strictScope = isAgentBranch && !ci;
 
   if (!scope) {
@@ -72,18 +84,24 @@ export function evaluate({ changes, scope, cfg, behind = 0, isAgentBranch = fals
       if (FORBIDDEN.some((re) => re.test(p)) && c.status !== 'D') errors.push(`Arquivo proibido no commit: ${p} (segredos ou chaves não entram no repositório).`);
     }
     if (scope && scope.allowed?.length && !ci) {
-      for (const p of touched(c)) if (!matchesAny(p, scope.allowed)) errors.push(`Fora do escopo: ${p}. Pare e peça aprovação ao usuário; só então: npm run scope:add -- "${p}" --aprovado-por "<onde ele aprovou>".`);
+      for (const p of touched(c)) if (!p.startsWith(`${APPROVALS_DIR}/`) && !matchesAny(p, scope.allowed)) errors.push(`Fora do escopo: ${p}. Pare e peça aprovação ao usuário; só então: npm run scope:add -- "${p}" --aprovado-por "<onde ele aprovou>".`);
     }
     if (c.status === 'D' || c.status === 'R') {
       const gone = c.status === 'D' ? c.path : c.oldPath;
-      if (isProtected(gone, cfg) && !matchesAny(gone, scope?.allowDelete)) {
+      const ok = approved('delete', gone);
+      if (isProtected(gone, cfg) && ok) used.push(ok);
+      else if (isProtected(gone, cfg) && !matchesAny(gone, scope?.allowDelete)) {
         errors.push(`Remoção/renomeação de arquivo protegido: ${gone}. Não apague: mova para _to_delete/ só com aprovação (npm run scope:allow-delete -- "${gone}" --aprovado-por "...").`);
       }
     }
     if (c.status === 'M' && c.oldLines > 0) {
       const ratio = c.deleted / c.oldLines;
-      const allowed = matchesAny(c.path, scope?.allowLargeRemoval);
-      if (!allowed && c.deleted >= 150 && ratio > 0.5) errors.push(`Remoção muito grande em ${c.path}: ${c.deleted} de ${c.oldLines} linhas (${Math.round(ratio * 100)}%). Isso costuma ser simplificação ou troca por versão genérica. Justifique ao usuário e registre com scope:allow-large-removal.`);
+      const reg = approved('large-removal', c.path);
+      const big = c.deleted >= 150 && ratio > 0.5;
+      const allowed = reg ? c.deleted <= reg.linhas : matchesAny(c.path, scope?.allowLargeRemoval);
+      if (reg && allowed && big) used.push(reg);
+      if (reg && !allowed && big) errors.push(`Remoção maior que a aprovada em ${c.path}: ${c.deleted} linhas, e a aprovação vale até ${reg.linhas}. Mostre ao usuário o que mudou e registre de novo com scope:allow-large-removal.`);
+      else if (!allowed && c.deleted >= 150 && ratio > 0.5) errors.push(`Remoção muito grande em ${c.path}: ${c.deleted} de ${c.oldLines} linhas (${Math.round(ratio * 100)}%). Isso costuma ser simplificação ou troca por versão genérica. Justifique ao usuário e registre com scope:allow-large-removal.`);
       else if (!allowed && c.deleted >= 60 && ratio > 0.4) warnings.push(`Muitas linhas removidas em ${c.path} (${c.deleted} de ${c.oldLines}). Confirme que nada existente foi perdido.`);
     }
     if (isAgentBranch && touched(c).some(isRulePath) && !scope?.allowRules) {
@@ -94,7 +112,7 @@ export function evaluate({ changes, scope, cfg, behind = 0, isAgentBranch = fals
     for (const label of scanSecrets(path, lines)) errors.push(`Possível ${label} adicionado em ${path}. Remova e use variáveis de ambiente.`);
   }
   if (depsAdded.length && !scope?.allowDependencies) errors.push(`Dependência(s) nova(s) sem aprovação: ${depsAdded.join(', ')}.`);
-  return { errors, warnings };
+  return { errors, warnings, used };
 }
 
 /* ---------------- git ---------------- */
@@ -139,9 +157,16 @@ function main(argv) {
   const cfg = existsSync('.agent-protected.json') ? JSON.parse(readFileSync('.agent-protected.json', 'utf8')) : {};
   const scope = existsSync('.agent-scope.json') ? JSON.parse(readFileSync('.agent-scope.json', 'utf8')) : null;
   const behind = Number((tryGit(['rev-list', '--count', `HEAD..${base}`]) || '0').trim()) || 0;
+  const file = approvalsFile(branch);
+  let approvals = [];
+  try { if (existsSync(file)) approvals = validApprovals(JSON.parse(readFileSync(file, 'utf8')), branch); } catch { /* ilegível: não aprova nada */ }
   const facts = collect(mode, base);
-  const { errors, warnings } = evaluate({ ...facts, scope, cfg, behind, isAgentBranch, ci });
+  const { errors, warnings, used } = evaluate({ ...facts, scope, cfg, behind, isAgentBranch, ci, approvals });
   warnings.forEach((w) => console.warn(`  aviso: ${w}`));
+  for (const a of used) {
+    const msg = `Aprovação registrada: ${a.arquivo} (${a.tipo === 'delete' ? 'apagar' : `até ${a.linhas} linhas removidas`}). Usuário: ${a.aprovadoPor}`.replace(/[\r\n%]+/g, ' ');
+    console.log(ci ? `::warning title=Aprovação do usuário::${msg}` : `  ${msg}`);
+  }
   if (errors.length) {
     console.error(`\nGuard do Ethos: ${errors.length} problema(s) impedem a continuidade (${branch}):`);
     errors.forEach((e) => console.error(`  ✖ ${e}`));

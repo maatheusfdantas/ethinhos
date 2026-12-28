@@ -37,6 +37,7 @@ lint · typecheck · test · build · guard
 - [ ] `git rev-list --count <branch>..origin/main` = 0 (não partiu de base antiga).
 - [ ] `git diff --stat origin/main...` só tem arquivos do escopo declarado.
 - [ ] Nenhum arquivo removido ou renomeado de `src/`, `functions/`, `cloudflare/migrations/`, `tests/` sem aprovação registrada.
+- [ ] Cada aprovação em `.agent-approvals/` corresponde a algo que o usuário disse mesmo (a frase aparece como aviso na checagem do GitHub).
 - [ ] Nenhum teste apagado, pulado ou enfraquecido.
 - [ ] Nenhuma cor, fonte ou componente novo fora dos tokens existentes; `approved-design.json` intacto.
 - [ ] Nenhum módulo do menu removido ou escondido.
