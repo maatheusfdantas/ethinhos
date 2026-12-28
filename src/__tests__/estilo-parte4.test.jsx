@@ -74,3 +74,44 @@ describe('Estilos da parte 4', () => {
     }
   });
 });
+
+// 28/12/2026: a aba aberta antes de o servidor responder ficava com a lista antiga e, ao salvar, trocava a do servidor.
+describe('Lista do servidor que chega com a aba aberta', () => {
+  let envios;
+  beforeEach(() => { envios = []; vi.stubGlobal('fetch', vi.fn(async (_u, o) => { envios.push(JSON.parse(o.body)); return { ok: true, json: async () => ({}) }; })); });
+  afterEach(() => vi.unstubAllGlobals());
+  const nota = (id) => ({ id, title: `Nota ${id}`, content: `texto ${id}`, colorId: 'yellow', pinned: false, createdAt: '20 de dez.' });
+  const mau = (id) => ({ id, title: `Mau ${id}`, category: 'Saúde', started_at: '2026-12-01T10:00:00.000Z', best_streak_days: 0, relapse_count: 0, relapses: [] });
+  const cria = (texto) => { fireEvent.click(screen.getAllByRole('button', { name: /Nova nota/ })[0]); fireEvent.change(screen.getByLabelText('Nota'), { target: { value: texto } }); fireEvent.click(screen.getByRole('button', { name: 'Salvar' })); };
+
+  it('Notas: mostra as que chegam, sem reenviar nada', () => {
+    const { rerender } = render(<NotesTab user={user} />);
+    rerender(<NotesTab user={{ ...user, postIts: [nota('a'), nota('b')] }} />);
+    expect(screen.getByText('texto a')).toBeTruthy();
+    expect(envios).toHaveLength(0);
+  });
+  it('Notas: quem criou antes fica com as duas listas, e a apagada não volta', () => {
+    const { rerender } = render(<NotesTab user={{ ...user, postIts: [nota('velha')] }} />);
+    cria('nova daqui');
+    fireEvent.click(screen.getByRole('button', { name: 'Excluir Nota velha' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Excluir nota' }));
+    rerender(<NotesTab user={{ ...user, postIts: [nota('velha'), nota('a')] }} />);
+    expect(envios.at(-1).postIts.map((n) => n.content)).toEqual(['nova daqui', 'texto a']);
+  });
+  it('Maus hábitos: mostra os que chegam, sem reenviar nada', () => {
+    const { rerender } = render(<MausHabitosTab user={user} />);
+    localStorage.setItem('ethos_bad_habits_u1', JSON.stringify([mau('a')]));
+    rerender(<MausHabitosTab user={{ ...user }} />);
+    expect(screen.getByRole('button', { name: 'Excluir Mau a' })).toBeTruthy();
+    expect(envios).toHaveLength(0);
+  });
+  it('Maus hábitos: quem apagou antes fica com o resto, e o apagado não volta', () => {
+    localStorage.setItem('ethos_bad_habits_u1', JSON.stringify([mau('velho'), mau('fica')]));
+    const { rerender } = render(<MausHabitosTab user={user} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Excluir Mau velho' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Excluir' }));
+    localStorage.setItem('ethos_bad_habits_u1', JSON.stringify([mau('velho'), mau('fica'), mau('a')]));
+    rerender(<MausHabitosTab user={{ ...user }} />);
+    expect(envios.at(-1).badHabits.map((h) => h.id)).toEqual(['fica', 'a']);
+  });
+});

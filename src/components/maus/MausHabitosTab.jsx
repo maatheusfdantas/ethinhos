@@ -89,6 +89,16 @@ export function MausHabitosTab({ user, showToast }) {
     if (user?.id) fetch(`/api/user/${user.id}/profile`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ badHabits: lista }) }).catch(() => showToast?.('Salvo só neste aparelho. Tente de novo com conexão.'));
   }, [lista]); // eslint-disable-line react-hooks/exhaustive-deps
   const alterar = (fn) => { mudou.current = true; setLista(fn); };
+  // A lista do servidor pode chegar com a aba já aberta (aparelho novo ou cópia antiga): o app grava a cópia local e
+  // atualiza `user`. Sem isto, salvar aqui trocava a lista do servidor pela antiga. Se a pessoa já mexeu, junta as duas.
+  const apagados = useRef(new Set());
+  useEffect(() => {
+    let chegou; try { chegou = JSON.parse(localStorage.getItem(storageKey) || '[]'); } catch { return; }
+    if (!Array.isArray(chegou) || !chegou.length || JSON.stringify(chegou) === JSON.stringify(lista)) return;
+    if (!mudou.current) { setLista(chegou); return; }
+    const daqui = new Set(lista.map((h) => h.id));
+    setLista([...lista, ...chegou.filter((h) => !daqui.has(h.id) && !apagados.current.has(h.id))]);
+  }, [user, storageKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [novo, setNovo] = useState(null);
   const [recaida, setRecaida] = useState(null); // { habit, gatilho, licao }
@@ -170,6 +180,7 @@ export function MausHabitosTab({ user, showToast }) {
     showToast?.(`Contagem recomeçou. Seu recorde de ${best} ${best === 1 ? 'dia' : 'dias'} continua guardado.`);
   };
   const excluir = () => {
+    apagados.current.add(apagar.id);
     alterar((prev) => prev.filter((x) => x.id !== apagar.id));
     showToast?.(`Acompanhamento de ${apagar.title} removido.`);
     setApagar(null);
@@ -184,6 +195,7 @@ export function MausHabitosTab({ user, showToast }) {
   };
   const confirmarAbandono = () => {
     if (!abandonar) return;
+    apagados.current.add(abandonar.id);
     alterar((prev) => prev.filter((x) => x.id !== abandonar.id));
     setAbandonar(null);
     showToast?.('Tudo bem dar um passo atrás e respirar. Estamos com você quando quiser recomeçar, sem culpa.');

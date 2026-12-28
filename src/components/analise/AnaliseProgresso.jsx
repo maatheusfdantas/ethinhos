@@ -71,7 +71,7 @@ export function AnaliseProgresso({ user, habits = [], health = {}, events = [], 
 
   const maus = useMemo(() => {
     try { const s = localStorage.getItem(`ethos_bad_habits_${uid || 'default'}`); const l = s ? JSON.parse(s) : []; return Array.isArray(l) ? l : []; } catch { return []; }
-  }, [uid]);
+  }, [uid, user]); // eslint-disable-line react-hooks/exhaustive-deps -- `user` muda quando o servidor responde e a cópia local é regravada
 
   const porData = useMemo(
     () => mesclarHoje(registro.dias, hoje, resumoDoDia({ habits, health, focusMin: uid ? focoMinutos(uid, hoje) : 0, tipo: tipoHoje })),
