@@ -233,3 +233,27 @@
 }
 @media (forced-colors: active) { :root[data-ui="v6"][data-cor] body.rx-body .rx-main :is(h1, .rf-head h2, .nt-head h2):not(.tn *) { background: none; color: CanvasText; } .luz { display: none; } }
 @media print { .luz { display: none; } }
+
+/* =================== correções de 27/12/2026 (imagens do usuário) =================== */
+/* grão bem fraco: sem ele, o degradê escuro aparece em anéis */
+.luz::after { content: ''; position: absolute; inset: 0; opacity: .1; mix-blend-mode: overlay; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E"); }
+
+/* barra de rolagem: sem trilho e na cor da aba */
+:root[data-cor] ::-webkit-scrollbar { width: 10px; height: 10px; }
+:root[data-cor] ::-webkit-scrollbar-track { background: transparent; }
+:root[data-cor] ::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 999px; background: rgb(from var(--v6-label) r g b / .24) content-box; }
+:root[data-cor] ::-webkit-scrollbar-thumb:hover { background: rgb(from var(--v6-label) r g b / .42) content-box; }
+
+/* criar hábito ou evento */
+/* a tela do vidro no botão passa da janela: com `hidden` a janela inteira rolava e cortava o título */
+:root[data-cor] .cr { overflow: clip; }
+:root[data-cor]:not([data-theme="dark"]) .cr { --rx-input: rgb(from var(--p1) r g b / .045); --rx-stroke: rgb(from var(--p1) r g b / .13); }
+:root[data-cor] .cr-body { padding-top: 14px; -webkit-mask-image: linear-gradient(#0000, #000 14px); mask-image: linear-gradient(#0000, #000 14px); }
+:root[data-cor] .cr-more .cr-grid2 { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+:root[data-cor] .cr-more .cr-seg { display: flex; }
+:root[data-cor] .cr-more .cr-seg button { flex: 1; padding: 0 8px; }
+:root[data-cor] .cr-note { flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; background: var(--v6-fill-2); }
+:root[data-cor] .cr-note > svg { display: none; }
+:root[data-cor] .cr-note > span { flex: 1 1 210px; }
+:root[data-cor] .cr-note > button { flex: none; }
+:root[data-ui="v6"][data-cor] body.rx-body .rx-side-cmdk { white-space: nowrap; }

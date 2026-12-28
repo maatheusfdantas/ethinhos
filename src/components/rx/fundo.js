@@ -25,3 +25,13 @@ export function salvarFundo(mexe, storage = globalThis.localStorage) {
   try { storage?.setItem(CHAVE, mexe ? 'mexe' : 'parado'); } catch { /* sem armazenamento: vale só nesta visita */ }
   globalThis.dispatchEvent?.(new CustomEvent(AVISO_FUNDO, { detail: mexe }));
 }
+
+// O Treino tem uma cor por tipo de treino: enquanto está aberto, é ela que pinta o fundo e o menu.
+export const AVISO_TOM = 'ethos:tom';
+let tom = null;
+export const lerTom = () => tom;
+export function pintarFundo(cor) {
+  if (tom === cor) return;
+  tom = cor;
+  globalThis.dispatchEvent?.(new Event(AVISO_TOM));
+}

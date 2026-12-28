@@ -1,6 +1,6 @@
-import React, { useEffect, useLayoutEffect, useReducer } from 'react';
+import React, { useEffect, useLayoutEffect, useReducer, useSyncExternalStore } from 'react';
 import { Waves } from 'lucide-react';
-import { AVISO_FUNDO, corDaAba, lerFundo, salvarFundo } from './fundo';
+import { AVISO_FUNDO, AVISO_TOM, corDaAba, lerFundo, lerTom, salvarFundo } from './fundo';
 
 /** A escolha guardada, relida quando a chave muda e quando a aba troca (o Treino guarda a mesma escolha por conta própria). */
 function useFundo(aba) {
@@ -13,10 +13,13 @@ function useFundo(aba) {
   return lerFundo();
 }
 
+const ouveTom = (f) => { window.addEventListener(AVISO_TOM, f); return () => window.removeEventListener(AVISO_TOM, f); };
+
 /** Luz de fundo do app. Também diz ao <html> a cor da aba aberta; no login e no portal admin ela não é montada. */
 export function FundoDeLuz({ aba }) {
   const mexe = useFundo(aba);
-  const cor = corDaAba(aba);
+  const tom = useSyncExternalStore(ouveTom, lerTom);
+  const cor = (aba === 'workouts' && tom) || corDaAba(aba);
   useLayoutEffect(() => { document.documentElement.dataset.cor = cor; }, [cor]);
   useEffect(() => () => { delete document.documentElement.dataset.cor; }, []);
   return <div className="luz" data-mexe={mexe} aria-hidden="true"><i /><i /><i /></div>;
