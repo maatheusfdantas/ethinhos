@@ -982,11 +982,12 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
 
       {editingHabit && (
         <div className="rx-overlay" onClick={() => setEditingHabit(null)}>
-          <form className="rx-dialog" role="dialog" aria-modal="true" aria-labelledby="hb-ed-t" onClick={(e) => e.stopPropagation()} onSubmit={salvarEdicao} style={{ maxWidth: 460 }}>
-            <h2 id="hb-ed-t" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+          <form className="rx-dialog hb-ed" role="dialog" aria-modal="true" aria-labelledby="hb-ed-t" onClick={(e) => e.stopPropagation()} onSubmit={salvarEdicao}>
+            <h2 id="hb-ed-t">
               Editar hábito
               <button type="button" className="es-x" aria-label="Fechar" onClick={() => setEditingHabit(null)}><X size={18} /></button>
             </h2>
+            <div className="hb-ed-corpo">
             <div className="es-field">
               <label htmlFor="hb-ed-name">Nome do hábito</label>
               <input
@@ -1068,6 +1069,22 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
               />
             </div>
             <div className="es-field">
+              <label htmlFor="hb-ed-fim">Termina em (opcional)</label>
+              <input id="hb-ed-fim" type="date" className="es-input" value={editingHabit.terminaEm || ''} onChange={(e) => setEditingHabit({ ...editingHabit, terminaEm: e.target.value })} />
+              <span className="rx-sub" style={{ fontSize: 13 }}>Depois dessa data ele sai de hoje e fica em "Fora de hoje", com todo o histórico.</span>
+            </div>
+            {tags.length > 0 && (
+              <div className="es-field">
+                <GlassSelect
+                  label="Categoria"
+                  className="hb-glass-select"
+                  value={editingHabit.category || SEM_CATEGORIA}
+                  onValueChange={(v) => setEditingHabit({ ...editingHabit, category: !v || v === SEM_CATEGORIA ? '' : v })}
+                  options={[{ value: SEM_CATEGORIA, label: 'Sem categoria' }, ...tags.map((t) => ({ value: t.name, label: t.name }))]}
+                />
+              </div>
+            )}
+            <div className="es-field">
               <span className="lbl">Ícone ({HABIT_ICON_OPTIONS.length})</span>
               <div className="cr-icons">
                 {HABIT_ICON_OPTIONS.map((opt) => {
@@ -1088,23 +1105,8 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
                 })}
               </div>
             </div>
-            <div className="es-field">
-              <label htmlFor="hb-ed-fim">Termina em (opcional)</label>
-              <input id="hb-ed-fim" type="date" className="es-input" value={editingHabit.terminaEm || ''} onChange={(e) => setEditingHabit({ ...editingHabit, terminaEm: e.target.value })} />
-              <span className="rx-sub" style={{ fontSize: 13 }}>Depois dessa data ele sai de hoje e fica em "Fora de hoje", com todo o histórico.</span>
             </div>
-            {tags.length > 0 && (
-              <div className="es-field">
-                <GlassSelect
-                  label="Categoria"
-                  className="hb-glass-select"
-                  value={editingHabit.category || SEM_CATEGORIA}
-                  onValueChange={(v) => setEditingHabit({ ...editingHabit, category: !v || v === SEM_CATEGORIA ? '' : v })}
-                  options={[{ value: SEM_CATEGORIA, label: 'Sem categoria' }, ...tags.map((t) => ({ value: t.name, label: t.name }))]}
-                />
-              </div>
-            )}
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 14 }}>
+            <div className="hb-ed-pe">
               <button type="button" className="rx-btn ghost" onClick={() => setEditingHabit(null)}>Cancelar</button>
               <GlassButton type="submit" material="tinted" className="bg-[var(--v6-tint-btn)] text-white">Salvar alterações</GlassButton>
             </div>
