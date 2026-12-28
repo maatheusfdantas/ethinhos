@@ -2,6 +2,7 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import { lerMenuRecolhido, salvarMenuRecolhido } from './rx/tema';
 import { corModulo } from './rx/modulos';
 import { IconeRelevo } from './rx/IconeRelevo';
+import { BotaoFundo } from './rx/FundoDeLuz';
 import { atalhoTexto } from './rx/CaixaComando';
 import '../styles/espacos.css';
 import { User, LayoutGrid, Calendar, TrendingUp, Plus, Settings, LogOut, ShieldAlert, Timer, Dumbbell, Users, CheckCircle2, ShieldOff, LifeBuoy, Menu, StickyNote, Building2, Ticket, ClipboardList, Utensils, ChevronsLeft, Search } from 'lucide-react';
@@ -226,6 +227,7 @@ export function DesktopSidebar({
             <span className="lbl">Portal admin</span>
           </button>
         )}
+        <BotaoFundo mini={mini} />
         <button type="button" className="rx-nav-btn" onClick={() => onOpenSupport?.()} title={mini ? 'Ajuda' : undefined}>
           <span className="rx-tile"><LifeBuoy className="rx-i" strokeWidth={1.9} /></span>
           <span className="lbl">Ajuda</span>
@@ -345,6 +347,7 @@ export function MobileBottomNav({
               })}
             </div>
             <div className="rx-extra">
+              <BotaoFundo className="rx-btn ghost" />
               {isAdmin && <button type="button" className="rx-btn ghost" onClick={() => go('admin')}><ShieldAlert className="rx-i" strokeWidth={1.75} />Portal admin</button>}
               <button type="button" className="rx-btn ghost" onClick={() => { setOpen(false); onOpenSupport?.(); }}><LifeBuoy className="rx-i" strokeWidth={1.75} />Ajuda</button>
               <button type="button" className="rx-btn ghost" onClick={() => { setOpen(false); onOpenAuth?.(); }}><Settings className="rx-i" strokeWidth={1.75} />Configurações</button>

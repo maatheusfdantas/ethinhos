@@ -43,6 +43,7 @@ import { SupportModal } from './components/SupportModal';
 import { INITIAL_TAGS, INITIAL_BADGES } from './data/initialData';
 import { Lock, Grip, Bell, X, Users, Play, CheckCircle2, CalendarPlus, Timer, Droplets, Moon, Dumbbell, StickyNote, ShieldOff, Tag, Search } from 'lucide-react';
 import { TemaBotao } from './components/rx/TemaBotao';
+import { FundoDeLuz } from './components/rx/FundoDeLuz';
 import { AcoesRapidas } from './components/rx/AcoesRapidas';
 import { Toast } from './components/Toast';
 import { TabErrorBoundary } from './components/TabErrorBoundary';
@@ -735,6 +736,7 @@ export function App() {
 
   return (
     <div className="rx-root">
+      <FundoDeLuz aba={activeTab} />
       <div key={`boot-${bootKey}`} className="rx-app">
         <DesktopSidebar
           onOpenComando={proMode ? undefined : () => setComandoAberto(true)}
