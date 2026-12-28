@@ -10,6 +10,8 @@
  * - Tempo = agora (ou fim) - início - pausas. Nada de contador em memória.
  * - Finalizar registra só o que foi feito: concluída se todas as séries planejadas foram feitas,
  *   incompleta caso contrário. Nenhuma série é inventada.
+ * - Tempo de cada série, aquecimento, final e "como foi" chegam no fim do treino e ficam numa tabela à parte (0018).
+ *   Sem ela, o treino é gravado do mesmo jeito, só sem esses detalhes.
  * - Registro feito sem conexão (etapa 1 do Treino novo, 27/12/2026): vale a hora do aparelho, corrigida pela
  *   diferença entre `enviadoEm` e a hora daqui. Enviar de novo substitui, nunca soma.
  */
@@ -101,6 +103,29 @@ const gravaFim = (db, sid, userId, fim, nowIso) => db.prepare(
      status = CASE WHEN planned_sets > 0 AND (SELECT COUNT(*) FROM workout_sets t WHERE t.session_id = workout_sessions.id) >= planned_sets THEN 'concluida' ELSE 'incompleta' END,
      ended_at = MAX(COALESCE(ended_at, ?), ?), updated_at = ? WHERE id = ? AND user_id = ?`
 ).bind(fim, fim, nowIso, sid, userId);
+
+/** Detalhes do fim do treino, já limpos; null se não veio nada que preste. */
+function extraDe(x) {
+  if (!x || typeof x !== 'object') return null;
+  const seg = (v, max = 36000) => { const n = Number(v); return Number.isFinite(n) && n >= 0 && n <= max ? Math.round(n) : 0; };
+  const series = (Array.isArray(x.series) ? x.series : []).slice(0, 1200).filter((q) => Array.isArray(q) && q[0] && num(q[1], 1, 30)).map((q) => [String(q[0]).slice(0, 80), Math.round(Number(q[1])), seg(q[2], 86400), seg(q[3]), seg(q[4])]);
+  const passos = (l) => (Array.isArray(l) ? l : []).slice(0, 20).filter((p) => p?.nome).map((p) => ({ nome: String(p.nome).slice(0, 120), seg: p.seg === null || p.seg === undefined ? null : seg(p.seg) }));
+  const antes = passos(x.antes);
+  const depois = passos(x.depois);
+  const sentiu = ['facil', 'certo', 'dificil'].includes(x.sentiu) ? x.sentiu : null;
+  if (!series.length && !antes.length && !depois.length && !sentiu) return null;
+  return { ...(series.length ? { series } : {}), ...(antes.length ? { antes } : {}), ...(depois.length ? { depois } : {}), ...(sentiu ? { sentiu } : {}) };
+}
+/** Tabela da migração 0018 ainda não criada: segue sem os detalhes, nunca derruba o treino. */
+const seHouver = async (fn, sem = null) => { try { return await fn(); } catch (e) { if (isMissingTable(e)) return sem; throw e; } };
+const gravaExtra = (db, sid, userId, x, nowIso) => {
+  const extra = extraDe(x);
+  if (!extra) return null;
+  return seHouver(() => db.prepare(
+    `INSERT INTO workout_session_extra (session_id, user_id, felt, detail_json, updated_at) VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT(session_id) DO UPDATE SET felt = excluded.felt, detail_json = excluded.detail_json, updated_at = excluded.updated_at WHERE workout_session_extra.user_id = excluded.user_id`
+  ).bind(sid, userId, extra.sentiu || null, JSON.stringify(extra), nowIso).run());
+};
 
 const pausasDe = (inicio, ate, elapsed) => Math.max(0, Math.round(Date.parse(ate) - Date.parse(inicio) - elapsed));
 
@@ -200,6 +225,7 @@ export async function handleTreinoRoutes(ctx) {
       cmds.push(gravaFim(db, id, userId, fim, nowIso));
       if (existing && tempo !== null && tempo !== undefined && existing.status === 'em_andamento') cmds.push(db.prepare('UPDATE workout_sessions SET paused_ms = ?, paused_at = NULL WHERE id = ? AND user_id = ?').bind(pausasDe(inicio, fim, tempo), id, userId));
       await db.batch(cmds);
+      await gravaExtra(db, id, userId, body.extra, nowIso);
       return reply({ session: sessionOut(await own(id), await setsOf(id)) }, existing ? 200 : 201);
     }
 
@@ -214,8 +240,18 @@ export async function handleTreinoRoutes(ctx) {
         `SELECT exercise_key, MAX(exercise_name) AS exercise_name, COUNT(*) AS n FROM workout_sets
          WHERE user_id = ? AND weight_kg IS NOT NULL AND weight_kg > 0 GROUP BY exercise_key ORDER BY MAX(done_at) DESC LIMIT 20`
       ).bind(userId).all()).results || [];
+      // Tela nova do Treino: as séries e os detalhes vêm juntos, para as contas saírem todas daqui
+      const series = new Map();
+      const extras = new Map();
+      if (url.searchParams.get('series') === '1' && rows.length) {
+        const ids = JSON.stringify(rows.map((s) => s.id));
+        const l = (await db.prepare('SELECT * FROM workout_sets WHERE user_id = ? AND session_id IN (SELECT value FROM json_each(?)) ORDER BY exercise_key, set_no').bind(userId, ids).all()).results || [];
+        for (const r of l) { if (!series.has(r.session_id)) series.set(r.session_id, []); series.get(r.session_id).push(r); }
+        const x = await seHouver(async () => (await db.prepare('SELECT session_id, detail_json FROM workout_session_extra WHERE user_id = ? AND session_id IN (SELECT value FROM json_each(?))').bind(userId, ids).all()).results, []) || [];
+        for (const r of x) { try { extras.set(r.session_id, JSON.parse(r.detail_json)); } catch { /* ilegível: fica sem detalhes */ } }
+      }
       return reply({
-        sessions: rows.map((s) => ({ ...sessionOut(s), doneSets: Number(s.done_sets || 0) })),
+        sessions: rows.map((s) => ({ ...sessionOut(s, series.get(s.id)), doneSets: Number(s.done_sets || 0), ...(extras.has(s.id) ? { extra: extras.get(s.id) } : {}) })),
         exercises: exercises.map((e) => ({ key: e.exercise_key, name: e.exercise_name, sets: Number(e.n) }))
       });
     }
@@ -271,7 +307,10 @@ export async function handleTreinoRoutes(ctx) {
     // do aparelho) ainda entra. O resto continua recusado.
     const encerrada = s.status !== 'em_andamento';
     const horaDaSerie = hora(body.doneAt || body.em, Date.parse(s.started_at));
-    if (encerrada && action === '/finalizar' && method === 'POST') return reply({ session: sessionOut(s, await setsOf(sid)), jaEncerrada: true });
+    if (encerrada && action === '/finalizar' && method === 'POST') {
+      await gravaExtra(db, sid, userId, body.extra, nowIso);
+      return reply({ session: sessionOut(s, await setsOf(sid)), jaEncerrada: true });
+    }
     if (encerrada && !(action === '/series' && horaDaSerie)) return reply({ error: 'Esta sessão já foi encerrada.' }, 409);
 
     // Registrar ou corrigir uma série
@@ -319,6 +358,7 @@ export async function handleTreinoRoutes(ctx) {
         db.prepare('UPDATE workout_sessions SET paused_ms = ?, paused_at = NULL WHERE id = ? AND user_id = ?').bind(pausas, sid, userId),
         gravaFim(db, sid, userId, fim, nowIso)
       ]);
+      await gravaExtra(db, sid, userId, body.extra, nowIso);
       return reply({ session: sessionOut(await own(sid), await setsOf(sid)) });
     }
 

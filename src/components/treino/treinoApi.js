@@ -34,7 +34,7 @@ export const treinoApi = {
   pausa: (id, pausado, extra) => req(`/api/treino/sessoes/${encodeURIComponent(id)}/pausa`, { method: 'POST', body: comHora({ pausado, ...extra }) }),
   finalizar: (id, extra) => req(`/api/treino/sessoes/${encodeURIComponent(id)}/finalizar`, { method: 'POST', body: comHora(extra) }),
   descartar: (id, extra) => req(`/api/treino/sessoes/${encodeURIComponent(id)}`, { method: 'DELETE', body: { ...extra } }),
-  historico: (limit = 60) => req(`/api/treino/historico?limit=${limit}`),
+  historico: (limit = 60, comSeries = false) => req(`/api/treino/historico?limit=${limit}${comSeries ? '&series=1' : ''}`),
   ultimas: (keys) => req(`/api/treino/ultimas?keys=${encodeURIComponent(keys.join(','))}`),
   progresso: (key) => req(`/api/treino/progresso?key=${encodeURIComponent(key)}`),
   // Fichas atribuídas por um profissional (lote D2)
@@ -46,7 +46,8 @@ export const newSessionId = () => `sess_${typeof crypto !== 'undefined' && crypt
 
 /** Medida do exercício: tempo (prancha/isometria), carga, ou só repetições. */
 export function metricOf(ex) {
-  if (/prancha|isom[eé]tric|segundos/i.test(ex?.name || '')) return 'tempo';
+  if (ex?.metric === 'tempo') return 'tempo'; // dito pela ficha, na tela nova do Treino
+  if (ex?.metric !== 'reps' && /prancha|isom[eé]tric|segundos/i.test(ex?.name || '')) return 'tempo';
   if (ex?.showWeight === false || !(Number(ex?.weightKg) > 0)) return 'reps';
   return 'kg';
 }

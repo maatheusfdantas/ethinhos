@@ -105,6 +105,7 @@ export async function handleAccountRoutes(ctx) {
       tags: await safeAll(db, 'SELECT * FROM tags WHERE user_id = ?', userId),
       workout_sessions: (await safeAll(db, 'SELECT * FROM workout_sessions WHERE user_id = ? ORDER BY started_at', userId)).map(({ content_json, ...s }) => ({ ...s, content: parseJson(content_json, {}) })),
       workout_sets: await safeAll(db, 'SELECT * FROM workout_sets WHERE user_id = ? ORDER BY done_at', userId),
+      workout_details: (await safeAll(db, 'SELECT session_id, detail_json FROM workout_session_extra WHERE user_id = ?', userId)).map((d) => ({ session_id: d.session_id, ...parseJson(d.detail_json, {}) })),
       categories, subclasses,
       bad_habits: await safeAll(db, 'SELECT * FROM bad_habits WHERE user_id = ?', userId),
       support_tickets: await safeAll(db, 'SELECT id, subject, message, status, created_at FROM support_tickets WHERE user_id = ?', userId),
