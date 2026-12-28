@@ -1,0 +1,39 @@
+/* Estilo do Treino, parte 4: Notas (autorizada pelo usuário em 28/12/2026).
+ * O destaque é o papel colorido: a nota fixada fica maior, a curta ganha letra grande, a longa ocupa duas colunas. */
+:root[data-ui="v6"][data-cor] body.rx-body .nt .nt-head { align-items: center; margin-bottom: 32px; }
+:root[data-ui="v6"][data-cor] body.rx-body .nt .nt-head h2 { font-size: clamp(2.625rem, 5.6vw, 5rem); line-height: 1.02; letter-spacing: -.05em; }
+:root[data-ui="v6"][data-cor] body.rx-body .nt .nt-head p { margin-top: 14px; font-size: 1.125rem; }
+:root[data-ui="v6"][data-cor] body.rx-body .nt .nt-search { height: 48px; max-width: 420px; margin-bottom: 26px; padding: 0 20px; border: 0; border-radius: 24px; background: var(--v6-fill); font-size: 1rem; }
+:root[data-ui="v6"][data-cor] body.rx-body .nt .nt-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); grid-auto-flow: dense; gap: 18px; }
+:root[data-ui="v6"][data-cor] body.rx-body .nt .nt-note { min-height: 216px; gap: 10px; padding: 24px 24px 14px; border: 0; border-radius: 28px; box-shadow: var(--v6-shadow-card); }
+:root[data-ui="v6"][data-cor] body.rx-body .nt .nt-note.fixa,
+:root[data-ui="v6"][data-cor] body.rx-body .nt .nt-note.longa { grid-column: span 2; }
+:root[data-ui="v6"][data-cor] body.rx-body .nt .nt-note-head { align-items: flex-start; }
+:root[data-ui="v6"][data-cor] body.rx-body .nt .nt-note-head b { font-size: 1.0625rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.3; overflow-wrap: anywhere; }
+:root[data-ui="v6"][data-cor] body.rx-body .nt .nt-note-head svg { flex: none; width: 20px; height: 20px; color: inherit !important; }
+:root[data-ui="v6"][data-cor] body.rx-body .nt .nt-note p { font-size: 1.0625rem; line-height: 1.5; text-wrap: pretty; }
+:root[data-ui="v6"][data-cor] body.rx-body .nt .nt-note.curta p { font-size: 1.5rem; font-weight: 500; line-height: 1.25; letter-spacing: -.03em; }
+:root[data-ui="v6"][data-cor] body.rx-body .nt .nt-note.fixa p { font-size: 1.75rem; font-weight: 500; line-height: 1.22; letter-spacing: -.035em; }
+:root[data-ui="v6"][data-cor] body.rx-body .nt .nt-note.fixa.longa p { font-size: 1.25rem; line-height: 1.4; letter-spacing: -.02em; }
+:root[data-ui="v6"][data-cor] body.rx-body .nt .nt-note-foot { margin-right: -10px; font-size: .875rem; }
+:root[data-ui="v6"][data-cor] body.rx-body .nt .nt-actions button { width: 44px; height: 44px; border-radius: 50%; background: none; }
+@media (hover: hover) and (pointer: fine) {
+  :root[data-ui="v6"][data-cor] body.rx-body .nt .nt-actions button:hover { background: rgb(from var(--nt-tx) r g b / .12); }
+}
+:root[data-ui="v6"][data-cor] body.rx-body .nt .nt-empty { align-items: flex-start; gap: 14px; padding: 12px 0; border: 0; border-radius: 0; background: none; text-align: start; font-size: 1.0625rem; }
+@media (max-width: 760px) {
+  :root[data-ui="v6"][data-cor] body.rx-body .nt .nt-head { margin-bottom: 24px; }
+  :root[data-ui="v6"][data-cor] body.rx-body .nt .nt-head p { margin-top: 10px; font-size: 1.0625rem; }
+  :root[data-ui="v6"][data-cor] body.rx-body .nt .nt-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  :root[data-ui="v6"][data-cor] body.rx-body .nt .nt-note.fixa,
+  :root[data-ui="v6"][data-cor] body.rx-body .nt .nt-note.longa { grid-column: auto; }
+  :root[data-ui="v6"][data-cor] body.rx-body .nt .nt-note { min-height: 0; padding: 20px 20px 10px; border-radius: 26px; }
+  :root[data-ui="v6"][data-cor] body.rx-body .nt .nt-note.fixa p { font-size: 1.5rem; }
+}
+
+/* escuro: a mesma cor escolhida pela pessoa, funda e viva, em vez de misturada ao marrom do fundo */
+@supports (color: oklch(from red l c h)) {
+  :root[data-theme="dark"][data-ui="v6"][data-cor] body.rx-body .nt .nt-note { background: linear-gradient(160deg, oklch(from var(--nt-pino) .5 .11 h), oklch(from var(--nt-pino) .4 .09 h)); color: #fff; }
+  :root[data-theme="dark"][data-ui="v6"][data-cor] body.rx-body .nt .nt-note .nt-note-foot { color: oklch(from var(--nt-pino) .93 .04 h); }
+}
+@media (hover: hover) and (pointer: fine) { :root[data-theme="dark"][data-ui="v6"][data-cor] body.rx-body .nt .nt-actions button:hover { background: #ffffff24; } }

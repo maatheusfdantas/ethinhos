@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { BotaoVidro } from './rx/Vidro';
 import { Pin, PinOff, Pencil, Trash2, Plus, StickyNote } from 'lucide-react';
+import '../styles/estilo-notas.css';
 import { NOTE_MAX, POSTIT_COLORS, loadNotes, persistNotes, sortNotes } from '../utils/postits';
 
 /** Notas rápidas. Antes eram os "post-its" do Perfil; os mesmos dados, agora numa aba própria. */
@@ -66,7 +67,7 @@ export function NotesTab({ user, setUser, showToast }) {
           {visible.map((n) => {
             const c = POSTIT_COLORS.find((x) => x.id === n.colorId) || POSTIT_COLORS[0];
             return (
-              <li key={n.id} className="nt-note" style={{ '--nt-bg': c.bg, '--nt-bd': c.border, '--nt-tx': c.text }}>
+              <li key={n.id} className={`nt-note ${n.pinned ? 'fixa' : ''} ${(n.content || '').length > 150 ? 'longa' : (n.content || '').length < 45 ? 'curta' : ''}`} style={{ '--nt-bg': c.bg, '--nt-bd': c.border, '--nt-tx': c.text, '--nt-pino': c.pin }}>
                 <div className="nt-note-head">
                   <b>{n.title}</b>
                   {n.pinned && <Pin size={15} aria-label="Fixada" style={{ color: c.pin }} />}
