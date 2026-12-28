@@ -30,6 +30,7 @@ import { ConfirmDeleteModal } from './ConfirmDeleteModal';
 import { VaulModalSheet } from './ui/MotionPrimitives';
 import { useFecharComEsc } from '../hooks/useFecharComEsc';
 import { calculateDailyWaterTarget } from '../utils/biometricsAndAnalytics';
+import { EscolhaMenu } from './nav/EscolhaMenu';
 import { ProfileAccountSections } from './profile/ProfileAccountSections';
 
 // Envio de e-mail (Resend) adiado: ligue aqui quando o remetente estiver ativo.
@@ -763,6 +764,7 @@ export function ProfileModal({ isOpen, onClose, user, onUpdateUser, onLogout, he
         {/* SEÇÃO 4: PÁGINAS VISÍVEIS NA INTERFACE                         */}
         {/* ============================================================== */}
         <div style={{ marginBottom: '20px' }}>
+          <EscolhaMenu />
           <button
             type="button"
             onClick={() => setShowPagesConfig(!showPagesConfig)}
