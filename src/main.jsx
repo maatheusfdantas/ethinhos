@@ -9,6 +9,7 @@ import './styles/apple-fluid.css'
 import './styles/icone-relevo.css'
 import './styles/base-v6.css'
 import './styles/estilo.css'
+import './styles/estilo-painel-habitos.css'
 import { aplicarTema, lerTema } from './components/rx/tema'
 import { initCursorSpotlight } from './utils/cursorSpotlight'
 

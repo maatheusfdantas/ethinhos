@@ -4,7 +4,6 @@ import { comConfig, dataCurta, definirDiaMinimo, ehEssencial, separarHabitos } f
 import { useDiaMinimo } from '../../hooks/useDiaMinimo';
 import { HABIT_ICON_OPTIONS, getHabitIcon } from '../../utils/habitIcons';
 import { IconeRelevo, coresDoHabito, SeletorCorSimbolo } from '../rx/IconeRelevo';
-import { AnelUnico } from '../painel/Aneis';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import { GlassSelect } from '@/components/liquid-glass/glass-select';
 import { apiFetch } from '../../utils/api';
@@ -365,6 +364,9 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
 
   const pendentes = filtrados.filter((h) => !h.completed);
   const concluidos = filtrados.filter((h) => h.completed);
+  const concluidosDoDia = habits.filter((h) => h.completed);
+  const pendentesDoDia = habits.filter((h) => !h.completed);
+  const progressoDe = (h) => (h.completed ? 100 : h.target > 0 ? Math.min(100, Math.round(((h.current || 0) / h.target) * 100)) : 0);
   const categorias = [...new Set(habits.map((h) => h.category).filter(Boolean))];
   const temFiltro = cat !== 'all' || status !== 'all';
 
@@ -396,6 +398,8 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
       };
     });
   }, [today, todayIso, historyMap, feitos]);
+
+  const diasComRegistro = weekDays.filter((d) => d.done).length;
 
   // Mini calendário do mês + gráfico de consistência para o hábito selecionado
   const detailData = useMemo(() => {
@@ -583,8 +587,23 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
         </div>
       )}
 
-      {/* Faixa superior: Card rotativo 10s à esquerda + Círculo % à direita */}
+      {/* Topo: o dia à esquerda, resumo que gira a cada 10 s à direita */}
       <div className="hb-top-grid">
+        {/* O dia: a porcentagem e uma barra por hábito, cheia conforme o que já foi feito nele */}
+        <section className="hb-dia" aria-label="Progresso diário de hábitos">
+          <div className="hb-dia-n num" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Hábitos feitos hoje"><strong>{pct}%</strong></div>
+          <div className="hb-dia-lado">
+            <p className="hb-dia-t">{total > 0 ? 'Hoje, hábito por hábito' : 'O seu dia aparece aqui'}</p>
+            {total > 0 && (
+              <div className="hb-dia-barras" style={{ '--n': total }} aria-hidden="true">
+                {[...concluidosDoDia, ...pendentesDoDia].map((h) => (
+                  <span key={h.id} className={h.completed ? 'feito' : ''} title={h.title}><i style={{ height: `${progressoDe(h)}%` }} /></span>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+
         <section
           className="es-card hb-carousel-card"
           onMouseEnter={() => setSlidePaused(true)}
@@ -625,11 +644,11 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
                 ))}
               </div>
               <p className="hb-slide-foot">
-                {feitos > 0
-                  ? `${feitos} de ${total} hábito${total === 1 ? '' : 's'} registrado${feitos === 1 ? '' : 's'} hoje.`
+                {diasComRegistro > 0
+                  ? `${diasComRegistro} ${diasComRegistro === 1 ? 'dia' : 'dias'} com hábito feito nesta semana.`
                   : total > 0
                     ? `${total} hábito${total === 1 ? '' : 's'} pronto${total === 1 ? '' : 's'} para marcar hoje.`
-                    : 'Crie seu primeiro hábito no botão + para começar sua sequência.'}
+                    : 'Crie seu primeiro hábito para começar sua sequência.'}
               </p>
             </div>
           )}
@@ -679,20 +698,9 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
           )}
         </section>
 
-        <section className="es-card hb-ring-card" aria-label="Progresso diário de hábitos">
-          <div className="hb-ring-wrap" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Hábitos feitos hoje">
-            <AnelUnico valor={pct} tamanho={124} espessura={15} a="var(--v6-rg-hab-a)" b="var(--v6-rg-hab-b)">
-              <div className="hb-ring-center">
-                <strong>{pct}%</strong>
-                <span>feito</span>
-              </div>
-            </AnelUnico>
-          </div>
-          <p className="hb-ring-caption">{feitos} de {total} hoje</p>
-        </section>
       </div>
 
-      {/* Painel inferior em destaque índigo profundo: Master (esquerda) + Detalhes (direita) */}
+      {/* Lista grande à esquerda e o hábito escolhido num cartão à direita */}
       <section className="hb-stage" aria-label="Lista e detalhes de hábitos">
         <div className="hb-stage-bar">
           <GlassTabs
@@ -723,7 +731,7 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
           )}
         </div>
 
-        <div className="hb-master-detail">
+        <div className={`hb-master-detail${total === 0 ? ' vazio' : ''}`}>
           {/* Coluna esquerda: cards dos hábitos */}
           <div className="hb-master-col">
             {total === 0 && todos.length > 0 ? (
@@ -734,7 +742,7 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
             ) : total === 0 ? (
               <div className="hb-stage-empty">
                 <h3>Nenhum hábito ainda</h3>
-                <p>Use o botão “+” no canto inferior direito para criar o primeiro — dá para marcar, contar ou registrar um valor.</p>
+                <p>Toque em “Novo hábito” para criar o primeiro. Dá para marcar, contar ou registrar um valor.</p>
               </div>
             ) : filtrados.length === 0 ? (
               <div className="hb-stage-empty">
@@ -796,7 +804,7 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
           </div>
 
           {/* Coluna direita: detalhes do hábito selecionado */}
-          <div className="hb-detail-card" style={{ '--hb-c': activeColor }}>
+          {total > 0 && <div className="hb-detail-card" style={{ '--hb-c': activeColor }}>
             {activeHabit && detailData ? (
               <>
                 <div className="hb-detail-head">
@@ -846,7 +854,6 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
                   <div className="hb-detail-box">
                     <div className="hb-detail-box-head">
                       <span><TrendingUp size={13} /> Consistência</span>
-                      <small>{detailData.consistencyPct}%</small>
                     </div>
                     <div className="hb-cons-stats">
                       <div>
@@ -891,7 +898,7 @@ export function HabitosTab({ habits: todos = [], setHabits, tags = [], user = nu
                 <p>Selecione um hábito ao lado para ver o calendário do mês e a consistência.</p>
               </div>
             )}
-          </div>
+          </div>}
         </div>
       </section>
 
