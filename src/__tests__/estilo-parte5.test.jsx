@@ -79,21 +79,25 @@ describe('Confirmação de exclusão', () => {
 describe('Configurações', () => {
   it('mantém os campos, a senha, a posição do menu, a cópia dos dados e a exclusão', () => {
     render(<ProfileModal isOpen onClose={vi.fn()} user={{ id: 'u1', name: 'Ana Lima', username: 'ana', email: 'ana@exemplo.com' }} setUser={vi.fn()} showToast={vi.fn()} />);
-    for (const n of ['Nome completo', 'E-mail', 'Fuso horário']) expect(screen.getByLabelText(n)).toBeInTheDocument();
+    for (const n of ['Nome completo', 'E-mail']) expect(screen.getByLabelText(n)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Salvar alterações' })).toBeInTheDocument();
     for (const t of ['Alterar senha', 'Posição do menu', 'Exportar dados', 'Desativar sessão', 'Excluir conta permanentemente']) expect(screen.getByText(t)).toBeInTheDocument();
   });
 });
 
-describe('Seletores Tema e Idioma (retirados a pedido do usuário em 28/12/2026: não tinham efeito)', () => {
+describe('Seletores Tema, Idioma e Fuso horário (retirados a pedido do usuário em 28/12/2026: não tinham efeito)', () => {
   it('não aparecem mais, e salvar mantém os valores que já estavam guardados', () => {
     const onUpdateUser = vi.fn();
-    const user = { id: 'u1', name: 'Ana Lima', username: 'ana', email: 'ana@exemplo.com', theme: 'AMOLED', language: 'English' };
+    const user = { id: 'u1', name: 'Ana Lima', username: 'ana', email: 'ana@exemplo.com', theme: 'AMOLED', language: 'English', timezone: 'UTC-4' };
     render(<ProfileModal isOpen onClose={vi.fn()} user={user} onUpdateUser={onUpdateUser} showToast={vi.fn()} />);
     expect(screen.queryByLabelText('Tema')).toBeNull();
     expect(screen.queryByLabelText('Idioma')).toBeNull();
+    expect(screen.queryByLabelText('Fuso horário')).toBeNull();
+    const linha = screen.getByText('Fuso horário').closest('.pm-fuso');
+    expect(linha).toHaveTextContent('Segue o relógio do seu aparelho.');
+    expect(linha.querySelector('em').textContent).not.toBe('');
     fireEvent.click(screen.getByRole('button', { name: 'Salvar alterações' }));
-    expect(onUpdateUser.mock.calls[0][0]).toMatchObject({ theme: 'AMOLED', language: 'English' });
+    expect(onUpdateUser.mock.calls[0][0]).toMatchObject({ theme: 'AMOLED', language: 'English', timezone: 'UTC-4' });
   });
 });
 
