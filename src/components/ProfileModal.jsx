@@ -12,6 +12,14 @@ import { ProfileAccountSections } from './profile/ProfileAccountSections';
 // Envio de e-mail (Resend) adiado: ligue aqui quando o remetente estiver ativo.
 const EMAIL_DISPONIVEL = false;
 
+/** Nome do fuso do aparelho, ex.: "Horário Padrão de Brasília". É o que o app usa para saber que dia é hoje (todayLocal). */
+function fusoDoAparelho() {
+  try {
+    const nome = new Intl.DateTimeFormat('pt-BR', { timeZoneName: 'long' }).formatToParts(new Date()).find((p) => p.type === 'timeZoneName')?.value;
+    return nome || '';
+  } catch { return ''; }
+}
+
 export function ProfileModal({ isOpen, onClose, user, onUpdateUser, onLogout, health = {}, setHealth, showToast }) {
   // Dados Pessoais & Identidade
   const [name, setName] = useState(user?.name || '');
@@ -23,7 +31,6 @@ export function ProfileModal({ isOpen, onClose, user, onUpdateUser, onLogout, he
   const fileInputRef = useRef(null);
 
   // Preferências
-  const [timezone, setTimezone] = useState(user?.timezone || 'UTC-3');
   const [emailNotifications, setEmailNotifications] = useState(user?.emailNotifications !== false);
 
   // Estados de Interface e Feedback
@@ -115,7 +122,6 @@ export function ProfileModal({ isOpen, onClose, user, onUpdateUser, onLogout, he
       avatar: initials,
       avatarUrl,
       weight: numericWeightKg,
-      timezone,
       emailNotifications,
       pagePreferences
     };
@@ -375,15 +381,12 @@ export function ProfileModal({ isOpen, onClose, user, onUpdateUser, onLogout, he
         {/* Preferências do sistema */}
         <section className="pm-sec">
           <h3>Preferências</h3>
-          <div className="pm-campos">
-            <label className="pm-campo">Fuso horário
-              <select className="es-input" value={timezone} onChange={(e) => setTimezone(e.target.value)}>
-                <option value="UTC-3">UTC-3 (Brasília)</option>
-                <option value="UTC-4">UTC-4 (Manaus)</option>
-                <option value="UTC+0">UTC+0 (Londres)</option>
-                <option value="UTC-5">UTC-5 (Nova York)</option>
-              </select>
-            </label>
+          <div className="pm-linha pm-fuso">
+            <span>
+              <b>Fuso horário</b>
+              <small>Segue o relógio do seu aparelho.</small>
+            </span>
+            <em>{fusoDoAparelho()}</em>
           </div>
 
           {/* Notificações por e-mail (Resend). O envio está adiado (AGENTS.md, seção 8): a chave aparece
