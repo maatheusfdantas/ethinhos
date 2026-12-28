@@ -108,8 +108,10 @@ export function mergePending(local, server, pendingIds) {
 /** Saúde do aparelho ainda não confirmada: vence se for do mesmo dia (ou mais nova) que a do servidor. */
 export function mergeHealth(local, server, isPending) {
   if (!isPending || !local) return server;
-  if (server?.waterDate && local.waterDate && server.waterDate > local.waterDate) return server;
-  return local;
+  const [escolhida, outra] = server?.waterDate && local.waterDate && server.waterDate > local.waterDate ? [server, local] : [local, server];
+  // A noite mais nova fica, venha de onde vier: a água de um aparelho não apaga o sono registrado no outro.
+  const noite = (h) => (h?.sleep?.logged && h.sleep.date) || '';
+  return noite(outra) > noite(escolhida) ? { ...escolhida, sleep: outra.sleep } : escolhida;
 }
 
 function newId(prefix) {

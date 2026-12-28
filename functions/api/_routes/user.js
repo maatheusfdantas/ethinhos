@@ -6,6 +6,27 @@
 import { jsonResponse } from '../_lib/http.js';
 import { validateDate, validateHexColor, validateNumber, validatePersonName, validateText, validateTime } from '../../../src/domain/validation.js';
 
+/**
+ * Grava a noite de sono com o dia dela. Só um registro de verdade (logged) mexe no sono: guardar água
+ * num aparelho que ainda não viu a noite de hoje não a apaga. Uma noite mais antiga nunca substitui a mais nova.
+ */
+async function gravarSono(db, userId, sono) {
+  if (!sono?.logged) return;
+  const horas = [sono.bedTime || '23:30', sono.wakeTime || '07:00'];
+  const dia = /^\d{4}-\d{2}-\d{2}$/.test(String(sono.date || '')) ? sono.date : null;
+  try {
+    if (dia) {
+      await db.prepare('UPDATE health SET sleep_bed_time = ?, sleep_wake_time = ?, sleep_logged = 1, sleep_date = ? WHERE user_id = ? AND (sleep_date IS NULL OR sleep_date <= ?)').bind(...horas, dia, userId, dia).run();
+    } else {
+      await db.prepare('UPDATE health SET sleep_bed_time = ?, sleep_wake_time = ?, sleep_logged = 1 WHERE user_id = ? AND sleep_date IS NULL').bind(...horas, userId).run();
+    }
+  } catch (e) {
+    if (!/no such column/i.test(String(e?.message || e))) throw e;
+    // migração 0019 ainda não aplicada: grava sem o dia, como antes
+    await db.prepare('UPDATE health SET sleep_bed_time = ?, sleep_wake_time = ?, sleep_logged = 1 WHERE user_id = ?').bind(...horas, userId).run();
+  }
+}
+
 // ----------------------------------------------------------------------------
 // Validação no servidor (correção C, 20/11/2026). Devolve a mensagem do primeiro problema ou null,
 // e normaliza o item (texto limpo, números dentro do limite). Não altera dados já gravados.
@@ -223,7 +244,10 @@ export async function handleUserRoutes(ctx) {
                 sleep: {
                   bedTime: healthRow.sleep_bed_time,
                   wakeTime: healthRow.sleep_wake_time,
-                  logged: healthRow.sleep_logged === 1
+                  logged: healthRow.sleep_logged === 1,
+                  // Dia do sono. NULL = registro antigo, sem dia: o app não conta como de hoje.
+                  // Sem a coluna (migração 0019 ainda não aplicada) o campo não vai e nada muda no app.
+                  ...(healthRow.sleep_date === undefined ? {} : { date: healthRow.sleep_date })
                 }
               }
             : {
@@ -413,9 +437,7 @@ export async function handleUserRoutes(ctx) {
                water_target = COALESCE(excluded.water_target, health.water_target),
                glass_ml = COALESCE(excluded.glass_ml, health.glass_ml),
                water_history = CASE WHEN excluded.water_history != '[]' THEN excluded.water_history ELSE health.water_history END,
-               sleep_bed_time = COALESCE(excluded.sleep_bed_time, health.sleep_bed_time),
-               sleep_wake_time = COALESCE(excluded.sleep_wake_time, health.sleep_wake_time),
-               sleep_logged = COALESCE(excluded.sleep_logged, health.sleep_logged)`
+               sleep_logged = health.sleep_logged`
           )
           .bind(
             userId,
@@ -428,6 +450,7 @@ export async function handleUserRoutes(ctx) {
             body.health.sleep?.logged ? 1 : 0
           )
           .run();
+        await gravarSono(storage.db, userId, body.health.sleep);
         const syncDate = String(body.health.waterDate || '');
         if (Number(syncWater) > 0 && /^\d{4}-\d{2}-\d{2}$/.test(syncDate)) {
           try { await storage.db.prepare('UPDATE health SET water_date = ? WHERE user_id = ?').bind(syncDate, userId).run(); } catch (_e) { /* migração 0010 ainda não aplicada */ }
@@ -630,9 +653,7 @@ export async function handleUserRoutes(ctx) {
              water_target = COALESCE(excluded.water_target, health.water_target),
              glass_ml = COALESCE(excluded.glass_ml, health.glass_ml),
              water_history = CASE WHEN excluded.water_history != '[]' THEN excluded.water_history ELSE health.water_history END,
-             sleep_bed_time = COALESCE(excluded.sleep_bed_time, health.sleep_bed_time),
-             sleep_wake_time = COALESCE(excluded.sleep_wake_time, health.sleep_wake_time),
-             sleep_logged = COALESCE(excluded.sleep_logged, health.sleep_logged)`
+             sleep_logged = health.sleep_logged`
         )
         .bind(
           userId,
@@ -648,6 +669,7 @@ export async function handleUserRoutes(ctx) {
           incomingWater !== null && Number.isFinite(Number(incomingWater)) ? 1 : 0
         )
         .run();
+      await gravarSono(storage.db, userId, body.sleep);
       const waterDate = String(body.waterDate || '');
       if (incomingWater !== null && Number.isFinite(Number(incomingWater)) && /^\d{4}-\d{2}-\d{2}$/.test(waterDate)) {
         try { await storage.db.prepare('UPDATE health SET water_date = ? WHERE user_id = ?').bind(waterDate, userId).run(); } catch (_e) { /* migração 0010 ainda não aplicada */ }
