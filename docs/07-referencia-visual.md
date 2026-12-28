@@ -2,50 +2,56 @@
 
 **A referência é o que está em produção (`main`)**, não um template do agente e não um protótipo. Este documento diz o que isso significa.
 
-## O que é a versão aprovada (proposta 12, aprovada em 22/11/2026)
-- **Dois temas:** claro em **lavanda** (padrão) e **escuro**, escolhidos pelo botão de lua/sol no topo. O tema escuro liga com `data-theme="dark"` no `<html>` (`src/components/rx/tema.js`, chave `ethos_tema`).
-- **Identidade roxo + azul:** botões principais em pílula com degradê `#8B6CFF → #5B8CFF`, brilho e texto branco.
-- **Fonte Inter**, guardada em `public/fonts/inter-latin.woff2`. A Bricolage Grotesque continua no projeto, mas não é mais a fonte da interface.
-- **Cor de apoio por módulo** (`--rx-m-*`), usada no ícone em quadrado (`.rx-tile`), no destaque e nos gráficos do módulo. O mapa fica em `src/components/rx/modulos.js`. Exemplos: Hábitos verde, Agenda azul, Treino laranja, Foco roxo, Alimentação rosa, Maus hábitos verde-água, Notas âmbar.
-- **Vidro fosco nos cartões** (`.rx-glass-card` e os cartões das telas), com desfoque e borda clara. Sem objetos 3D.
-- **Navegação:**
-  - no computador, barra lateral flutuante que recolhe para só ícones (chave `ethos_menu_recolhido`);
-  - no celular, dock escuro com o "+" central elevado.
-- **"+" único** (`src/components/rx/AcoesRapidas.jsx`): criar ou registrar qualquer coisa, com só as ações disponíveis para a pessoa.
-- **Notificações:**
-  - sino com contador forte;
-  - painel com filtros por tipo e ícone por assunto;
-  - um cartão de notificações no Painel.
-- **Painel** (`PainelTab.jsx`):
-  - saudação e próximo compromisso;
-  - ações de um toque;
-  - números do dia por módulo;
-  - cartão "Hoje" em abas.
-- Poeira flutuante só nos pontos já definidos (Painel e login).
-- **Tokens:** os únicos permitidos para cor ficam em `src/styles/roxo.css`, prefixo `--rx-`.
-  - O bloco `:root` é o tema claro.
-  - O bloco `:root[data-theme="dark"]` é o escuro.
-  - Os valores do `:root` estão congelados em `tests/guard/approved-design.json`, e **o `npm test` falha se mudarem**.
-- **Componentes reutilizáveis:**
-  - `src/components/rx/` (ProgressMeter, DustCanvas, TemaBotao, AcoesRapidas);
-  - as classes `rx-*`, `pn-*` (Painel), `rf-*` (Foco), `es-*` (Espaços e notificações), `tl-*`/`pf-*`/`mh-*`/`ag-*` (telas novas), `tr-*` (Treino), `nt-*`/`ps-*` (Notas e Perfil), `sp-*` (Spotify).
+## O que é a versão aprovada (estilo do Treino, completa em 28/12/2026)
+
+O usuário escolheu o visual da aba Treino como o estilo do sistema. A migração foi feita em cinco partes, cada uma aprovada por ele, e a última entrou no ar em 28/12/2026.
+
+- **Onde mora:** `src/styles/estilo.css` (base) e as folhas `src/styles/estilo-*.css` (uma por grupo de telas; `estilo-janelas.css` cuida das janelas). O app liga `<html data-ui="v6" data-cor="...">`. A base redefine os tokens `--v6-*` e `--rx-*` e não altera os valores de `:root` em `roxo.css`.
+- **Dois temas:** escuro (padrão) e claro, trocados no topo (`src/components/rx/tema.js`, chave `ethos_tema`). Toda tela tem de funcionar nos dois.
+- **Uma cor por aba** (`src/components/rx/fundo.js`):
+
+  | Cor | Abas |
+  |---|---|
+  | roxo | Painel, Foco, Perfil |
+  | verde | Hábitos, Progresso |
+  | azul/verde-água | Agenda, Maus hábitos, Espaços e modo profissional |
+  | laranja | Treino (por dentro, a aparência Multicolor é o padrão: cada tipo de treino tem a sua cor) |
+  | rosa | Alimentação, Comunidade |
+  | dourado | Notas |
+
+  Vermelho só para erro e para apagar.
+- **Fundo de luz** (`src/components/rx/FundoDeLuz.jsx`): luzes difusas na cor da aba, com movimento lento que a pessoa pode desligar no menu.
+- **Fonte Inter.** Títulos grandes em dois tons e números grandes.
+- **Botão principal:** no escuro, fundo claro com texto escuro; no claro, fundo escuro com texto branco.
+- **Vidro** (`src/components/liquid-glass/`, usado por `src/components/rx/Vidro.jsx`): só em controles, menu, topo e alguns cartões. Não edite os arquivos do kit. O seletor fechado usa a cor da tela; a lista aberta é de vidro.
+- **Menos caixas, mais listas.** Cartão para destaque ou ação; texto e lista com fio para o resto. Nada de cartão dentro de cartão.
+- **Cada módulo tem o seu destaque**, tirado do próprio conteúdo (o dia, a semana, a capa da turma, o cartão do @).
+- **Ícones em relevo** (`src/components/rx/IconeRelevo.jsx`).
+- **Navegação no computador:** três posições, escolhidas em Configurações (chave `ethos_menu_estilo`, código em `src/components/nav/`): **ao lado** (trilho de ícones, padrão), **no topo** e **embaixo**. As três continuam disponíveis.
+- **Navegação no celular:** barra de vidro com o "+" no centro.
+- **"+" único** (`src/components/rx/AcoesRapidas.jsx`): criar ou registrar qualquer coisa, só com as ações disponíveis para a pessoa.
+- **Notificações:** sino com contador, painel com filtros por tipo e um cartão no Painel.
+- **Tokens de `:root`** em `src/styles/roxo.css`: valem no login, no Portal admin e como base. Estão congelados em `tests/guard/approved-design.json`, e **o `npm test` falha se mudarem**.
+
+## O que o usuário decidiu não fazer
+- Foto grande em todas as telas.
+- O mesmo desenho repetido em todos os módulos.
+- Boneco 3D mostrando os exercícios (encerrado em 27/12/2026; não retomar nem propor).
 
 ## Estados conhecidos que NÃO são erro
-- **Folhas antigas:**
-  - a Comunidade roda dentro de `.rx-sheet-dark` (folha escura nos dois temas);
-  - as Notas rodam dentro de `.rx-sheet-legacy` (folha clara).
-  - Os modais de criação (`AddModal`) e de configurações ainda têm cores fixas antigas.
-  - Isso é temporário e deliberado: serão convertidos um a um, sempre com prévia. **Não** é um template a restaurar e **não** autoriza redesenhar sem pedido.
-- O Portal admin tem visual próprio.
+- O Portal admin e o login têm visual próprio e ficaram fora da migração.
+- O modo profissional ("Meu espaço") recebeu só a base do estilo (cor, títulos e textos).
+- Restam no código telas e folhas antigas, como `AddModal`, `.rx-sheet-legacy` e `.rx-sheet-dark`. Não são modelo a copiar nem autorização para redesenhar ou apagar.
 
 ## Obsoleto (não usar como referência)
-- O visual escuro único com a fonte Bricolage Grotesque (proposta 02), substituído pela proposta 12.
+- A aparência da proposta 12 (22/11/2026): lavanda como padrão, botões em degradê `#8B6CFF → #5B8CFF`, barra lateral larga que recolhe, dock escuro, poeira no Painel. Os tokens dela seguem só como base.
+- O visual escuro único com a fonte Bricolage Grotesque (proposta 02).
 - A paleta azul-marinho/ciano citada em `docs/00-briefing-antigravity.md`.
 - O protótipo verde (`proposta-01`) e qualquer visual anterior ao roxo + azul.
 - Telas e templates gerados por agentes em tarefas anteriores.
 
-## Protótipos (fora do repositório, em `D:\Codes\Ethos-design`)
-`proposta-12-nova-aparencia` é a referência da aparência atual e já está implementada (base e Painel). Qualquer proposta nova só entra em produção depois de: protótipo isolado → prévia → **aprovação do usuário**.
+## Protótipos
+`D:\Codes\Ethos-design` (fora do repositório) é histórico. Qualquer proposta nova só entra em produção depois de: protótipo isolado → prévia → **aprovação do usuário**.
 
 ## Menu: módulos que devem existir
 `dashboard`, `habits`, `calendar`, `workouts`, `focus`, `bad_habits`, `notes`, `telemetry`, `social`, `profile` (e `admin` para administradores).
