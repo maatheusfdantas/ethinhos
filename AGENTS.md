@@ -30,10 +30,10 @@ Fonte única. `GEMINI.md` e `CLAUDE.md` só apontam para este arquivo. Vale para
 ## 4. Design
 - **A referência é a interface aprovada e em produção** (ver `docs/07-referencia-visual.md`), nunca templates ou padrões do agente.
 - Não troque layout, navegação, tipografia, cores, componentes ou biblioteca visual para corrigir um bug funcional.
-- Reutilize os componentes e tokens existentes (`src/styles/roxo.css`, `src/components/rx/`, `Nav.jsx`). Nada de cores soltas novas se existe token.
+- Reutilize os componentes e tokens existentes (`src/styles/estilo*.css`, `src/styles/roxo.css`, `src/components/rx/`, `Nav.jsx`). Nada de cores soltas novas se existe token.
 - Mudança visual: **protótipo isolado → prévia → aprovação do usuário → só então integrar**. Não aplique propostas ou protótipos ainda não aprovados.
 - Não remova conteúdo para deixar um mockup mais bonito. Dados de demonstração só em ambiente isolado e identificados como fictícios.
-- Os módulos antigos dentro de `.rx-sheet-legacy` e `.rx-sheet-dark` são um estado conhecido, **não** um template a restaurar e **não** uma autorização para redesenhar.
+- O código antigo que restou (`AddModal`, `.rx-sheet-legacy`, `.rx-sheet-dark`) **não** é um template a restaurar e **não** é autorização para redesenhar ou apagar.
 
 ## 5. Segurança e operações remotas
 - Não leia nem exponha valores de segredos (`.env`, `.dev.vars`, tokens, chaves, senhas). Cite só os **nomes** das variáveis.
@@ -50,13 +50,14 @@ Mudou comportamento? Escreva teste. Mudou tela? Verifique no navegador (desktop 
 Use o modelo de `docs/08-processo-de-revisao.md`: o que mudou (por arquivo), comandos e resultados, o que ficou de fora, riscos, e confirmação de que nada fora do escopo foi tocado. Commits pequenos, em português, `tipo(escopo): descrição`.
 
 ## 8. Decisões vigentes (não reabrir sem o usuário)
-- Visual aprovado e publicado (proposta 12, 22/11/2026):
-  - tema claro lavanda (padrão) e escuro, com troca no topo;
-  - identidade roxo + azul e fonte Inter;
-  - cor de apoio por módulo e cartões de vidro;
-  - barra lateral recolhível, dock no celular e "+" único;
-  - poeira só onde definido.
-  O visual escuro único com Bricolage Grotesque (proposta 02), a paleta azul-marinho/ciano de `docs/00-briefing-antigravity.md` e as propostas verdes **estão obsoletos**.
+- Visual aprovado e publicado (estilo do Treino, completo em 28/12/2026; detalhes em `docs/07-referencia-visual.md`):
+  - tema escuro (padrão) e claro, com troca no topo;
+  - uma cor por aba, fundo de luz com movimento que a pessoa pode desligar, e fonte Inter;
+  - menos caixas e mais listas, com um destaque próprio em cada módulo;
+  - menu no computador em três posições, à escolha da pessoa: ao lado (padrão), no topo ou embaixo;
+  - barra de vidro no celular e "+" único;
+  - Portal admin e login com visual próprio.
+  A aparência da proposta 12 (lavanda como padrão, botões em degradê roxo e azul, barra lateral larga), o visual escuro único com Bricolage Grotesque (proposta 02), a paleta azul-marinho/ciano de `docs/00-briefing-antigravity.md` e as propostas verdes **estão obsoletos**.
 - Backend oficial: Cloudflare Pages Functions + D1 (`functions/api`). `server/` e `supabase/` não são a fonte da verdade.
 - Todos os módulos continuam acessíveis; nada é escondido em "Capacidades".
 - Login: e-mail e senha, e Google (ativo). **Adiados, não cancelados:** domínio próprio, remetente de e-mail (Resend), login/cadastro Microsoft. Não remova o código, as variáveis nem os dados deles; também não os apresente como funcionando.
