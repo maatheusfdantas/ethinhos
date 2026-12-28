@@ -709,7 +709,6 @@ export function PainelTab({
       id: e.id || `${e.title}-${e.startTime}`,
       t: ini / 60,
       titulo: e.title || (e.isWorkout ? 'Treino' : 'Compromisso'),
-      curto: String(e.title || (e.isWorkout ? 'Treino' : 'Compromisso')).split(' ').slice(0, 2).join(' '),
       cor: e.isWorkout ? 'var(--v6-c-treino)' : 'var(--v6-c-agenda)',
       feito: Boolean(e.completed) || fim <= nowMin
     };
@@ -1059,7 +1058,7 @@ export function PainelTab({
             </span>
           </div>
           <div className="v6-rings-row">
-            <Aneis valores={[taskPct, waterPct, focusPct]} rotulo={ringsLabel} className="v6-rings-main" />
+            <Aneis valores={[taskPct, waterPct, focusPct]} rotulo={ringsLabel} tamanho={248} espessura={25} folga={4} className="v6-rings-main" />
             <div className="v6-legend">
               <div style={{ '--a': 'var(--v6-rg-hab-a)', '--b': 'var(--v6-rg-hab-b)' }}>
                 <div className="v6-lg-k"><i aria-hidden="true" />Hábitos</div>
@@ -1244,7 +1243,7 @@ export function PainelTab({
       <div className="v6-grid v6-hls">
         {/* ÁGUA (no Essencial já está no topo) */}
         {!essencial && (
-        <article className="v6-glass v6-hl v6-lit" style={{ '--c': 'var(--v6-c-agua)' }} aria-labelledby="v6-agua-t">
+        <article className="v6-glass v6-hl v6-lit v6-hl-agua" style={{ '--c': 'var(--v6-c-agua)', '--nivel': `${waterPct}%` }} aria-labelledby="v6-agua-t">
           <div className="v6-hl-h"><Droplets size={17} aria-hidden="true" /><span id="v6-agua-t">Água</span><span className="v6-hl-time">hoje</span></div>
           <div className="v6-hl-v num">{litersTxt}<small>L</small></div>
           <div className="v6-hl-s">{waterGlasses} de {waterTarget} copos · {waterMsg}</div>
@@ -1264,7 +1263,7 @@ export function PainelTab({
               <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
                 <defs>
                   <clipPath id="v6cupclip"><path d={CUP_V6} /></clipPath>
-                  <linearGradient id="v6cupfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8BE3FF" /><stop offset="1" stopColor="#2AA8F2" /></linearGradient>
+                  <linearGradient id="v6cupfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style={{ stopColor: 'var(--v6-rg-agua-b)' }} /><stop offset="1" style={{ stopColor: 'var(--v6-rg-agua-a)' }} /></linearGradient>
                 </defs>
               </svg>
             </div>

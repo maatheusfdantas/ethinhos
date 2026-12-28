@@ -96,8 +96,22 @@ const caminho = (g, a, b) => {
 
 const larguraTexto = (str, tam) => String(str).length * tam * 0.56;
 
+/** Nome do compromisso em até duas linhas de 18 letras; só depois disso entra a reticência. */
+export function quebrarNome(titulo, max = 18) {
+  const linhas = [''];
+  for (const palavra of String(titulo || '').trim().split(/\s+/)) {
+    const atual = linhas[linhas.length - 1];
+    if (!atual) linhas[linhas.length - 1] = palavra;
+    else if (`${atual} ${palavra}`.length <= max) linhas[linhas.length - 1] = `${atual} ${palavra}`;
+    else linhas.push(palavra);
+  }
+  const cabe = linhas.slice(0, 2).map((l) => (l.length > max ? `${l.slice(0, max - 1)}…` : l));
+  if (linhas.length > 2 && !cabe[1].endsWith('…')) cabe[1] = `${cabe[1].slice(0, max - 1)}…`;
+  return cabe;
+}
+
 /**
- * eventos: [{ id, t (hora decimal), titulo, curto?, cor, feito }]
+ * eventos: [{ id, t (hora decimal), titulo, cor, feito }]
  * proximoId: o compromisso que vem a seguir (ganha destaque).
  */
 export function LinhaDoAgora({ agora, eventos = [], proximoId = null, onAbrir, rotulo = 'Linha do dia' }) {
@@ -140,29 +154,42 @@ export function LinhaDoAgora({ agora, eventos = [], proximoId = null, onAbrir, r
       const ey = g.y(e.t);
       const proximo = e.id === proximoId;
       const r = proximo ? 9.5 : 7.5;
-      const abaixo = ey > g.hz - 6;
-      const nome = e.curto || e.titulo;
+      const abaixo = ey > g.hz + 8;
+      // fora do topo da curva o nome vai para o lado de fora dela, sem cortar a linha
+      const fora = Math.abs(e.t - (SR + SS) / 2) < 1.2 ? 0 : e.t > (SR + SS) / 2 ? 1 : -1;
+      const linhas = quebrarNome(e.titulo);
+      const extra = (linhas.length - 1) * 15;
       const tm = hhmm(e.t);
       let texto = null;
       if (comRotulos) {
-        const w = Math.max(larguraTexto(nome, 12.5), larguraTexto(tm, 11));
+        const w = Math.max(...linhas.map((l) => larguraTexto(l, 13)), larguraTexto(tm, 12));
         if (!abaixo) {
-          const b = [ex - w / 2, ey - r - 32, ex + w / 2, ey - r - 3];
-          if (!bate(b)) { texto = { x: ex, y1: ey - r - 21, y2: ey - r - 7, an: 'middle' }; evitar.push(b); vazados.push(b); }
+          const lados = [0, 1, -1].map((l) => {
+            const base = ey - (l ? 5 : r + 3);
+            const x = ex + l * (r + 5);
+            const x0 = l === 1 ? x : l === -1 ? x - w : x - w / 2;
+            return { b: [x0, base - 31 - extra, x0 + w, base], x, an: l === 1 ? 'start' : l === -1 ? 'end' : 'middle', l };
+          });
+          const op = [...lados].sort((p, q) => (q.l === fora) - (p.l === fora)).find(({ b, l }) => (l === 0 || l === fora) && b[0] >= -16 && b[2] <= W + 16 && !bate(b));
+          if (op) {
+            texto = { x: op.x, y1: op.b[3] - 20 - extra, y2: op.b[3] - 5, an: op.an };
+            evitar.push(op.b);
+            if (op.l !== fora) vazados.push(op.b);
+          }
         } else {
           const xr = ex + r + 7;
           const xl = ex - r - 7;
-          const R = [xr, ey - 12, xr + w, ey + 15];
-          const L = [xl - w, ey - 12, xl, ey + 15];
+          const R = [xr, ey - 12, xr + w, ey + 16 + extra];
+          const L = [xl - w, ey - 12, xl, ey + 16 + extra];
           const lado = R[2] <= W + 16 && !bate(R) ? 'R' : L[0] >= 0 && !bate(L) ? 'L' : null;
           if (lado) {
-            texto = { x: lado === 'R' ? xr : xl, y1: ey - 1, y2: ey + 12, an: lado === 'R' ? 'start' : 'end' };
+            texto = { x: lado === 'R' ? xr : xl, y1: ey - 1, y2: ey + 14 + extra, an: lado === 'R' ? 'start' : 'end' };
             const b = lado === 'R' ? R : L;
             evitar.push(b); vazados.push(b);
           }
         }
       }
-      return { e, ex, ey, r, proximo, nome, tm, texto };
+      return { e, ex, ey, r, proximo, linhas, tm, texto };
     });
 
     return { W, H, g, nx, ny, dia, pilula, contas, vazados };
@@ -207,7 +234,7 @@ export function LinhaDoAgora({ agora, eventos = [], proximoId = null, onAbrir, r
               <circle cx={desenho.nx} cy={desenho.ny} r="9" style={{ fill: 'var(--v6-moon)' }} mask={`url(#cres-${id})`} />
             </g>
           )}
-          {desenho.contas.map(({ e, ex, ey, r, proximo, nome, tm, texto }) => {
+          {desenho.contas.map(({ e, ex, ey, r, proximo, linhas, tm, texto }) => {
             const estado = e.feito ? ', feito' : proximo ? ', a seguir' : '';
             return (
               <g
@@ -234,7 +261,7 @@ export function LinhaDoAgora({ agora, eventos = [], proximoId = null, onAbrir, r
                 {e.feito && <path d={`M${ex - 3.4} ${ey + 0.2}l2.3 2.3 4.6-4.7`} fill="none" stroke="#fff" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />}
                 {texto && (
                   <>
-                    <text className={`v6-sp-title${e.feito ? ' done' : ''}`} x={texto.x} y={texto.y1} textAnchor={texto.an}>{nome}</text>
+                    <text className={`v6-sp-title${e.feito ? ' done' : ''}`} x={texto.x} y={texto.y1} textAnchor={texto.an}>{linhas.map((l, i) => <tspan key={i} x={texto.x} dy={i ? 15 : 0}>{l}</tspan>)}</text>
                     <text className={`v6-sp-time${e.feito ? ' done' : ''}`} x={texto.x} y={texto.y2} textAnchor={texto.an}>{tm}</text>
                   </>
                 )}
