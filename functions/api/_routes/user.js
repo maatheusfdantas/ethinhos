@@ -139,9 +139,8 @@ export async function handleUserRoutes(ctx) {
       ]);
       const healthRow = healthRes.results?.[0] || null;
       const userRow = userRes.results?.[0] || null;
-      const desativada = userRow?.is_active === 0;
-      rememberAccountStatus(storage.db, userId, desativada);
-      if (desativada) return deactivatedResponse(ctx);
+      rememberAccountStatus(storage.db, userId, userRow);
+      if (userRow?.is_active === 0) return deactivatedResponse(ctx);
       let badHabitsList = badHabitsLidos?.results || [];
       if (badHabitsList.length === 0 && userRow?.bad_habits_json) {
         try { badHabitsList = JSON.parse(userRow.bad_habits_json); } catch (_e) {}
