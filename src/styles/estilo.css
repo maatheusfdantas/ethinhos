@@ -1,0 +1,235 @@
+/* Estilo do Treino no sistema, parte 1: a base (pedido do usuário em 27/12/2026).
+ * Fundo de luz, uma cor por aba, títulos em dois tons, menu, topo e barra do celular.
+ * Importado por último. Só vale com <html data-cor>, que o app liga depois do login:
+ * a entrada e o portal admin ficam como estavam. Os tokens de :root em roxo.css não mudam. */
+
+/* =================== paletas: p1 (mais escuro) a p5 (mais claro) =================== */
+:root[data-cor="roxo"] { --p1: #130B2E; --p2: #3B2A9E; --p3: #6B4EF6; --p4: #B5A6FF; --p5: #EFEAFF; --m-esc: #9A86FA; --m-cla: #5238D6; }
+:root[data-cor="verde"] { --p1: #061F18; --p2: #145C43; --p3: #29A87A; --p4: #91DDB5; --p5: #E7F7D4; --m-esc: #35BC8B; --m-cla: #14714F; }
+:root[data-cor="azul"] { --p1: #071A3D; --p2: #174EA6; --p3: #16A6B6; --p4: #73D9C2; --p5: #E5FFF5; --m-esc: #2BBAC6; --m-cla: #0B6F86; }
+:root[data-cor="laranja"] { --p1: #1A0C12; --p2: #6D261F; --p3: #F15A3A; --p4: #FF9B77; --p5: #FFE2D2; --m-esc: #F9714F; --m-cla: #BC3A1C; }
+:root[data-cor="rosa"] { --p1: #270D20; --p2: #7B2857; --p3: #D95B96; --p4: #F3ADC9; --p5: #FFF0F6; --m-esc: #E274A7; --m-cla: #A83A70; }
+:root[data-cor="dourado"] { --p1: #211608; --p2: #705018; --p3: #D99A28; --p4: #F3CE7D; --p5: #FFE2D4; --m-esc: #E0A53C; --m-cla: #8A6110; }
+
+/* =================== tokens das telas, escuro =================== */
+:root[data-ui="v6"][data-cor] {
+  --m: var(--m-esc);
+  --sup: color-mix(in oklab, var(--p1) 82%, var(--p3));
+  --sup-2: color-mix(in oklab, var(--p1) 73%, var(--p3));
+  --sec: color-mix(in srgb, var(--p5) 86%, var(--p1));
+  --ter: color-mix(in srgb, var(--p5) 72%, var(--p1));
+  --vidro: rgb(from var(--p1) r g b / .72);
+  --fio: #ffffff2b;
+  --brilho: inset 0 1px 0 #ffffff3d, inset 0 0 0 1px #ffffff14;
+  --titulo: linear-gradient(95deg, #fff, var(--p5) 25%, var(--p4) 78%);
+
+  --v6-bg: var(--p1);
+  --v6-label: #fff;
+  --v6-label-2: var(--sec);
+  --v6-label-3: var(--ter);
+  --v6-label-4: #ffffff3d;
+  --v6-sep: #ffffff24;
+  --v6-fill: #ffffff24;
+  --v6-fill-2: #ffffff14;
+  --v6-thumb: color-mix(in oklab, var(--p1) 45%, var(--p3));
+  --v6-tint: var(--p3);
+  --v6-tint-btn: var(--p5);
+  --v6-tint-on: var(--p1);
+  --v6-tint-text: var(--p4);
+  --v6-blue: var(--m);
+  --v6-mat: color-mix(in srgb, var(--sup) 80%, transparent);
+  --v6-mat-thick: var(--vidro);
+  --v6-shadow-card: 0 18px 40px -28px #000000b3;
+  --v6-c-habitos: #35BC8B; --v6-c-agenda: #2BBAC6; --v6-c-treino: #F9714F; --v6-c-foco: #9A86FA;
+  --v6-c-agua: #73D9C2; --v6-c-sono: #B5A6FF; --v6-c-humor: #E0A53C;
+  --v6-rg-hab-a: #29A87A; --v6-rg-hab-b: #91DDB5;
+  --v6-rg-agua-a: #16A6B6; --v6-rg-agua-b: #73D9C2;
+  --v6-rg-foco-a: #6B4EF6; --v6-rg-foco-b: #B5A6FF;
+
+  --rx-bg: var(--p1);
+  --rx-bg-2: var(--sup);
+  --rx-card: color-mix(in srgb, var(--sup) 80%, transparent);
+  --rx-card-2: var(--sup-2);
+  --rx-violet: var(--m);
+  --rx-blue: var(--m);
+  --rx-lavender: var(--p4);
+  --rx-ink: #fff;
+  --rx-ink-2: var(--sec);
+  --rx-ink-3: var(--ter);
+  --rx-on-accent: var(--p1);
+  --rx-grad: linear-gradient(90deg, var(--p4), var(--p5));
+  --rx-grad-v: linear-gradient(180deg, var(--p5), var(--p4));
+  --rx-line: #ffffff1f;
+  --rx-line-2: #ffffff38;
+  --rx-wash: #ffffff12;
+  --rx-violet-wash: color-mix(in srgb, var(--p4) 18%, transparent);
+  --rx-blue-wash: color-mix(in srgb, var(--p4) 18%, transparent);
+  --rx-glass: var(--vidro);
+  --rx-glass-strong: var(--sup); /* sólido: janela não deixa ler a tela de trás */
+  --rx-shadow: 0 18px 40px -28px #000000b3;
+  --rx-shadow-pop: 0 24px 60px #00000080, 0 2px 8px #0000004d;
+  --rx-input: #ffffff14;
+  --rx-stroke: #ffffff24;
+  --rx-glow: inset 0 1px 0 #ffffff59;
+  --rx-art: none;
+  --rx-m-habitos: #35BC8B; --rx-m-agenda: #2BBAC6; --rx-m-treino: #F9714F; --rx-m-foco: #9A86FA;
+  --rx-m-alim: #E274A7; --rx-m-maus: #2BBAC6; --rx-m-notas: #E0A53C; --rx-m-analise: #35BC8B;
+  --rx-m-social: #E274A7; --rx-m-espacos: #2BBAC6; --rx-m-perfil: #9A86FA; --rx-m-agua: #73D9C2; --rx-m-sono: #B5A6FF;
+}
+
+/* =================== tokens das telas, claro =================== */
+:root[data-ui="v6"][data-cor]:not([data-theme="dark"]) {
+  --m: var(--m-cla);
+  --sup: #fff;
+  --sup-2: color-mix(in srgb, var(--p4) 26%, #fff);
+  --sec: color-mix(in srgb, var(--p1) 80%, #fff);
+  --ter: color-mix(in srgb, var(--p1) 70%, #fff);
+  --vidro: #ffffffb8;
+  --fio: #ffffffe0;
+  --brilho: inset 0 1px 0 #fff, inset 0 0 0 1px #ffffff8c;
+  --titulo: linear-gradient(95deg, var(--p1), var(--p2) 70%, var(--m));
+
+  --v6-bg: color-mix(in srgb, var(--p5) 50%, #fff);
+  --v6-label: var(--p1);
+  --v6-label-4: rgb(from var(--p1) r g b / .28);
+  --v6-sep: rgb(from var(--p1) r g b / .13);
+  --v6-fill: rgb(from var(--p1) r g b / .1);
+  --v6-fill-2: rgb(from var(--p1) r g b / .06);
+  --v6-thumb: #fff;
+  --v6-tint-btn: var(--p2);
+  --v6-tint-on: #fff;
+  --v6-tint-text: var(--p2);
+  --v6-mat: #ffffffc7;
+  --v6-shadow-card: 0 18px 40px -30px rgb(from var(--p2) r g b / .45), 0 1px 2px rgb(from var(--p2) r g b / .06);
+  --v6-c-habitos: #1C8A62; --v6-c-agenda: #0B6F86; --v6-c-treino: #BC3A1C; --v6-c-foco: #5238D6;
+  --v6-c-agua: #0B7F8E; --v6-c-sono: #5238D6; --v6-c-humor: #8A6110;
+
+  --rx-bg: color-mix(in srgb, var(--p5) 50%, #fff);
+  --rx-bg-2: color-mix(in srgb, var(--p5) 30%, #fff);
+  --rx-card: #ffffffc7;
+  --rx-lavender: var(--p2);
+  --rx-ink: var(--p1);
+  --rx-on-accent: #fff;
+  --rx-grad: linear-gradient(90deg, var(--p2), var(--m));
+  --rx-grad-v: linear-gradient(180deg, var(--m), var(--p2));
+  --rx-line: rgb(from var(--p1) r g b / .11);
+  --rx-line-2: rgb(from var(--p1) r g b / .22);
+  --rx-wash: rgb(from var(--p1) r g b / .05);
+  --rx-violet-wash: color-mix(in srgb, var(--p4) 34%, transparent);
+  --rx-blue-wash: color-mix(in srgb, var(--p4) 34%, transparent);
+  --rx-glass-strong: #fff;
+  --rx-shadow: 0 18px 40px -30px rgb(from var(--p2) r g b / .45), 0 1px 2px rgb(from var(--p2) r g b / .06);
+  --rx-shadow-pop: 0 24px 60px rgb(from var(--p1) r g b / .24), 0 2px 8px rgb(from var(--p1) r g b / .1);
+  --rx-input: #ffffffd9;
+  --rx-stroke: #fff;
+  --rx-m-habitos: #14714F; --rx-m-agenda: #0B6F86; --rx-m-treino: #BC3A1C; --rx-m-foco: #5238D6;
+  --rx-m-alim: #A83A70; --rx-m-maus: #0B6F86; --rx-m-notas: #8A6110; --rx-m-analise: #14714F;
+  --rx-m-social: #A83A70; --rx-m-espacos: #0B6F86; --rx-m-perfil: #5238D6; --rx-m-agua: #0B7F8E; --rx-m-sono: #5238D6;
+}
+
+/* =================== fundo de luz =================== */
+.luz { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--v6-bg); transition: background-color .5s ease; }
+.luz i { position: absolute; left: calc(var(--x) - var(--w)); top: calc(var(--y) - var(--h)); width: calc(var(--w) * 2); height: calc(var(--h) * 2); will-change: transform; animation: luz-passeia 24s ease-in-out infinite paused; }
+.luz[data-mexe="true"] i { animation-play-state: running; }
+.luz i:nth-child(1) { --x: -60%; --y: 92%; --w: 150%; --h: 34%; background: radial-gradient(closest-side in oklab, var(--p4), var(--p3) 28%, var(--p2) 46%, #0000); }
+.luz i:nth-child(2) { --x: 112%; --y: 2%; --w: 120%; --h: 34%; background: radial-gradient(closest-side in oklab, rgb(from var(--p2) r g b / .9), #0000); animation-name: luz-cruza; animation-duration: 31s; }
+.luz i:nth-child(3) { display: none; }
+:root:not([data-theme="dark"]) .luz i:nth-child(1) { background: radial-gradient(closest-side in oklab, rgb(from var(--p4) r g b / .85), rgb(from var(--p4) r g b / .28) 52%, #0000); }
+:root:not([data-theme="dark"]) .luz i:nth-child(2) { background: radial-gradient(closest-side in oklab, rgb(from var(--p4) r g b / .5), #0000); }
+@media (min-width: 760px) {
+  .luz i:nth-child(1) { --x: -8%; --y: 86%; --w: 40%; --h: 66%; background: radial-gradient(closest-side in oklab, var(--p4), var(--p3) 32%, var(--p2) 60%, #0000); }
+  .luz i:nth-child(2) { --x: 104%; --y: 4%; --w: 58%; --h: 52%; }
+  .luz i:nth-child(3) { display: block; --x: 46%; --y: 116%; --w: 80%; --h: 46%; background: radial-gradient(closest-side in oklab, rgb(from var(--p3) r g b / .42), #0000); animation-name: luz-cruza; animation-duration: 38s; }
+}
+@keyframes luz-passeia { 50% { transform: translate3d(9%, -9%, 0) scale(1.12); } }
+@keyframes luz-cruza { 50% { transform: translate3d(-10%, 9%, 0) scale(1.1); } }
+
+:root[data-ui="v6"][data-cor] body.rx-body { background: var(--v6-bg); }
+:root[data-ui="v6"][data-cor] body.rx-body .rx-app { background: transparent; }
+
+/* =================== letras =================== */
+/* dois tons, como no Treino; o Treino novo (.tn) cuida dos dele */
+:root[data-ui="v6"][data-cor] body.rx-body .rx-main :is(h1, .rf-head h2, .nt-head h2):not(.tn *) {
+  width: fit-content;
+  max-width: 100%;
+  font-size: clamp(2.25rem, 3.7vw, 3.25rem);
+  line-height: 1.06;
+  font-weight: 600;
+  letter-spacing: -.04em;
+  background: var(--titulo);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-bottom: .1em;
+  margin-bottom: -.1em;
+}
+
+/* =================== botões principais =================== */
+:root[data-ui="v6"][data-cor] body.rx-body :is(.v6-btn-fill, .rx-vidro-btn, [class*="bg-[var(--v6-tint-btn)]"], .ag-novo, .hb-detail-edit-btn:hover, .rx-btn:not(.ghost), .rf-btn:not(.ghost):not(.link)):not(.tn *) { color: var(--v6-tint-on); }
+
+/* branco fixo sobre a cor da aba: no escuro a cor é clara e o texto precisa ser escuro */
+:root[data-ui="v6"][data-cor] body.rx-body :is(.rx-chip[aria-pressed="true"], .am-nocat button, .hb-notch-tab.active, .tr-inline-ok, .tr-muscle-count):not(.tn *) { color: var(--rx-on-accent); }
+:root[data-ui="v6"][data-cor] body.rx-body .ag .ag-day.today .n { background: var(--v6-tint-btn); color: var(--v6-tint-on); }
+:root[data-ui="v6"][data-cor] body.rx-body .rf-range-val { color: var(--rx-lavender); }
+:root[data-ui="v6"][data-cor] body.rx-body .cm-handle { color: var(--rx-lavender); }
+
+/* criar hábito ou evento: fundo sólido pelo mesmo motivo */
+:root[data-ui="v6"][data-cor] body.rx-body .cr { background: var(--sup); }
+
+/* =================== cartões: vidro com fio de luz, sem desfoque =================== */
+/* o fundo já é difuso: desfocar de novo não aparece e pesa enquanto ele se mexe */
+:root[data-ui="v6"][data-cor] body.rx-body .v6-glass { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--v6-mat); }
+:root[data-ui="v6"][data-cor] body.rx-body .v6-next.v6-glass { background: var(--vidro); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+
+/* abas de vidro: o kit usa cinza neutro; aqui a marcação e as letras seguem a cor da aba */
+:root[data-ui="v6"][data-cor] body.rx-body [role="radiogroup"]:not(.tn *) { --color-neutral-700: var(--v6-thumb); --color-neutral-400: var(--sec); --color-neutral-500: var(--sec); }
+
+/* =================== céu do Painel: some na luz de fundo, sem borda =================== */
+:root[data-ui="v6"][data-cor] .v6-scene { -webkit-mask-image: linear-gradient(#000 40%, #0000 92%); mask-image: linear-gradient(#000 40%, #0000 92%); }
+:root[data-ui="v6"][data-cor] .v6-scene-fade { display: none; }
+@media (min-width: 901px) {
+  :root[data-ui="v6"][data-cor] .v6-scene { -webkit-mask-image: linear-gradient(#000 40%, #0000 92%), linear-gradient(90deg, #0000, #000 16%, #000 82%, #0000); -webkit-mask-composite: source-in; mask-image: linear-gradient(#000 40%, #0000 92%), linear-gradient(90deg, #0000, #000 16%, #000 82%, #0000); mask-composite: intersect; }
+}
+
+/* =================== menu lateral e topo =================== */
+:root[data-ui="v6"][data-cor] body.rx-body :is(.rx-side, .rx-top) { background: var(--vidro); border-color: transparent; box-shadow: var(--brilho), var(--v6-shadow-card); }
+:root[data-ui="v6"][data-cor] body.rx-body .rx-side { border-radius: 28px; }
+:root[data-ui="v6"][data-cor] body.rx-body .rx-nav-btn { border-radius: 14px; }
+:root[data-ui="v6"][data-cor] body.rx-body .rx-nav-btn[aria-current="page"] { background: var(--v6-fill); box-shadow: inset 0 1px 0 #ffffff33; }
+:root[data-ui="v6"][data-cor]:not([data-theme="dark"]) body.rx-body .rx-nav-btn[aria-current="page"] { background: #fff; box-shadow: 0 1px 3px rgb(from var(--p1) r g b / .12); }
+
+/* chave do fundo em movimento */
+.luz-btn .luz-chave { margin-inline-start: auto; flex: none; width: 34px; height: 20px; padding: 2px; border-radius: 10px; background: var(--v6-fill); transition: background-color .2s ease; }
+.luz-btn .luz-chave::after { content: ''; display: block; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #0000004d; transition: transform .2s cubic-bezier(.23, 1, .32, 1); }
+.luz-btn[aria-checked="true"] .luz-chave { background: var(--m); }
+.luz-btn[aria-checked="true"] .luz-chave::after { transform: translateX(14px); }
+:root[data-ui="v6"][data-cor] body.rx-body .rx-extra .luz-btn .rx-tile { width: 20px; height: 20px; background: none; border: 0; box-shadow: none; color: inherit; }
+
+/* =================== celular =================== */
+@media (max-width: 900px) {
+  :root[data-ui="v6"][data-cor] body.rx-body .rx-app { background: transparent; }
+  :root[data-ui="v6"][data-cor] body.rx-body .rx-top { border-radius: 26px; }
+  :root[data-ui="v6"][data-cor] body.rx-body .rx-top .rx-icon-btn { background: var(--v6-fill-2); border-color: transparent; box-shadow: none; color: var(--v6-label); }
+  :root[data-ui="v6"][data-cor] body.rx-body .rx-tabbar { height: 66px; padding: 0 6px; border: 0; border-radius: 33px; background: var(--vidro); -webkit-backdrop-filter: blur(26px) saturate(170%); backdrop-filter: blur(26px) saturate(170%); box-shadow: var(--brilho), 0 16px 36px -14px rgb(from var(--p1) r g b / .6); }
+  :root[data-ui="v6"][data-cor]:not([data-theme="dark"]) body.rx-body .rx-tabbar { background: #ffffffe0; }
+  :root[data-ui="v6"][data-cor] body.rx-body .rx-tabbar button { height: 54px; border-radius: 27px; color: var(--sec); transition: background-color .2s ease, color .2s ease; }
+  :root[data-ui="v6"][data-cor] body.rx-body .rx-tabbar [aria-current="page"] { color: var(--v6-label); background: var(--v6-fill); }
+  :root[data-ui="v6"][data-cor] body.rx-body .rx-tabbar [aria-current="page"] svg { color: var(--v6-tint-text); }
+  :root[data-ui="v6"][data-cor] body.rx-body .rx-tabbar .fab span.c { flex: none; width: 50px; height: 50px; margin: 0; border-radius: 50%; background: var(--v6-tint-btn); color: var(--v6-tint-on); box-shadow: inset 0 1px 0 #ffffff66, 0 8px 20px -8px rgb(from var(--p1) r g b / .7); }
+  :root[data-ui="v6"][data-cor] body.rx-body .rx-tabbar .fab > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  :root[data-ui="v6"][data-cor] body.rx-body .rx-msheet > div { border-radius: 32px 32px 0 0; }
+  :root[data-ui="v6"][data-cor] body.rx-body .rx-mods button { border-radius: 20px; background: var(--rx-wash); border-color: transparent; }
+  :root[data-ui="v6"][data-cor] body.rx-body .rx-mods button[aria-current="page"] { background: var(--v6-fill); box-shadow: none; }
+}
+
+/* =================== acessibilidade =================== */
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-ui="v6"][data-cor] { --vidro: var(--sup); --v6-mat: var(--sup); --rx-card: var(--sup); --rx-glass-strong: var(--sup); }
+  :root[data-ui="v6"][data-cor] body.rx-body :is(.rx-side, .rx-top, .rx-tabbar, .v6-glass) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  :root[data-ui="v6"][data-cor] { --sec: var(--v6-label); --ter: var(--v6-label); --rx-line: currentColor; }
+  :root[data-ui="v6"][data-cor] body.rx-body .rx-main :is(h1, .rf-head h2, .nt-head h2):not(.tn *) { background: none; color: var(--v6-label); }
+}
+@media (forced-colors: active) { :root[data-ui="v6"][data-cor] body.rx-body .rx-main :is(h1, .rf-head h2, .nt-head h2):not(.tn *) { background: none; color: CanvasText; } .luz { display: none; } }
+@media print { .luz { display: none; } }
