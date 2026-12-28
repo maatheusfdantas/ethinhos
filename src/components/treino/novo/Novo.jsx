@@ -73,9 +73,9 @@ function useAberto(conta, naFila, hist, fichaDe) {
 
 /**
  * Treino (tela nova): Hoje, Fichas, Progresso, Diário, editor e o treino passo a passo.
- * Usa as mesmas fichas, a mesma fila e o mesmo servidor da tela antiga: dá para voltar para ela sem perder nada.
+ * Usa as mesmas fichas, a mesma fila e o mesmo servidor da tela antiga, que saiu do sistema em 28/12/2026.
  */
-export default function Novo({ workouts = [], setWorkouts, onCompleteWorkout, user, habitos = [], onConcluirHabito, onAgua, mlCopo = 250, onTelaAntiga }) {
+export default function Novo({ workouts = [], setWorkouts, onCompleteWorkout, user, habitos = [], onConcluirHabito, onAgua, mlCopo = 250 }) {
   const conta = user?.id, { naFila, serv, prof, todos, le, guardaAqui } = useServidor(conta), escuro = useSyncExternalStore(ouvirTema, temaAtual) === 'dark';
   const minhas = useMemo(() => workouts.map(paraTela), [workouts]), doProf = useMemo(() => prof.map(daAtribuicao), [prof]), linhas = useMemo(() => ocorrencias(minhas), [minhas]);
   const fichaDe = useCallback((id) => minhas.find((f) => f.id === id) || doProf.find((f) => f.id === id), [minhas, doProf]);
@@ -152,8 +152,7 @@ export default function Novo({ workouts = [], setWorkouts, onCompleteWorkout, us
                 {semDia.length > 0 && <section><h2>Sem dia marcado</h2><Soltas l={semDia} corDe={corDe} abrir={abrir} editar={editar} copiar={copiar} /></section>}
                 {ativas.length > 0 && <section><h2>Do seu profissional</h2><Soltas l={ativas} corDe={corDe} abrir={abrir} editar={editar} copiar={copiar} /></section>}
                 {encerradas.length > 0 && <section><h2>Encerradas pelo profissional</h2><p className="nota">Só para ver ou copiar.</p><Soltas l={encerradas} corDe={corDe} abrir={abrir} copiar={copiar} /></section>}</div>}
-      {serv.erro && !zero && <p className="miolo nota">{serv.erro} <button className="lk" onClick={le}>Tentar de novo</button></p>}
-      {!t && onTelaAntiga && <p className="antiga"><button className="lk" onClick={onTelaAntiga}>Voltar para a tela antiga do Treino</button></p>}</main></>)}
+      {serv.erro && !zero && <p className="miolo nota">{serv.erro} <button className="lk" onClick={le}>Tentar de novo</button></p>}</main></>)}
     {cheia && createPortal(<div className="tn tela-cheia">{moldura(`t-${t.n}`, cheia)}</div>, document.body)}
     {aberto && !cheia && createPortal(<div className="tn solta"><div data-mod="forca" data-cor={cor || undefined}><EmAndamento s={aberto} muda={muda} abrir={() => ir('fazer')} /></div></div>, document.body)}
     {pergunta && createPortal(<div className="tn solta"><div data-mod="forca" data-cor={cor || undefined}><Confirma {...pergunta} fechar={() => { pergunta.nao?.(); setPergunta(null); }} /></div></div>, document.body)}
