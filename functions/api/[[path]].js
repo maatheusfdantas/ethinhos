@@ -38,6 +38,7 @@ import { handlePublicRoutes } from './_routes/public.js';
 import { handleRoutineRoutes } from './_routes/routine';
 import { handleUserRoutes } from './_routes/user.js';
 import { handleDiasRoutes } from './_routes/dias.js';
+import { handleRotinasRoutes } from './_routes/rotinas.js';
 
 /** Rotas públicas (antes da camada de autorização), na ordem original. */
 // handleIntegrationsRoutes autentica por conta própria (a volta do provedor chega sem Authorization).
@@ -46,7 +47,7 @@ const PUBLIC_HANDLERS = [handleMidiaPublica, handleAuthRoutes, handleOAuthRoutes
  * Rotas protegidas (depois de authorizeRequest). O núcleo /api/v1 vem primeiro e
  * exige JWT por conta própria (o usuário sai do token, nunca da URL).
  */
-const PROTECTED_HANDLERS = [handleDiasRoutes, handleRoutineRoutes, handleEntriesRoutes, handleCommunityRoutes, handleUserRoutes, handleInsightsRoutes, handleSupportAccessRoutes, handleEspacosTreinoRoutes, handleEspacosVisaoRoutes, handleEspacosAgendaRoutes, handleEspacosTarefasRoutes, handleEspacosMidiaRoutes, handleExerciciosRoutes, handleAlimentacaoRoutes, handleTreinoRoutes, handleEspacosRoutes, handleAdminRoutes];
+const PROTECTED_HANDLERS = [handleDiasRoutes, handleRotinasRoutes, handleRoutineRoutes, handleEntriesRoutes, handleCommunityRoutes, handleUserRoutes, handleInsightsRoutes, handleSupportAccessRoutes, handleEspacosTreinoRoutes, handleEspacosVisaoRoutes, handleEspacosAgendaRoutes, handleEspacosTarefasRoutes, handleEspacosMidiaRoutes, handleExerciciosRoutes, handleAlimentacaoRoutes, handleTreinoRoutes, handleEspacosRoutes, handleAdminRoutes];
 
 export async function onRequest(context) {
   const { request, env } = context;
