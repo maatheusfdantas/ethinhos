@@ -7,6 +7,7 @@ import { VaulModalSheet } from './ui/MotionPrimitives';
 import { useFecharComEsc } from '../hooks/useFecharComEsc';
 import { calculateDailyWaterTarget } from '../utils/biometricsAndAnalytics';
 import { EscolhaMenu } from './nav/EscolhaMenu';
+import { EscolhaFundo } from './rx/EscolhaFundo';
 import { ProfileAccountSections } from './profile/ProfileAccountSections';
 
 // Envio de e-mail (Resend) adiado: ligue aqui quando o remetente estiver ativo.
@@ -407,6 +408,12 @@ export function ProfileModal({ isOpen, onClose, user, onUpdateUser, onLogout, he
             </span>
             <i className="pm-chave" aria-hidden="true" />
           </button>
+        </section>
+
+        {/* Fundo do app */}
+        <section className="pm-sec">
+          <h3>Fundo</h3>
+          <EscolhaFundo />
         </section>
 
         {/* Menu e módulos visíveis */}

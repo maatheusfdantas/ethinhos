@@ -1,3 +1,5 @@
+import { FUNDOS_VIVOS } from './fundos/lista';
+
 // Estilo do Treino no sistema (decisão do usuário em 27/12/2026): a cor de cada aba e a escolha do fundo em movimento.
 // Progresso, Comunidade, Espaços e Perfil ainda são sugestão; os outros foram aprovados.
 export const COR_DA_ABA = {
@@ -24,6 +26,22 @@ export function lerFundo(storage = globalThis.localStorage) {
 export function salvarFundo(mexe, storage = globalThis.localStorage) {
   try { storage?.setItem(CHAVE, mexe ? 'mexe' : 'parado'); } catch { /* sem armazenamento: vale só nesta visita */ }
   globalThis.dispatchEvent?.(new CustomEvent(AVISO_FUNDO, { detail: mexe }));
+}
+
+// Qual fundo aparece (29/12/2026): a luz na cor da aba (padrão) ou um dos fundos em movimento. Fica no navegador, como o tema.
+const CHAVE_VIVO = 'ethos_fundo';
+export const LUZ = 'luz';
+let vivoDaVisita = null; // sem armazenamento, a escolha vale só nesta visita
+export function lerFundoVivo(storage = globalThis.localStorage) {
+  let v = vivoDaVisita;
+  try { v = storage?.getItem(CHAVE_VIVO) || v; } catch { /* sem armazenamento */ }
+  return FUNDOS_VIVOS.some((f) => f.id === v) ? v : LUZ;
+}
+export function salvarFundoVivo(id, storage = globalThis.localStorage) {
+  if (id !== LUZ && !FUNDOS_VIVOS.some((f) => f.id === id)) return;
+  vivoDaVisita = null;
+  try { storage?.setItem(CHAVE_VIVO, id); } catch { vivoDaVisita = id; }
+  globalThis.dispatchEvent?.(new CustomEvent(AVISO_FUNDO, { detail: lerFundo() }));
 }
 
 // O Treino tem uma cor por tipo de treino: enquanto está aberto, é ela que pinta o fundo e o menu.
