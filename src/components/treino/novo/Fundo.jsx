@@ -5,6 +5,7 @@ import { Switch } from '@/components/liquid-glass/controls/Switch';
 import { CORES, corDoTipo, DO_ESPORTE, DO_TIPO } from './cores';
 import { semMov } from './pecas';
 import { AVISO_FUNDO, pintarFundo, salvarFundo } from '../../rx/fundo';
+import { CamadaViva } from '../../rx/FundoDeLuz';
 
 const lido = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const guarda = (k, v) => { try { localStorage.setItem(k, v); } catch { /* sem armazenamento, vale só nesta visita */ } };
@@ -23,7 +24,7 @@ export function useAparencia(ficha, doDia) {
   return { mexe, cor, tom, corDe, ponto: (f) => (multi ? { background: CORES[corDe(f)][2] } : undefined), setMexe: salvarFundo, setCor: (v) => { setCor(v); guarda('treino-cor', v); } };
 }
 /** Três luzes em camadas próprias: só elas se movem, o resto da tela não é redesenhado. */
-export const Fundo = () => <div className="fundo" aria-hidden="true"><div><i className="fa" /><i className="fb" /><i className="fc" /></div></div>;
+export const Fundo = () => <div className="fundo" aria-hidden="true"><div><i className="fa" /><i className="fb" /><i className="fc" /></div><CamadaViva /></div>;
 /** O tema claro ou escuro fica no topo do app; aqui, só o que é do Treino. */
 export const Aparencia = ({ escuro, mexe, setMexe, cor, setCor }) => <GlassPopover><GlassPopoverTrigger aria-label="Aparência do Treino" className="w-12 !px-0"><SlidersHorizontal /></GlassPopoverTrigger>
   <GlassPopoverContent over="edge" align="end" className="apar tn-apar"><GlassPopoverTitle>Aparência do Treino</GlassPopoverTitle>

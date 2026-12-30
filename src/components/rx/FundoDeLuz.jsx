@@ -1,9 +1,10 @@
 import React, { useEffect, useLayoutEffect, useReducer, useSyncExternalStore } from 'react';
 import { Waves } from 'lucide-react';
-import { AVISO_FUNDO, AVISO_TOM, corDaAba, lerFundo, lerTom, salvarFundo } from './fundo';
+import { AVISO_FUNDO, AVISO_TOM, corDaAba, lerFundo, lerFundoVivo, lerTom, LUZ, salvarFundo } from './fundo';
+import { FundoVivo } from './fundos/FundoVivo';
 
 /** A escolha guardada, relida quando a chave muda e quando a aba troca (o Treino guarda a mesma escolha por conta própria). */
-function useFundo(aba) {
+export function useFundo(aba) {
   const [, reler] = useReducer((n) => n + 1, 0);
   useEffect(() => {
     window.addEventListener(AVISO_FUNDO, reler);
@@ -11,6 +12,13 @@ function useFundo(aba) {
   }, []);
   useEffect(reler, [aba]);
   return lerFundo();
+}
+
+/** O fundo em movimento escolhido em Configurações, ou nada quando a escolha é a luz na cor da aba. */
+export function CamadaViva() {
+  const mexe = useFundo();
+  const id = lerFundoVivo();
+  return id === LUZ ? null : <FundoVivo id={id} mexe={mexe} />;
 }
 
 const ouveTom = (f) => { window.addEventListener(AVISO_TOM, f); return () => window.removeEventListener(AVISO_TOM, f); };
@@ -22,7 +30,7 @@ export function FundoDeLuz({ aba }) {
   const cor = (aba === 'workouts' && tom) || corDaAba(aba);
   useLayoutEffect(() => { document.documentElement.dataset.cor = cor; }, [cor]);
   useEffect(() => () => { delete document.documentElement.dataset.cor; }, []);
-  return <div className="luz" data-mexe={mexe} aria-hidden="true"><i /><i /><i /></div>;
+  return <div className="luz" data-mexe={mexe} aria-hidden="true"><i /><i /><i /><CamadaViva /></div>;
 }
 
 /** Liga e desliga o movimento do fundo. Fica no menu lateral e no menu do celular. */
