@@ -1,4 +1,4 @@
-// Fundos em movimento aprovados pelo usuário em 29/12/2026. Aqui só os nomes: o desenho (motor.js) é baixado quando alguém escolhe um.
+// Fundos em movimento aprovados pelo usuário em 29 e 30/12/2026. Aqui só os nomes: o desenho (motor.js) é baixado quando alguém escolhe um.
 export const FUNDOS_VIVOS = [
   { id: 'mare', nome: 'Maré', frase: 'Luzes que dão a volta' },
   { id: 'aurora', nome: 'Aurora', frase: 'Faixas que ondulam' },
@@ -12,5 +12,15 @@ export const FUNDOS_VIVOS = [
   { id: 'orbita', nome: 'Órbita', frase: 'Um laço de luz' },
   { id: 'cristal', nome: 'Cristal', frase: 'Arco atrás do vidro' },
   { id: 'termico', nome: 'Térmico', frase: 'Manchas de calor' },
-  { id: 'persiana', nome: 'Persiana', frase: 'Sombra no vidro' }
+  { id: 'persiana', nome: 'Persiana', frase: 'Sombra no vidro' },
+  { id: 'tinta', nome: 'Tinta', frase: 'Fumaça na água' },
+  { id: 'piscina', nome: 'Piscina', frase: 'Luz no fundo da água' },
+  { id: 'vagalumes', nome: 'Vagalumes', frase: 'Luzes sobre a mata' },
+  { id: 'luar', nome: 'Luar', frase: 'A lua no mar' },
+  { id: 'cordas', nome: 'Cordas', frase: 'Fios que vibram' },
+  { id: 'relevo', nome: 'Relevo', frase: 'Um mapa que respira' },
+  { id: 'pontos', nome: 'Pontos', frase: 'Pontos em onda' },
+  { id: 'nuvens', nome: 'Nuvens', frase: 'Céu de fim de tarde' },
+  { id: 'vitral', nome: 'Vitral', frase: 'Luz atrás do vidro' },
+  { id: 'petalas', nome: 'Pétalas', frase: 'Pétalas que caem' }
 ];
