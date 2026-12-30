@@ -25,9 +25,11 @@ export function EscolhaFundo() {
       if (ts - antes < 48 || (!mexe && feito)) return;
       if (mexe) t += Math.min((ts - antes) / 1000, .1);
       antes = ts; feito = true;
+      let montou = false; // um desenho novo por quadro: montar todos juntos travaria a janela ao abrir
       for (const c of vistas) {
         const w = Math.round(c.clientWidth * 1.5), h = Math.round(c.clientHeight * 1.5);
         if (!w || !h) continue;
+        if (!motor.prog.has(c.dataset.id)) { if (montou) { feito = false; continue; } montou = true; }
         if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
         if (motor.desenha(c.dataset.id, w, h, { t, claro, dens: .75 })) c.getContext('2d')?.drawImage(motor.cv, 0, motor.cv.height - h, w, h, 0, 0, w, h);
       }

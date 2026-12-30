@@ -20,8 +20,9 @@ describe('fundo escolhido', () => {
     salvarFundoVivo('inventado');
     expect(localStorage.getItem('ethos_fundo')).toBe('outro');
   });
-  it('os 13 fundos da lista têm desenho', () => {
-    expect(FUNDOS_VIVOS).toHaveLength(13);
+  it('os 23 fundos da lista têm desenho, sem nome repetido', () => {
+    expect(FUNDOS_VIVOS).toHaveLength(23);
+    expect(new Set(FUNDOS_VIVOS.map((f) => f.nome)).size).toBe(23);
     expect(DESENHADOS).toEqual(FUNDOS_VIVOS.map((f) => f.id));
   });
   it('troca na hora, sem perder a cor da aba nem a luz que fica embaixo', () => {
@@ -45,7 +46,7 @@ describe('fundo escolhido', () => {
 describe('escolha em Configurações', () => {
   it('escolhe pelo toque e pelas setas, e guarda', () => {
     render(<><FundoDeLuz aba="dashboard" /><EscolhaFundo /></>);
-    expect(screen.getAllByRole('radio')).toHaveLength(14);
+    expect(screen.getAllByRole('radio')).toHaveLength(24);
     expect(screen.getByRole('radio', { name: /Cor da aba/ }).getAttribute('aria-checked')).toBe('true');
     fireEvent.click(screen.getByRole('radio', { name: /Aurora/ }));
     expect(localStorage.getItem('ethos_fundo')).toBe('aurora');

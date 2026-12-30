@@ -1,4 +1,6 @@
 // Desenho dos fundos em movimento. Sem dependências: um desenho WebGL por fundo, com versão escura e clara.
+import { NOVOS } from './novos';
+
 // Coordenadas: u = 0..1 com y para baixo; p = centrado, com proporção correta (lado menor = 1).
 const COMUM = `
 precision highp float;
@@ -45,7 +47,7 @@ const CLARO = {
   veludo: ['FBF6FF', 1], poente: ['FFF7F6', .9], cosmos: ['F8F6FF', 1], lava: ['FFFAF3', .9], gotas: ['F7F7FE', 1.2],
   fita: ['FFF9F4', .9], termico: ['F6F8FF', 1], persiana: ['FFF9F6', 1], orbita: ['FAF8FF', 1]
 };
-const papel = (id) => { const [h, k] = CLARO[id] || ['F6F9FF', 1]; return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).concat(k); };
+const papel = (id) => { const [h, k] = PORID[id].papel || CLARO[id] || ['F6F9FF', 1]; return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).concat(k); };
 
 // vidro canelado: devolve x deslocado dentro da canaleta e a fração (0..1) da canaleta
 const CANELA = `
@@ -289,6 +291,7 @@ vec3 cor(vec2 u,vec2 p,vec2 px){float lg=.0245*max(R.x,R.y)/R.x;vec2 k=canela(u.
  c*=.5+.62*S(0.,.55,f)*S(1.08,.8,f);
  c+=c*.28*exp(-pow((f-.72)/.13,2.));
  return c+(h1(px)-.5)*.014;}`},
+  ...NOVOS,
 ];
 
 const PORID=Object.fromEntries(FUNDOS.map((f)=>[f.id,f]));
